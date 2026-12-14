@@ -19,12 +19,19 @@ def _episode(env: OrdersEnv, task: dict, policy: str) -> dict:
     start = perf_counter()
     final = run_policy(env, policy)
     latency = (perf_counter() - start) * 1000
+    return episode_row(env, task, policy, final, latency)
+
+
+def episode_row(env: OrdersEnv, task: dict, policy: str, final: dict, latency: float) -> dict:
+    """Grade scripts and model trajectories with the same evidence checks."""
     info = final["info"]
     # Private labels are joined only after termination. Policies get no split,
     # seed, task ID, group ID or labels in their observations.
     world = env._world
-    calls = [event["action"]["name"] for event in env.trace]
-    first = next((c for c in calls if c not in ("query_orders", "merge")), None)
+    calls = [event["action"].get("name", "invalid") for event in env.trace]
+    first = next(
+        (c for c in calls if c not in ("query_orders", "merge", "review", "format_error")), None
+    )
     return {
         "policy": policy,
         "op": task["op"],

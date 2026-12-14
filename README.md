@@ -3,7 +3,7 @@
 
 SkepticRL studies when LLM agents should trust a tool, verify its output, recover missing data or abstain.
 
-**Week 2A · Skeptic-Bench v0.1.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned. All results below use scripted policies or an analytical model.
+**Week 2B.5 · Agent evaluation protocol.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned. All results below use scripted policies or an analytical model.
 
 ## Try it locally
 
@@ -23,6 +23,19 @@ python -m pytest -q
 ```
 
 With an existing Python virtual environment, `python -m pip install -e '.[plot]' pytest` is an alternative. The CLI can also be invoked with `python -m skepticrl`.
+
+## Tool-using agents
+
+Run the multi-turn protocol locally with no model download. The offline fixture exercises all eight tools, three prompt variants, checkpointing and report generation. Its decisions are scripted and its token counts are synthetic.
+
+```bash
+skepticrl agent --preflight --prompt double_pass
+skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces
+```
+
+Use [the agent evaluation guide](docs/agents.md) for the 100-task pilot, 900-task Dev run, RunPod launcher and vLLM client. The three prompts compare ordinary tool use, explicit verification and a second pass over an ungraded draft. Both passes share one budget. Live Qwen3-4B results are pending.
+
+The [evaluation protocol](docs/agents.md#evaluation-protocol) fixes thinking off and temperature zero for Qwen3-4B, SFT and GRPO comparisons. A model can repair up to two malformed responses per episode. Incorrect decisions receive no format retry. Reports show overall success alongside format errors, recovery and success on episodes that never needed a format correction.
 
 ## Skeptic-Bench v0.1
 
@@ -132,6 +145,7 @@ print([step["action"]["name"] for step in env.trace])
 | [policies.py](src/skepticrl/policies.py) · [checks.py](src/skepticrl/checks.py) | Scripted policies and reference checks |
 | [e0.py](src/skepticrl/e0.py) | Analytical policy comparison and decision boundary chart |
 | [benchmark/](src/skepticrl/benchmark/) | Seeded task generation, disjoint splits, snapshot hashes and audits |
+| [agents/](src/skepticrl/agents/) · [models/](src/skepticrl/models/) | Tool schemas, prompts, agent loop, offline and HTTP backends, resumable runs |
 | [evaluation/](src/skepticrl/evaluation/) | Matched runs, trace diagnostics, bootstrap intervals and reports |
 | [tests](tests/) | Reproducibility, data integrity, evidence, budgets, CLI and analytical cases |
 

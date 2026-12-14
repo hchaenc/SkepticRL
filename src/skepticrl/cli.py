@@ -1,15 +1,17 @@
-"""Command-line demos with deterministic, auditable traces and zero network calls."""
+"""SkepticRL simulations, scripted baselines and tool-using agent evaluations."""
 
 import argparse
 import json
 from pathlib import Path
 
+from .agents.cli import add_agent_command, agent_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
 from .checks import pilot, smoke
 from .env import make
 from .evaluation.report import write_report
 from .evaluation.runner import evaluate_split
+from .models.base import BackendError
 from .policies import POLICIES, run_policy
 from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
 
@@ -136,6 +138,7 @@ def main():
     compare.add_argument("--start-seed", type=int, default=0)
     compare.add_argument("--penalty", type=float, default=DEFAULT_PENALTY)
     _bench_commands(commands)
+    add_agent_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -144,13 +147,15 @@ def main():
             if args.risk != "train":
                 args.risk = float(args.risk)
             demo(args)
+        elif args.command == "agent":
+            agent_command(args)
         elif args.command == "pilot":
             print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
         elif args.command == "check":
             print(json.dumps(smoke(args.groups), indent=2))
         else:
             _bench(args)
-    except (ValueError, OSError) as exc:
+    except (ValueError, OSError, BackendError) as exc:
         parser.error(str(exc))
 
 

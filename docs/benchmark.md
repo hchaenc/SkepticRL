@@ -1,6 +1,6 @@
 # Skeptic-Bench v0.1
 
-A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. All v0.1 baselines are scripted and run locally. See the [Dev results](bench-dev.md) and [tool contract](environment.md).
+A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. The published v0.1 results use local scripts. The [model evaluation guide](agents.md) covers the same Dev tasks with tool-using agents. See the [Dev results](bench-dev.md) and [tool contract](environment.md).
 
 ## Reproduce the comparison
 

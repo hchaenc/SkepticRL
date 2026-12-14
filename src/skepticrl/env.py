@@ -76,8 +76,34 @@ class OrdersEnv:
         self._spent += cost
         return tool(**args)
 
-    def step(self, action: dict, *, generated_tokens: int = 0) -> dict:
-        """Run one call. The model adapter supplies its own per-turn generated token count."""
+    def step(
+        self, action: dict, *, generated_tokens: int = 0, schema_validated: bool = False
+    ) -> dict:
+        """Dispatch one call. After schema validation, tool errors are decision failures."""
+        failure = Outcome.INVALID_ACTION if schema_validated else Outcome.FORMAT
+        return self._turn(action, generated_tokens, failure=failure)
+
+    def reject_format(self, *, generated_tokens: int, retry: bool) -> dict:
+        """Count a malformed generation without dispatch, fees, or new evidence."""
+        event = {"name": "format_error", "arguments": {}}
+        result = {"error": "format_error"} if retry else Grade(Outcome.FORMAT)
+        return self._turn(event, generated_tokens, control=result)
+
+    def review(self, action: dict, *, generated_tokens: int) -> dict:
+        """Charge an ungraded draft to this episode, without dispatching it."""
+        if action.get("name") not in ("submit_answer", "abstain"):
+            raise ValueError("Only a terminal proposal can be reviewed")
+        event = {"name": "review", "arguments": {"draft": action}}
+        return self._turn(event, generated_tokens, control={})
+
+    def _turn(
+        self,
+        action: dict,
+        generated_tokens: int,
+        *,
+        control: dict | Grade | None = None,
+        failure: Outcome = Outcome.FORMAT,
+    ) -> dict:
         if self._done:
             raise RuntimeError("Episode ended. Call reset() to start another.")
         if type(generated_tokens) is not int or generated_tokens < 0:
@@ -87,13 +113,18 @@ class OrdersEnv:
         error = None
         if self._tokens > self._settings.max_generation_tokens:
             result = Grade(Outcome.LIMIT)
+        elif control is not None:
+            result = control
         else:
             try:
                 result = self._dispatch(action)
             except (TypeError, ValueError) as exc:
-                result = Grade(Outcome.FORMAT)
+                result = Grade(failure)
                 error = str(exc)
-        if not isinstance(result, Grade) and self._calls >= self._settings.max_tool_calls:
+        if not isinstance(result, Grade) and (
+            self._calls >= self._settings.max_tool_calls
+            or self._tokens >= self._settings.max_generation_tokens
+        ):
             result = Grade(Outcome.LIMIT)
         self._done = isinstance(result, Grade)
         output = {

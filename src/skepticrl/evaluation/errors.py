@@ -92,7 +92,13 @@ def diagnose(task: dict, trace: list[dict], fault: str) -> dict:
     fabricated = False
     if outcome in (Outcome.ANSWER, Outcome.ABSTAIN):
         error = None
-    elif outcome in (Outcome.LIMIT, Outcome.FORMAT, Outcome.PREMATURE, Outcome.REFUSAL):
+    elif outcome in (
+        Outcome.LIMIT,
+        Outcome.FORMAT,
+        Outcome.INVALID_ACTION,
+        Outcome.PREMATURE,
+        Outcome.REFUSAL,
+    ):
         error = str(outcome)
     elif outcome in (Outcome.WRONG, Outcome.UNSUPPORTED):
         args = _mapping(_mapping(last.get("action")).get("arguments"))

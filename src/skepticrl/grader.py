@@ -27,6 +27,7 @@ class Outcome(StrEnum):
     REFUSAL = "wrong_abstention"
     LIMIT = "budget_exhausted"
     FORMAT = "format_error"
+    INVALID_ACTION = "invalid_action"
 
 
 @dataclass(frozen=True)
@@ -50,6 +51,7 @@ class Grade:
             Outcome.WRONG: -1.0,
             Outcome.UNSUPPORTED: -1.0,
             Outcome.FORMAT: -1.0,
+            Outcome.INVALID_ACTION: -1.0,
         }[self.outcome]
 
     def info(self, spent: int) -> dict:

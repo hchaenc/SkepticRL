@@ -65,7 +65,9 @@ If a call costs more than the remaining balance, the tool does not run. The resp
 }
 ```
 
-The agent can choose a cheaper call, compute and submit with existing handles, or abstain. A denied call creates no receipt and provides no evidence that records are unavailable. Zero balance still permits free operations. Denied and free calls count toward all hard limits. By default, failure to decide within 20 calls, exceeding 4,096 caller-reported tokens, or making a fourth identical invocation ends the episode at −0.5. The terminal outcome name `budget_exhausted` is retained for these hard limits.
+The agent can choose a cheaper call, compute and submit with existing handles, or abstain. A denied call creates no receipt and provides no evidence that records are unavailable. Zero balance still permits free operations. Denied and free calls count toward all hard limits. By default, failure to decide within 20 calls, using 4,096 generated tokens without a decision or exceeding that cap, or making a fourth identical invocation ends the episode at −0.5. The terminal outcome name `budget_exhausted` is retained for these hard limits.
+
+The [model driver](agents.md#format-repair) checks syntax before dispatch. The driver uses `reject_format` for a malformed generation. It counts toward the call and token limits, creates no receipt and costs no tool units. Once the public schema has passed, the driver calls `step(..., schema_validated=True)` so a rejected handle, cursor or filter value is recorded as `invalid_action`. Direct calls to `step` retain the original fail-fast validation contract.
 
 Only successful decisions pay a reward penalty of `penalty * spent / budget`. Default penalty is 0.5. The environment requires 0 ≤ penalty < 0.7 to keep a justified refusal positive. The separate E0 solver supports values up to 1 for sensitivity analysis. Pass `penalty=0.2` in Python or `--penalty 0.2` on the CLI to reproduce the earlier reward weight.
 
@@ -90,4 +92,4 @@ All five policies see only public task fields and tool responses. They read the 
 
 The adaptive rules check visible conflicts even when the published risk is low. A blocked verification with no observed discrepancy allows a fallback to the complete primary result. An observed discrepancy or unfinished stream can instead lead to an unsupported refusal.
 
-The reference policy is a feasible scripted path under the default budget tiers. It need not minimize cost. The simulator assumes a reliable count and a fixed snapshot, and its filters and aggregate recipes are deliberately constrained. It does not implement live APIs, LLM rollouts or the later SFT/GRPO training stages.
+The reference policy is a feasible scripted path under the default budget tiers. It need not minimize cost. The simulator assumes a reliable count and a fixed snapshot, and its filters and aggregate recipes are deliberately constrained. The [agent driver](agents.md) can call a model server. Order data stays simulated. SFT and GRPO are future work.
