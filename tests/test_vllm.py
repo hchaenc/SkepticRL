@@ -86,6 +86,17 @@ def test_request_and_completion_contract(transport):
     conn.close.assert_called_once()
 
 
+def test_thinking_only_changes_the_template_flag(transport):
+    conn = transport.http.return_value = connection()
+    generate(backend(enable_thinking=True))
+    enabled = json.loads(conn.request.call_args.kwargs["body"])
+    generate(backend())
+    default = json.loads(conn.request.call_args.kwargs["body"])
+    assert enabled.pop("chat_template_kwargs") == {"enable_thinking": True}
+    assert default.pop("chat_template_kwargs") == {"enable_thinking": False}
+    assert enabled == default
+
+
 def test_compatible_mode_omits_template_options_and_seed(transport):
     conn = transport.https.return_value = connection()
     generate(backend(base_url="https://inference.example/v1", compatible=True))
@@ -200,6 +211,10 @@ def test_unreadable_json_is_backend_failure(transport):
         {"timeout": float("nan")},
         {"retries": -1},
         {"retries": True},
+        {"enable_thinking": 1},
+        {"enable_thinking": "false"},
+        {"enable_thinking": None},
+        {"compatible": True, "enable_thinking": True},
         {"model": ""},
     ],
 )

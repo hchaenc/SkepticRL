@@ -4,9 +4,9 @@ import json
 from time import perf_counter
 
 from ..models.base import Backend, BackendError
-from .prompts import PROMPTS, REVIEW, initial_messages
+from .prompts import PROMPTS, initial_messages, review_instruction
 from .protocol import FORMAT_RETRIES, MAX_TOKENS, validate_format_retries
-from .schemas import TOOLS, validate_action
+from .schemas import tools_for, validate_action
 
 RETRY_INSTRUCTION = (
     "Invalid format. No tool ran. Retry with exactly one function call and valid JSON "
@@ -21,7 +21,7 @@ def _unique_object(pairs):
     return obj
 
 
-def _parse(message: dict, finish_reason: str, op: str) -> dict:
+def _parse(message: dict, finish_reason: str, op: str, tool_version: str) -> dict:
     """Validate public syntax before executing a tool or intercepting a draft."""
     if finish_reason not in ("tool_calls", "stop"):
         raise ValueError("Incomplete generation")
@@ -46,7 +46,7 @@ def _parse(message: dict, finish_reason: str, op: str) -> dict:
     except (ValueError, RecursionError):
         raise ValueError("Invalid JSON arguments") from None
     action = {"name": fn["name"], "arguments": args}
-    validate_action(action, op)
+    validate_action(action, op, tool_version=tool_version)
     return action
 
 
@@ -74,6 +74,8 @@ def run_agent(
     seed: int,
     max_tokens: int = MAX_TOKENS,
     format_retries: int = FORMAT_RETRIES,
+    guidance: str = "baseline",
+    tool_version: str = "baseline",
 ) -> dict:
     """Run one episode with a shared repair allowance. Transport errors propagate."""
     if prompt not in PROMPTS:
@@ -82,14 +84,15 @@ def run_agent(
         raise ValueError("max_tokens must be a positive integer")
     validate_format_retries(format_retries)
     task = env.reset()
-    messages = initial_messages(task, prompt)
+    messages = initial_messages(task, prompt, guidance=guidance)
+    tools = tools_for(tool_version)
     turns = []
     prompt_tokens = completion_tokens = errors = retries = 0
     passes = 1
     while True:
         allowance = min(max_tokens, task["max_generation_tokens"] - completion_tokens)
         start = perf_counter()
-        reply = backend.generate(messages, TOOLS, max_tokens=allowance, seed=seed)
+        reply = backend.generate(messages, tools, max_tokens=allowance, seed=seed)
         latency = (perf_counter() - start) * 1000
         if any(type(n) is not int or n < 0 for n in (reply.prompt_tokens, reply.completion_tokens)):
             raise BackendError("Invalid backend token usage")
@@ -100,7 +103,7 @@ def run_agent(
         draft = False
         try:
             message = _chat_fields(reply.message)
-            action = _parse(message, reply.finish_reason, task["op"])
+            action = _parse(message, reply.finish_reason, task["op"], tool_version)
         except (ValueError, TypeError) as exc:
             action = {}
             error = str(exc)
@@ -156,7 +159,9 @@ def run_agent(
         if draft:
             passes = 2
         feedback = {
-            "observation": {"review": REVIEW} if draft else result["observation"],
+            "observation": (
+                {"review": review_instruction(guidance)} if draft else result["observation"]
+            ),
             **remaining,
         }
         tool = {

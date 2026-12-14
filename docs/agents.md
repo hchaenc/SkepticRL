@@ -1,6 +1,6 @@
-# Week 2B.5 · Evaluating tool-using agents
+# Week 2C.1 · Evaluating tool-using agents
 
-The local driver owns the simulated store, tool execution, grading and checkpoints. A model server receives just the public question, tool definitions and the current conversation. The default backend is an offline fixture. Real model quality and GPU throughput still need measurement.
+The local driver owns the simulated store, tool execution, grading and checkpoints. A model server receives just the public question, tool definitions and the current conversation. The default backend is an offline fixture.
 
 ## Local check
 
@@ -8,11 +8,14 @@ From the repository root with the project environment activated, run the followi
 
 ```bash
 skepticrl agent --preflight --prompt double_pass
-skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces
-skepticrl agent --backend mock --profile pilot --prompt all --workers 4 --traces
+skepticrl agent --preflight pagination --prompt verify --guidance pagination
+skepticrl agent --preflight top_k --prompt verify --tool-version clarified
+skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces --run-id mock-2c
+skepticrl agent-audit artifacts/bench/v0.1/smoke/agents/dev/smoke/mock/mock-2c/all
+skepticrl agent --backend mock --profile pilot --prompt all --workers 4 --traces --run-id mock-2c
 ```
 
-Preflight runs a single clean example outside Dev and prints the actions, outcome and token counts. Preflight shows how many replies needed repair. An unrecovered format error exits nonzero. A valid but wrong decision is still a model outcome. Preflight saves no files. The batch commands generate missing Dev fixtures or verify the existing manifests.
+Preflight runs one clean example outside Dev and prints settings, actions, outcome, behavior flags, format errors and token counts. Choose `single` (default, one-page sum), `pagination` (three-page count) or `top_k` (five ordered IDs). An unrecovered format error exits nonzero. A valid but wrong decision is still a model outcome. Preflight saves no files. The batch commands generate missing Dev fixtures or verify the existing manifests.
 
 | Profile | Hidden triplets | Observable tasks | Sampled risk tasks | Tasks per prompt |
 |---|---:|---:|---:|---:|
@@ -33,6 +36,30 @@ Smoke uses separate seeds. Pilot takes five triplets per hidden fault family, si
 The fixture reconstructs a script from public messages. Synthetic tokens and scripted scores exercise the protocol only. Interpreting them as model results would be misleading.
 
 The first syntactically valid terminal proposal in double-pass is held without calling the grader. The driver returns a review instruction under the same tool call ID. The second pass can call further tools and reuse receipts. Its next submission or abstention is final. Both passes share one ledger, tool budget, 20 calls and 4,096 generated tokens. A draft costs one call and the tokens used to generate it. It incurs no tool fee. This design measures review within a fixed budget.
+
+## Diagnostic controls
+
+Keep the same 22 smoke tasks and three strategies. Change one setting at a time with a fresh run ID. Each row below starts from the original configuration.
+
+| Question | CLI change | What changes |
+|---|---|---|
+| What did the original model do? | Defaults | Original instructions, original tools, thinking off. Replay the saved baseline if available. |
+| Do examples help with pagination? | `--guidance pagination` | Append two examples showing how to follow a cursor on its source and start a separate replica read. |
+| Does more explicit guidance help? | `--guidance enhanced` | Include the examples and rewrite the shared instructions, verification steps and draft review. |
+| Are tool descriptions ambiguous? | `--tool-version clarified` | Clarify descriptions and explain the extra `k` argument on a failed `compute(op="top_k")`. The result size is fixed at five. The schema and retry costs stay the same. |
+| Does thinking help within the existing budget? | `--thinking on` | Request the thinking template from vLLM. Check truncations and tool parsing before interpreting scores. |
+
+The settings can be combined for a later run. Keep that result separate from comparisons that isolate one change. Thinking runs are diagnostics only. They still use temperature zero and the same token caps. Verify server support with a preflight before a batch. A larger-model control also needs the corresponding weights deployed and the correct model and revision recorded.
+
+## Offline replay
+
+Use the report directory of a completed run saved with `--traces`. For example, the original Qwen3-4B results can be inspected locally if those files are present.
+
+```bash
+skepticrl agent-audit artifacts/bench/v0.1/smoke/agents/dev/smoke/vllm/qwen-v2/all
+```
+
+Add `--json` for counts and rates. If the Dev fixtures live elsewhere, set `--root` to the benchmark root used by the original run. Replay checks the saved configuration, episode and trace hashes, task selection, observations and grades. It prints results without contacting a model or rewriting the run. Raw traces and checkpoints stay local.
 
 ## Evaluation protocol
 
@@ -74,9 +101,21 @@ The report includes rates and episode counts by prompt. In `metrics.json`, see `
 
 Recovery only establishes valid syntax. A recovered answer can still be wrong. Conditional success is diagnostic because different models can qualify on different subsets. Keep all episodes in headline metrics, including all three siblings in paired decision success and all sampled tasks in expected utility. Token costs include every returned generation, including repaired and truncated replies.
 
-## Run Qwen3-4B later on a GPU
+### Behavior metrics
 
-Only the server needs a GPU. Keep the project and results on the local computer. The [server script](../scripts/serve_qwen.sh) binds to loopback, resolves the model revision and checks CUDA BF16 support. It uses the [Qwen vLLM tool-calling configuration](https://qwen.readthedocs.io/en/latest/deployment/vllm.html) and [vLLM server options](https://docs.vllm.ai/en/stable/cli/serve/). The client sends temperature zero and disables thinking for all three prompts.
+New runs compute these flags after each episode, even without saved traces. Find the rates and counts in `metrics.json` under `behavior_metrics[prompt]` and `tracks[track][prompt].behavior_metrics`. An empty denominator gives JSON null.
+
+| Metric | How to read it |
+|---|---|
+| Page follow-up and pagination completion | Among episodes with at least one visible next cursor, follow-up requires one successful continuation. Completion requires following every issued cursor on its own source through the last page of every paginated source opened. A silent omission with no visible cursor cannot create a pagination opportunity. |
+| Cursor errors and replica reads | Among all episodes, count unknown or cross-source cursors and successful replica reads separately. |
+| Verification | Among all episodes, count an independent count receipt, primary metadata receipt and both together. These rates measure evidence collection. They do not establish that the model interpreted the evidence correctly. |
+| New evidence and draft copies | Among held drafts, count reviews that obtain an unseen page, count or source metadata. Rereading a page or recomputing adds no evidence. An exact copy repeats the same terminal tool and arguments. |
+| Corrections and regressions | Replay the draft with the evidence available when proposed. Report final successes among failed drafts and final failures among successful drafts. The model never sees the replay grade. |
+
+## Run Qwen3-4B on a GPU
+
+Only the server needs a GPU. Keep the project and results on the local computer. The [server script](../scripts/serve_qwen.sh) binds to loopback, resolves the model revision and checks CUDA BF16 support. It uses the [Qwen vLLM tool-calling configuration](https://qwen.readthedocs.io/en/latest/deployment/vllm.html) and [vLLM server options](https://docs.vllm.ai/en/stable/cli/serve/). The client sends temperature zero and disables thinking by default for all three prompts.
 
 Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. This step performs no model download. The following live commands are for an allocated GPU only.
 
@@ -109,16 +148,18 @@ Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. 
 4. From the activated project environment on the Mac, run the preflight, then inspect the smoke report before starting the pilot. Set `REVISION` to the commit printed by the launcher. The client records this label and cannot change the weights on a running server.
 
    ```bash
-   skepticrl agent --backend vllm --preflight --prompt verify
+   skepticrl agent --backend vllm --preflight pagination --prompt verify --guidance pagination
    skepticrl agent --backend vllm --profile smoke --prompt all --workers 2 \
-     --revision "$REVISION" --run-id qwen-v2 --traces
+     --guidance pagination --revision "$REVISION" --run-id qwen-2c-pages --traces
    skepticrl agent --backend vllm --profile pilot --prompt all --workers 4 \
-     --revision "$REVISION" --run-id qwen-v2 --traces
+     --guidance pagination --revision "$REVISION" --run-id qwen-2c-pages --traces
    ```
 
    The default URL is `http://127.0.0.1:8000/v1` and the default model is [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B). If many episodes end on the first turn, inspect tool parsing, chat template and the 512-token per-turn generation cap before scaling up. The full three-prompt run has 2,700 episodes. Each profile has its own cache. Stop the rented Pod when finished.
 
 ## Resume and inspect
+
+Week 2C.1 adds `guidance` and `tool_version` to the saved configuration. Keep older IDs such as `qwen-v2` for offline replay. Start new batches with a fresh ID even when using the original prompt and tool descriptions.
 
 Repeat the same command after an interruption. Each finished episode gets a checksummed checkpoint. The interrupted episode restarts with a fresh environment. Retries cover transient HTTP errors and connection failures. If a request still fails, the driver stops scheduling new episodes. An incomplete matrix produces no new report. The `orders-agent-v2` fingerprint includes the protocol version, format retry cap, correction prompt, tool schema, generation settings and episode limits. Use a new `--run-id` after any change to those settings, the model, revision, endpoint, prompt template, trace setting or seed. Week 2B checkpoints stay on disk under their original IDs and cannot be resumed as v2. A single prompt can be expanded to `--prompt all` with the same ID. Worker count, prices and bootstrap draws may change without new inference.
 
@@ -129,7 +170,7 @@ Results live under `artifacts/bench/v0.1/{smoke|full}/agents/dev/<profile>/<back
 | `config.json` at run root | Model settings, split manifest, hashes of the cohort, templates and tools |
 | `episodes.jsonl` | Stable prompt and task order with post-hoc labels, scores and token usage |
 | `traces.jsonl.gz` | Optional model turns and environment events. Includes private grading data. Keep local. |
-| `metrics.json` and `report.md` | Week 2A metrics by track, confidence intervals, error counts and inference usage |
+| `metrics.json` and `report.md` | Metrics by track, confidence intervals, format and behavior diagnostics and inference usage |
 | `run.json` | Completed matrix size, prompts and artifact checksums |
 
 For a reference model supporting the same Chat Completions tools, select `--backend compatible --prompt verify --base-url ... --model ...`. This omits vLLM-specific template settings and the seed. The endpoint must accept temperature zero and report input and output usage. Set `SKEPTICRL_API_KEY` privately in the environment if required. Use HTTPS for remote endpoints. Supply `--usd-per-million INPUT OUTPUT` to estimate charges for completed responses. Rental time, discounts, interrupted episodes and unreported retries are outside that estimate. Simulator cost stays in tool units. No paid service is contacted by the default commands.

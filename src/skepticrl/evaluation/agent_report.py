@@ -6,6 +6,7 @@ from pathlib import Path
 from statistics import fmean
 
 from ..grader import Outcome
+from .behavior import BEHAVIOR_LABELS, behavior_metrics
 from .metrics import summarize
 from .report import _estimate, _number
 
@@ -50,15 +51,17 @@ def _usage(rows, prices):
     }
 
 
-def _format_table(metrics):
-    labels = {
-        "first_attempt_validity": "First response valid",
-        "episode_format_error_rate": "Any format error",
-        "format_recovery_rate": "Format recovery among affected episodes",
-        "terminal_format_error_rate": "Terminal format error",
-        "conditional_decision_success": "Conditional decision success (zero format errors)",
-        "overall_success_rate": "Overall success",
-    }
+_FORMAT_LABELS = {
+    "first_attempt_validity": "First response valid",
+    "episode_format_error_rate": "Any format error",
+    "format_recovery_rate": "Format recovery among affected episodes",
+    "terminal_format_error_rate": "Terminal format error",
+    "conditional_decision_success": "Conditional decision success (zero format errors)",
+    "overall_success_rate": "Overall success",
+}
+
+
+def rate_table(metrics, labels):
     lines = [
         "| Metric | " + " | ".join(f"`{prompt}`" for prompt in metrics) + " |",
         "|---|" + "---:|" * len(metrics),
@@ -81,6 +84,11 @@ def _markdown(report: dict) -> str:
         f"# Skeptic-Bench · Dev · {cfg['profile']}",
         "",
         f"Backend `{cfg['backend']}` · Model `{cfg['model']}` · Revision `{cfg['revision']}`",
+        "",
+        (
+            f"Guidance `{cfg.get('guidance', 'baseline')}` · "
+            f"Tool version `{cfg.get('tool_version', 'baseline')}`"
+        ),
         "",
         f"Format retry cap {cfg['format_retries']} per episode · `enable_thinking` {thinking_label}",
         "",
@@ -121,7 +129,7 @@ def _markdown(report: dict) -> str:
         "",
         "Counts show episodes. First response validity covers only the first reply in each episode.",
         "",
-        *_format_table(report["format_metrics"]),
+        *rate_table(report["format_metrics"], _FORMAT_LABELS),
         "",
         (
             "Format recovery requires a valid response after every sequence of malformed replies. "
@@ -133,6 +141,17 @@ def _markdown(report: dict) -> str:
             "Conditional decision success excludes every episode with a format error, including "
             "repaired errors. Eligible tasks can differ across prompts. Overall success includes "
             "every episode. Paired decision success (PDSR) keeps every matched triplet."
+        ),
+        "",
+        "## Tool use and draft review across all tracks",
+        "",
+        *rate_table(report["behavior_metrics"], BEHAVIOR_LABELS),
+        "",
+        (
+            "Pagination requires a visible next cursor. Completion covers every paginated "
+            "source opened. Verification counts receipts for both checks. "
+            "Review measures held drafts. Correction and regression use only failed or "
+            "successful drafts respectively, graded separately at the time of the draft."
         ),
         "",
         "## Inference across all tracks",
@@ -185,6 +204,7 @@ def write_agent_report(work: Path, settings: dict, rows: list[dict], *, resample
             episodes = [r for r in group if r["track"] == track]
             summary = summarize(episodes, resamples=resamples, seed=settings["seed"])
             summary["format_metrics"] = _format_metrics(episodes)
+            summary["behavior_metrics"] = behavior_metrics(episodes)
             tracks[track][name] = summary
     report = {
         "settings": settings,
@@ -192,6 +212,7 @@ def write_agent_report(work: Path, settings: dict, rows: list[dict], *, resample
         "tracks": tracks,
         "usd_per_million": prices,
         "format_metrics": {name: _format_metrics(group) for name, group in by_prompt.items()},
+        "behavior_metrics": {name: behavior_metrics(group) for name, group in by_prompt.items()},
         "usage": {name: _usage(group, prices) for name, group in by_prompt.items()},
     }
     (work / "metrics.json").write_text(

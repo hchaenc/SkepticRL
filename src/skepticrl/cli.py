@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .agents.audit import audit_command
 from .agents.cli import add_agent_command, agent_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
@@ -149,6 +150,8 @@ def main():
             demo(args)
         elif args.command == "agent":
             agent_command(args)
+        elif args.command == "agent-audit":
+            audit_command(args)
         elif args.command == "pilot":
             print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
         elif args.command == "check":

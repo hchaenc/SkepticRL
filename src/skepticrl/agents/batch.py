@@ -15,13 +15,14 @@ from time import perf_counter
 from ..benchmark.store import digest, encode, load_split, open_case, prepare, split_path
 from ..env import make
 from ..evaluation.agent_report import write_agent_report
+from ..evaluation.replay import episode_behavior
 from ..evaluation.runner import episode_row
 from ..models.base import Backend, BackendError
 from ..models.mock import MockBackend
 from ..models.vllm import VLLMBackend
 from ..scenario import RISK_GRID
 from .loop import RETRY_INSTRUCTION, run_agent
-from .prompts import PROMPTS, REVIEW, initial_messages
+from .prompts import GUIDANCE, PROMPTS, initial_messages, review_instruction
 from .protocol import (
     ENABLE_THINKING,
     FORMAT_RETRIES,
@@ -30,7 +31,7 @@ from .protocol import (
     TEMPERATURE,
     validate_format_retries,
 )
-from .schemas import TOOLS
+from .schemas import TOOL_VERSIONS, TOP_K_HINT, tools_for
 
 PROFILES = ("smoke", "pilot", "full")
 BACKENDS = ("mock", "vllm", "compatible")
@@ -53,6 +54,9 @@ class RunConfig:
     retries: int = 2
     traces: bool = False
     usd_per_million: tuple[float, float] | None = None
+    guidance: str = "baseline"
+    tool_version: str = "baseline"
+    enable_thinking: bool = ENABLE_THINKING
 
     def __post_init__(self):
         validate_format_retries(self.format_retries)
@@ -60,6 +64,12 @@ class RunConfig:
             raise ValueError("Invalid profile or backend")
         if self.prompt not in (*PROMPTS, "all"):
             raise ValueError("Invalid prompt")
+        if self.guidance not in GUIDANCE or self.tool_version not in TOOL_VERSIONS:
+            raise ValueError("Invalid guidance or tool version")
+        if type(self.enable_thinking) is not bool:
+            raise ValueError("enable_thinking must be a boolean")
+        if self.enable_thinking and self.backend != "vllm":
+            raise ValueError("--thinking on requires --backend vllm")
         if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}", self.run_id):
             raise ValueError("Use a short run ID starting with a letter or digit")
         if self.workers < 1 or self.max_tokens < 1:
@@ -81,6 +91,7 @@ class RunConfig:
             retries=self.retries,
             api_key=api_key,
             compatible=self.backend == "compatible",
+            enable_thinking=self.enable_thinking,
         )
 
 
@@ -115,7 +126,10 @@ def pilot_cases(records: list[dict]) -> list[dict]:
 def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
     # A changed prompt, model, or cohort must never inherit an earlier model's scores.
     public = make(seed=7).reset()
-    template = [initial_messages(public, name) for name in PROMPTS]
+    template = [initial_messages(public, name, guidance=cfg.guidance) for name in PROMPTS]
+    instructions = [template, review_instruction(cfg.guidance), RETRY_INSTRUCTION]
+    if cfg.tool_version == "clarified":
+        instructions.append(TOP_K_HINT)
     return {
         "protocol": PROTOCOL,
         "format_retries": cfg.format_retries,
@@ -127,8 +141,10 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
         "profile": cfg.profile,
         "n": len(records),
         "selection_sha256": digest(encode([c["task_id"] for c in records])),
-        "prompts_sha256": digest(encode([template, REVIEW, RETRY_INSTRUCTION])),
-        "tools_sha256": digest(encode(TOOLS)),
+        "guidance": cfg.guidance,
+        "tool_version": cfg.tool_version,
+        "prompts_sha256": digest(encode(instructions)),
+        "tools_sha256": digest(encode(tools_for(cfg.tool_version))),
         "backend": cfg.backend,
         "model": "scripted-fixture" if cfg.backend == "mock" else cfg.model,
         "revision": cfg.revision,
@@ -136,7 +152,7 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
         if cfg.backend != "mock"
         else None,
         "temperature": TEMPERATURE if cfg.backend != "mock" else None,
-        "enable_thinking": ENABLE_THINKING if cfg.backend == "vllm" else None,
+        "enable_thinking": cfg.enable_thinking if cfg.backend == "vllm" else None,
         "seed": cfg.seed,
         "max_tokens": cfg.max_tokens,
         "traces": cfg.traces,
@@ -157,12 +173,15 @@ def _episode(record: dict, prompt: str, cfg: RunConfig, backend: Backend) -> dic
         seed=seed,
         max_tokens=cfg.max_tokens,
         format_retries=cfg.format_retries,
+        guidance=cfg.guidance,
+        tool_version=cfg.tool_version,
     )
     latency = (perf_counter() - start) * 1000
     row = {
         "split": "dev",
         **{key: record[key] for key in ("task_id", "track", "group_id")},
         **episode_row(env, task, prompt, result["final"], latency),
+        "behavior": episode_behavior(env),
         **{
             key: result[key]
             for key in (

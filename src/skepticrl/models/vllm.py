@@ -64,6 +64,7 @@ class VLLMBackend:
         retries: int = 2,
         api_key: str | None = None,
         compatible: bool = False,
+        enable_thinking: bool = ENABLE_THINKING,
     ):
         try:
             url = urlsplit(base_url)
@@ -87,6 +88,10 @@ class VLLMBackend:
             raise ValueError("timeout must be finite and positive")
         if type(retries) is not int or retries < 0:
             raise ValueError("retries must be a nonnegative integer")
+        if type(enable_thinking) is not bool:
+            raise ValueError("enable_thinking must be a boolean")
+        if compatible and enable_thinking:
+            raise ValueError("Compatible mode cannot set enable_thinking")
         if api_key is not None:
             if not api_key or not api_key.isascii() or not api_key.isprintable():
                 raise ValueError("Invalid API key")
@@ -102,6 +107,7 @@ class VLLMBackend:
         self.timeout = timeout
         self.retries = retries
         self.compatible = compatible
+        self.enable_thinking = enable_thinking
 
     def _post(self, payload: bytes) -> tuple[int, bytes]:
         # http.client never follows redirects. Use a fresh connection per
@@ -133,7 +139,9 @@ class VLLMBackend:
             "stream": False,
         }
         if not self.compatible:
-            request.update(seed=seed, chat_template_kwargs={"enable_thinking": ENABLE_THINKING})
+            request.update(
+                seed=seed, chat_template_kwargs={"enable_thinking": self.enable_thinking}
+            )
         payload = json.dumps(request, allow_nan=False).encode()
 
         delay = 0.25

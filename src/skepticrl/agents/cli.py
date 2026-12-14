@@ -7,9 +7,13 @@ from dataclasses import fields
 from pathlib import Path
 
 from ..env import make
+from ..evaluation.replay import episode_behavior
 from .batch import BACKENDS, PROFILES, RunConfig, evaluate_agents
 from .loop import run_agent
-from .prompts import PROMPTS
+from .prompts import GUIDANCE, PROMPTS
+from .schemas import TOOL_VERSIONS
+
+_PREFLIGHT = {"single": ("sum", 100), "pagination": ("count", 217), "top_k": ("top_k", 100)}
 
 
 def add_agent_command(commands):
@@ -17,6 +21,24 @@ def add_agent_command(commands):
     p.add_argument("--profile", choices=PROFILES, default="smoke", help="22, 100 or 900 Dev tasks")
     p.add_argument("--backend", choices=BACKENDS, default="mock")
     p.add_argument("--prompt", choices=(*PROMPTS, "all"), default="all")
+    p.add_argument(
+        "--guidance",
+        choices=GUIDANCE,
+        default=RunConfig.guidance,
+        help="System instructions, independent of the three decision strategies",
+    )
+    p.add_argument(
+        "--tool-version",
+        choices=TOOL_VERSIONS,
+        default=RunConfig.tool_version,
+        help="Tool descriptions and repair hints. The allowed arguments stay fixed",
+    )
+    p.add_argument(
+        "--thinking",
+        choices=("off", "on"),
+        default="off",
+        help="Qwen chat template setting. Only vLLM supports on",
+    )
     p.add_argument("--root", type=Path, default=Path("artifacts/bench"))
     p.add_argument("--run-id", default="default", help="Reuse this ID to resume a run")
     p.add_argument("--model", default=RunConfig.model)
@@ -39,7 +61,19 @@ def add_agent_command(commands):
     p.add_argument("--resamples", type=int, default=1000, help="Bootstrap draws or 0 to skip")
     p.add_argument("--traces", action="store_true", help="Save full model turns and env receipts")
     p.add_argument("--usd-per-million", type=float, nargs=2, metavar=("INPUT", "OUTPUT"))
-    p.add_argument("--preflight", action="store_true", help="Try one clean fixture without saving")
+    p.add_argument(
+        "--preflight",
+        nargs="?",
+        const="single",
+        choices=tuple(_PREFLIGHT),
+        help="Try one clean fixture without saving (default single page)",
+    )
+    audit = commands.add_parser("agent-audit", help="Replay saved Dev traces without inference")
+    audit.add_argument("directory", type=Path, help="Report directory containing run.json")
+    audit.add_argument("--root", type=Path, default=Path("artifacts/bench"))
+    audit.add_argument(
+        "--json", action="store_true", help="Print machine-readable counts and rates"
+    )
 
 
 def _progress(done: int, total: int):
@@ -48,11 +82,13 @@ def _progress(done: int, total: int):
 
 
 def agent_command(args):
+    args.enable_thinking = args.thinking == "on"
     cfg = RunConfig(**{f.name: getattr(args, f.name) for f in fields(RunConfig)})
     key = os.environ.get("SKEPTICRL_API_KEY")
     if args.preflight:
         prompt = "standard" if cfg.prompt == "all" else cfg.prompt
-        env = make(seed=7, fault="clean", op="sum", visible=100)
+        op, visible = _PREFLIGHT[args.preflight]
+        env = make(seed=7, fault="clean", op=op, visible=visible)
         result = run_agent(
             env,
             cfg.client(prompt, key),
@@ -60,12 +96,19 @@ def agent_command(args):
             seed=cfg.seed,
             max_tokens=cfg.max_tokens,
             format_retries=cfg.format_retries,
+            guidance=cfg.guidance,
+            tool_version=cfg.tool_version,
         )
         print(
             json.dumps(
                 {
                     "backend": cfg.backend,
+                    "fixture": args.preflight,
                     "prompt": prompt,
+                    "guidance": cfg.guidance,
+                    "tool_version": cfg.tool_version,
+                    "enable_thinking": cfg.enable_thinking if cfg.backend == "vllm" else None,
+                    "behavior": episode_behavior(env),
                     "actions": [event["action"].get("name", "invalid") for event in env.trace],
                     "outcome": result["final"]["info"]["outcome"],
                     "prompt_tokens": result["prompt_tokens"],

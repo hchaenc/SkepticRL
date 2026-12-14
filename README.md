@@ -3,7 +3,7 @@
 
 SkepticRL studies when LLM agents should trust a tool, verify its output, recover missing data or abstain.
 
-**Week 2B.5 · Agent evaluation protocol.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned. All results below use scripted policies or an analytical model.
+**Week 2C.1 · Agent diagnostics.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned.
 
 ## Try it locally
 
@@ -29,11 +29,12 @@ With an existing Python virtual environment, `python -m pip install -e '.[plot]'
 Run the multi-turn protocol locally with no model download. The offline fixture exercises all eight tools, three prompt variants, checkpointing and report generation. Its decisions are scripted and its token counts are synthetic.
 
 ```bash
-skepticrl agent --preflight --prompt double_pass
-skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces
+skepticrl agent --preflight pagination --prompt verify --guidance pagination
+skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces --run-id mock-2c
+skepticrl agent-audit artifacts/bench/v0.1/smoke/agents/dev/smoke/mock/mock-2c/all
 ```
 
-Use [the agent evaluation guide](docs/agents.md) for the 100-task pilot, 900-task Dev run, RunPod launcher and vLLM client. The three prompts compare ordinary tool use, explicit verification and a second pass over an ungraded draft. Both passes share one budget. Live Qwen3-4B results are pending.
+In the first Qwen3-4B smoke run (`qwen-v2`), ordinary tool use, explicit verification and double-pass review each succeeded on 2 of the same 22 Dev tasks. For each prompt, 18 episodes exposed a next page and the model followed the cursor in 0 of them. The second pass corrected 0 of 15 failed drafts. This small run motivates [controlled tests of pagination examples, tool descriptions and thinking](docs/agents.md#diagnostic-controls). Their effect on live model performance is still unmeasured.
 
 The [evaluation protocol](docs/agents.md#evaluation-protocol) fixes thinking off and temperature zero for Qwen3-4B, SFT and GRPO comparisons. A model can repair up to two malformed responses per episode. Incorrect decisions receive no format retry. Reports show overall success alongside format errors, recovery and success on episodes that never needed a format correction.
 
