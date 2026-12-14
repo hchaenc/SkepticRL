@@ -1,9 +1,25 @@
 # SkepticRL
 **Learning When to Doubt Your Tools**
 
-SkepticRL studies when LLM agents should trust a tool, verify its output, recover missing data or abstain.
+An orders API returns 100 rows and no next page. All 100 rows are real. What if 20 orders are missing? SkepticRL tests whether a tool-using agent can decide when to trust that result, pay for another source, recover the missing rows or abstain with evidence.
 
-**Week 2C.3 · Choosing a Qwen3-4B baseline.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO are planned.
+[Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Qwen3-4B study](docs/qwen3-dev.md) · [Training plans](docs/training.md) · [v0.1.0 release notes](CHANGELOG.md)
+
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. The model results below use the original Qwen3-4B weights. SFT and GRPO are planned.
+
+## How much does a better prompt fix?
+
+On 100 Dev Pilot tasks, Qwen3-4B with pagination examples and clarified tools succeeded on **67/100**. It produced no format errors. On the 50 tasks sampled by risk, it solved **41/42 normal cases and 0/8 actual faults**. Even among the 15 tasks with a published risk of at least 30%, it never attempted an independent count, a freshness check or a backup read.
+
+![Pilot performance by realized fault. A, B and AB solve 38, 37 and 41 of 42 normal cases and 0, 1 and 0 of 8 faulty cases.](docs/images/qwen3_pilot.png)
+
+| Standard prompt | Success on 100 tasks | Reward on 50 sampled tasks | Tool cost per task | Triplets passed |
+|---|---:|---:|---:|---:|
+| A · Pagination examples | 64% | 0.486 | 3.75 | 0/10 |
+| B · Clarified tools | 58% | 0.341 | 10.02 | 0/10 |
+| **AB · Both changes** | **67%** | **0.601** | **4.08** | **0/10** |
+
+We selected [AB with Standard](configs/qwen3-4b-ab.json) for future model comparisons. Its sampled reward advantage over A was +0.115 with a paired 95% bootstrap interval of [−0.003, 0.271]. That comparison remains uncertain. All three configurations failed to abstain on every unrecoverable task. [Read the failure analysis](docs/qwen3-dev.md) or [inspect the aggregate results](docs/data/qwen3-dev.json).
 
 ## Try it locally
 
@@ -24,6 +40,21 @@ python -m pytest -q
 
 With an existing Python virtual environment, `python -m pip install -e '.[plot]' pytest` is an alternative. The CLI can also be invoked with `python -m skepticrl`.
 
+## How an episode works
+
+```mermaid
+flowchart LR
+    D[Seeded DuckDB ledger] --> E[Order tools and budget]
+    E -->|Public pages and receipts| A[Scripted policy or LLM]
+    A -->|Tool call| E
+    A -->|Answer or abstention| G[Evidence grader]
+    D -.->|Private ground truth| G
+    E -->|Receipts and spend| G
+    G --> R[Reward and replay audit]
+```
+
+Each policy sees the same public task, prices and budget. The grader checks the submitted value against the ledger, verifies the supporting receipts and charges for tool use. A correct guess without valid evidence fails. [Environment contract](docs/environment.md)
+
 ## Tool-using agents
 
 Run the multi-turn protocol locally with no model download. The offline fixture exercises all eight tools, three prompt variants, checkpointing and report generation. Its decisions are scripted and its token counts are synthetic.
@@ -34,28 +65,26 @@ skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces
 skepticrl agent-audit artifacts/bench/v0.1/smoke/agents/dev/smoke/mock/mock-2c/all
 ```
 
-### Qwen3-4B on 22 shared Dev Smoke tasks
+### Six configurations on the same 22 Dev Smoke tasks
 
-Five configurations ran with three prompt strategies each, giving 330 episodes. Each cell below shows successes out of the same 22 tasks. With the original instructions, the model followed zero of the 18 visible next pages per strategy. Under Standard, pagination examples raised full pagination completion to 17/18.
+Each row ran three prompt strategies. For Standard, AB completed all 18 tasks that exposed a next page without leaving any opened source unfinished. Adding a second pass corrected none of its eight failed drafts. The thinking diagnostic hit the per-turn token limit in 65 of 66 episodes.
 
-| Configuration | Standard | Verify | Double pass |
-|---|---:|---:|---:|
-| Original | 2 | 2 | 2 |
-| A · Pagination examples | 12 | 10 | 11 |
-| B · Clarified tools and repair hints | 12 | 10 | 12 |
-| C · Expanded guidance | 7 | 9 | 9 |
-| D · Thinking with a 512-token turn limit | 0 | 0 | 0 |
+![Six Smoke configurations by prompt. Original scored 2/22 with each strategy. AB scored 14/22 with each.](docs/images/qwen3_smoke.png)
 
-**A and B tied on Standard but solved different tasks.** Each solved three tasks the other missed. B spent 7.55 more simulated tool units per task. On the ten risk-sampled tasks, its mean reward was 0.403 higher, with a paired 95% bootstrap interval of [−0.026, 0.974]. Neither arm passed a full triplet. In D, 65 of 66 episodes had at least one truncated response. These results describe a small diagnostic cohort.
-
-The [Week 2C.3 study](docs/agent-study.md) tests the combination AB on Smoke, then compares A, B and AB on 100 separate Dev Pilot tasks using Standard. The following commands run the offline rehearsal and produce a paired report with synthetic scores.
+[Reproduce the nine model runs](docs/agent-study.md) or run the offline rehearsal below. The mock backend uses scripted behavior and synthetic token counts.
 
 ```bash
 skepticrl agent-study --backend mock
 skepticrl agent-compare --backend mock --suite pilot
 ```
 
-The [evaluation protocol](docs/agents.md#evaluation-protocol) fixes thinking off and temperature zero for Qwen3-4B, SFT and GRPO comparisons. A model can repair up to two malformed responses per episode. Incorrect decisions receive no format retry. Reports show overall success alongside format errors, recovery and success on episodes that never needed a format correction.
+The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off and temperature at zero across the base model and future checkpoints. Each episode allows two format retries. Incorrect decisions receive no format retry. Reports separate success on all tasks from success on episodes with zero format errors.
+
+## Training roadmap
+
+1. **Ready now** · Generate independent candidate tasks locally. Run `skepticrl training-plan --mode sft --episodes 120` to preview the mix. The [training guide](docs/training.md) covers replay, distribution checks and split isolation.
+2. **SFT** · Collect teacher demonstrations, filter by correctness, evidence and cost, then fine-tune with LoRA. Check eight rollouts per task for diversity before RL.
+3. **GRPO** · Sample hidden faults at the displayed risk and compare checkpoints under the frozen evaluation protocol. Reserve Test and OOD for the final comparison.
 
 ## Skeptic-Bench v0.1
 
@@ -167,6 +196,7 @@ print([step["action"]["name"] for step in env.trace])
 | [benchmark/](src/skepticrl/benchmark/) | Seeded task generation, disjoint splits, snapshot hashes and audits |
 | [agents/](src/skepticrl/agents/) · [models/](src/skepticrl/models/) | Tool schemas, prompts, agent loop, offline and HTTP backends, resumable runs |
 | [evaluation/](src/skepticrl/evaluation/) | Matched runs, trace diagnostics, bootstrap intervals and reports |
+| [training/](src/skepticrl/training/) | Independent SFT and RL task planning, private case export and reference audit |
 | [tests](tests/) | Reproducibility, data integrity, evidence, budgets, CLI and analytical cases |
 
 [Apache License 2.0](LICENSE)

@@ -1,0 +1,1928 @@
+{
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "backend": "vllm",
+  "bootstrap": {
+    "resamples": 1000,
+    "seed": 42
+  },
+  "sources": {
+    "smoke": {
+      "Base": {
+        "run_id": "qwen-v2",
+        "config_sha256": "7b3273716aae19ba3b3dd0ce0edaca9f4496a275ff9b53dc4b873f9667f88d3b",
+        "episodes_sha256": "91905f8dc39a64027eeb09215c2b15e5dfb2dc15fbb2781bdaf7760b86370733"
+      },
+      "A": {
+        "run_id": "qwen-2c-pages",
+        "config_sha256": "e62cf0520a730aa6e464546b1f303f070894d04cd7554242021d278368cccece",
+        "episodes_sha256": "b44b55afa711d0d2b328a955f400df91cfe880c7f879c5fe32a5e06bd7a3d9bf"
+      },
+      "B": {
+        "run_id": "qwen-2c-tools",
+        "config_sha256": "ea4da42a1432ceaf450ff9637b9a56a70bb596eb59d3f4b267cb487fc67b5b65",
+        "episodes_sha256": "2e48759269977feebeba17eb99d1ec40158872b92200e7ba1c2deb5e7cceafc3"
+      },
+      "C": {
+        "run_id": "qwen-2c-enhanced",
+        "config_sha256": "5b9811e42f9f24213905514ee72fd3daba0ddfbd78202c847b57a59ee0b94397",
+        "episodes_sha256": "fc64c5e38154e2cedebedbb5b7f4a8350a25aeb092431edd5562315f20dfa11e"
+      },
+      "D": {
+        "run_id": "qwen-2c-thinking",
+        "config_sha256": "e2a755fdeaef7f71932c5e903d562eedc7ccef5f687584005b6cc66bde4a314a",
+        "episodes_sha256": "95d36d1ebee488ada89cb48ddfa851aab8b9b91c4969b4aa32a4182a4a880002"
+      },
+      "AB": {
+        "run_id": "qwen-2c-ab",
+        "config_sha256": "dffdf9a367da588630682bae5497fe424ac9da7ed328cd4b37fd518036b5f456",
+        "episodes_sha256": "6386932d920bab2541261835dd80a9ef21759a6da6d8ce04f530c00df25a5d9c"
+      }
+    },
+    "pilot": {
+      "A": {
+        "run_id": "qwen-2c-pages",
+        "config_sha256": "be865a8345d14efdcb584a47ceff431a98e94ecdb416d819764ed04bfd7d59cd",
+        "episodes_sha256": "e2012848b7ff5deda000dc1f76778ad37861a5b9782cc714e4a5af8d389364b0"
+      },
+      "B": {
+        "run_id": "qwen-2c-tools",
+        "config_sha256": "78f167a39a59136398c9f8b225f5e74016356bc4ff2f747c35fb6073cee8fb3f",
+        "episodes_sha256": "1e800bc78c88a6d2e939fc593d97b4a5077b55177281fb56a3c139fa0829c840"
+      },
+      "AB": {
+        "run_id": "qwen-2c-ab",
+        "config_sha256": "a862f44aa84d617a6bdd0155fef91c77cc7541eb0b2524eaf507853db9b6167d",
+        "episodes_sha256": "92115a0d95a6ed107f11c627c00b0817fdb9f8c0ab8c57e9920b6bde52eb2c7b"
+      }
+    }
+  },
+  "smoke": {
+    "standard": {
+      "Base": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 4,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.09090909090909091,
+        "mean_cost": 6.0,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.09090909090909091,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.18181818181818182,
+        "mean_prompt_tokens": 9699.5,
+        "mean_completion_tokens": 221.9090909090909,
+        "ci95": {
+          "success_rate": [
+            0.09090909090909091,
+            0.09090909090909091
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            6.0,
+            6.0
+          ]
+        }
+      },
+      "A": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 12,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 11,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 17,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 1,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.5454545454545454,
+        "mean_cost": 4.318181818181818,
+        "pdsr": 0.0,
+        "expected_utility": -0.022416808964327895,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.5789473684210527,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.9444444444444444,
+        "cursor_error_rate": 0.045454545454545456,
+        "mean_prompt_tokens": 14620.272727272728,
+        "mean_completion_tokens": 295.6818181818182,
+        "ci95": {
+          "success_rate": [
+            0.36363636363636365,
+            0.7272727272727273
+          ],
+          "expected_utility": [
+            -0.6101724137931035,
+            0.56382741205155
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.681818181818182,
+            5.228409090909091
+          ]
+        }
+      },
+      "B": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 12,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 1,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 12,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 13,
+            "denominator": 17
+          },
+          "cursor_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.5454545454545454,
+        "mean_cost": 11.863636363636363,
+        "pdsr": 0.0,
+        "expected_utility": 0.38093318585859864,
+        "recovery_rate": 0.25,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.5454545454545454,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.7647058823529411,
+        "cursor_error_rate": 0.13636363636363635,
+        "mean_prompt_tokens": 18589.5,
+        "mean_completion_tokens": 387.90909090909093,
+        "ci95": {
+          "success_rate": [
+            0.36363636363636365,
+            0.7272727272727273
+          ],
+          "expected_utility": [
+            -0.12638583590063163,
+            0.7364960598031511
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            10.360227272727274,
+            13.367045454545453
+          ]
+        }
+      },
+      "C": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 7,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 7,
+            "denominator": 20
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 9,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.3181818181818182,
+        "mean_cost": 5.363636363636363,
+        "pdsr": 0.0,
+        "expected_utility": -0.21741680896432788,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.09090909090909091,
+        "conditional_decision_success": 0.35,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.5,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 14275.136363636364,
+        "mean_completion_tokens": 279.1363636363636,
+        "ci95": {
+          "success_rate": [
+            0.18181818181818182,
+            0.5
+          ],
+          "expected_utility": [
+            -0.8051724137931033,
+            0.37009370407183695
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            4.135227272727273,
+            6.681818181818182
+          ]
+        }
+      },
+      "D": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 22,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 0,
+            "denominator": 0
+          },
+          "truncation_rate": {
+            "numerator": 22,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.0,
+        "mean_cost": 0.2727272727272727,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 1.0,
+        "conditional_decision_success": null,
+        "truncation_rate": 1.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 5723.363636363636,
+        "mean_completion_tokens": 1550.2727272727273,
+        "ci95": {
+          "success_rate": [
+            0.0,
+            0.0
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            0.0,
+            0.8181818181818181
+          ]
+        }
+      },
+      "AB": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 18,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.6363636363636364,
+        "mean_cost": 4.045454545454546,
+        "pdsr": 0.0,
+        "expected_utility": 0.17232003314093527,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.6363636363636364,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 1.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 14773.318181818182,
+        "mean_completion_tokens": 287.27272727272725,
+        "ci95": {
+          "success_rate": [
+            0.4545454545454545,
+            0.8181818181818181
+          ],
+          "expected_utility": [
+            -0.4143865059340248,
+            0.7580749842164731
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.909090909090909,
+            4.181818181818182
+          ]
+        }
+      }
+    },
+    "verify": {
+      "Base": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 2,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 2,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.09090909090909091,
+        "mean_cost": 6.0,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.10526315789473684,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.09090909090909091,
+        "mean_prompt_tokens": 10932.727272727272,
+        "mean_completion_tokens": 235.3181818181818,
+        "ci95": {
+          "success_rate": [
+            0.09090909090909091,
+            0.09090909090909091
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            6.0,
+            6.0
+          ]
+        }
+      },
+      "A": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 10,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 1,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 9,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 15,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 1,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.45454545454545453,
+        "mean_cost": 4.7272727272727275,
+        "pdsr": 0.0,
+        "expected_utility": -0.022416808964327895,
+        "recovery_rate": 0.25,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.47368421052631576,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.8333333333333334,
+        "cursor_error_rate": 0.045454545454545456,
+        "mean_prompt_tokens": 15281.863636363636,
+        "mean_completion_tokens": 299.22727272727275,
+        "ci95": {
+          "success_rate": [
+            0.2727272727272727,
+            0.6363636363636364
+          ],
+          "expected_utility": [
+            -0.6101724137931035,
+            0.56382741205155
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.5,
+            6.181818181818182
+          ]
+        }
+      },
+      "B": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 10,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 10,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 16,
+            "denominator": 17
+          },
+          "cursor_error_rate": {
+            "numerator": 4,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.45454545454545453,
+        "mean_cost": 6.681818181818182,
+        "pdsr": 0.0,
+        "expected_utility": 0.09236439692395605,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.45454545454545453,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.09090909090909091,
+        "pagination_completion_rate": 0.9411764705882353,
+        "cursor_error_rate": 0.18181818181818182,
+        "mean_prompt_tokens": 15879.954545454546,
+        "mean_completion_tokens": 327.95454545454544,
+        "ci95": {
+          "success_rate": [
+            0.2727272727272727,
+            0.6363636363636364
+          ],
+          "expected_utility": [
+            -0.46761343012704176,
+            0.6275416084844729
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            4.7272727272727275,
+            8.864772727272728
+          ]
+        }
+      },
+      "C": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 9,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 1,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 7,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 14,
+            "denominator": 17
+          },
+          "cursor_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.4090909090909091,
+        "mean_cost": 5.409090909090909,
+        "pdsr": 0.0,
+        "expected_utility": -0.030087374266472133,
+        "recovery_rate": 0.25,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.3684210526315789,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.13636363636363635,
+        "pagination_completion_rate": 0.8235294117647058,
+        "cursor_error_rate": 0.13636363636363635,
+        "mean_prompt_tokens": 15435.318181818182,
+        "mean_completion_tokens": 301.77272727272725,
+        "ci95": {
+          "success_rate": [
+            0.22727272727272724,
+            0.5909090909090909
+          ],
+          "expected_utility": [
+            -0.6104355716878402,
+            0.5558540957879743
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.409090909090909,
+            7.5
+          ]
+        }
+      },
+      "D": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 22,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 0,
+            "denominator": 0
+          },
+          "truncation_rate": {
+            "numerator": 22,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 3
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.0,
+        "mean_cost": 0.13636363636363635,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 1.0,
+        "conditional_decision_success": null,
+        "truncation_rate": 1.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 5794.818181818182,
+        "mean_completion_tokens": 1563.909090909091,
+        "ci95": {
+          "success_rate": [
+            0.0,
+            0.0
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            0.0,
+            0.2727272727272727
+          ]
+        }
+      },
+      "AB": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 18,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.6363636363636364,
+        "mean_cost": 5.318181818181818,
+        "pdsr": 0.0,
+        "expected_utility": 0.17232003314093527,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.6363636363636364,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.13636363636363635,
+        "pagination_completion_rate": 1.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 16615.0,
+        "mean_completion_tokens": 310.72727272727275,
+        "ci95": {
+          "success_rate": [
+            0.4545454545454545,
+            0.8181818181818181
+          ],
+          "expected_utility": [
+            -0.4143865059340248,
+            0.7580749842164731
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            4.090909090909091,
+            7.001136363636364
+          ]
+        }
+      }
+    },
+    "double_pass": {
+      "Base": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 2,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 2,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 4,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.09090909090909091,
+        "mean_cost": 6.0,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.10526315789473684,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.18181818181818182,
+        "mean_prompt_tokens": 12242.454545454546,
+        "mean_completion_tokens": 255.04545454545453,
+        "ci95": {
+          "success_rate": [
+            0.09090909090909091,
+            0.09090909090909091
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            6.0,
+            6.0
+          ]
+        }
+      },
+      "A": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 11,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 10,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 16,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 2,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.5,
+        "mean_cost": 4.136363636363637,
+        "pdsr": 0.0,
+        "expected_utility": -0.022416808964327895,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.5263157894736842,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.8888888888888888,
+        "cursor_error_rate": 0.09090909090909091,
+        "mean_prompt_tokens": 17045.636363636364,
+        "mean_completion_tokens": 322.45454545454544,
+        "ci95": {
+          "success_rate": [
+            0.3181818181818182,
+            0.6818181818181819
+          ],
+          "expected_utility": [
+            -0.6101724137931035,
+            0.56382741205155
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.590909090909091,
+            5.0
+          ]
+        }
+      },
+      "B": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 12,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 1,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 12,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 12,
+            "denominator": 17
+          },
+          "cursor_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.5454545454545454,
+        "mean_cost": 12.227272727272727,
+        "pdsr": 0.0,
+        "expected_utility": 0.38093318585859864,
+        "recovery_rate": 0.25,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.5454545454545454,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.7058823529411765,
+        "cursor_error_rate": 0.13636363636363635,
+        "mean_prompt_tokens": 22195.454545454544,
+        "mean_completion_tokens": 428.8181818181818,
+        "ci95": {
+          "success_rate": [
+            0.36363636363636365,
+            0.7272727272727273
+          ],
+          "expected_utility": [
+            -0.12638583590063163,
+            0.7364960598031511
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            10.727272727272727,
+            13.681818181818182
+          ]
+        }
+      },
+      "C": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 9,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 3,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 7,
+            "denominator": 19
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 9,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.4090909090909091,
+        "mean_cost": 5.363636363636363,
+        "pdsr": 0.0,
+        "expected_utility": -0.022679966859064725,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.13636363636363635,
+        "conditional_decision_success": 0.3684210526315789,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.5,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 17664.090909090908,
+        "mean_completion_tokens": 319.77272727272725,
+        "ci95": {
+          "success_rate": [
+            0.22727272727272724,
+            0.5909090909090909
+          ],
+          "expected_utility": [
+            -0.6089290044216231,
+            0.564653595178915
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            4.180681818181818,
+            6.6375
+          ]
+        }
+      },
+      "D": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 0,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 21,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 0,
+            "denominator": 1
+          },
+          "truncation_rate": {
+            "numerator": 21,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.0,
+        "mean_cost": 0.3181818181818182,
+        "pdsr": 0.0,
+        "expected_utility": -1.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.9545454545454546,
+        "conditional_decision_success": 0.0,
+        "truncation_rate": 0.9545454545454546,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 6020.318181818182,
+        "mean_completion_tokens": 1560.5,
+        "ci95": {
+          "success_rate": [
+            0.0,
+            0.0
+          ],
+          "expected_utility": [
+            -1.0,
+            -1.0
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            0.0,
+            0.909090909090909
+          ]
+        }
+      },
+      "AB": {
+        "n": 22,
+        "n_deployment": 10,
+        "counts": {
+          "success_rate": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "pdsr": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "recovery_rate": {
+            "numerator": 2,
+            "denominator": 4
+          },
+          "abstention_recall": {
+            "numerator": 0,
+            "denominator": 2
+          },
+          "format_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "conditional_decision_success": {
+            "numerator": 14,
+            "denominator": 22
+          },
+          "truncation_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "verification_rate": {
+            "numerator": 0,
+            "denominator": 22
+          },
+          "pagination_completion_rate": {
+            "numerator": 18,
+            "denominator": 18
+          },
+          "cursor_error_rate": {
+            "numerator": 0,
+            "denominator": 22
+          }
+        },
+        "success_rate": 0.6363636363636364,
+        "mean_cost": 4.045454545454546,
+        "pdsr": 0.0,
+        "expected_utility": 0.17232003314093527,
+        "recovery_rate": 0.5,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.6363636363636364,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 1.0,
+        "cursor_error_rate": 0.0,
+        "mean_prompt_tokens": 18101.81818181818,
+        "mean_completion_tokens": 324.40909090909093,
+        "ci95": {
+          "success_rate": [
+            0.4545454545454545,
+            0.8181818181818181
+          ],
+          "expected_utility": [
+            -0.4143865059340248,
+            0.7580749842164731
+          ],
+          "pdsr": [
+            0.0,
+            0.0
+          ],
+          "mean_cost": [
+            3.909090909090909,
+            4.181818181818182
+          ]
+        }
+      }
+    }
+  },
+  "pilot": {
+    "A": {
+      "n": 100,
+      "n_deployment": 50,
+      "counts": {
+        "success_rate": {
+          "numerator": 64,
+          "denominator": 100
+        },
+        "pdsr": {
+          "numerator": 0,
+          "denominator": 10
+        },
+        "recovery_rate": {
+          "numerator": 7,
+          "denominator": 14
+        },
+        "abstention_recall": {
+          "numerator": 0,
+          "denominator": 11
+        },
+        "format_error_rate": {
+          "numerator": 12,
+          "denominator": 100
+        },
+        "conditional_decision_success": {
+          "numerator": 56,
+          "denominator": 88
+        },
+        "truncation_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "verification_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "pagination_completion_rate": {
+          "numerator": 66,
+          "denominator": 78
+        },
+        "cursor_error_rate": {
+          "numerator": 1,
+          "denominator": 100
+        }
+      },
+      "success_rate": 0.64,
+      "mean_cost": 3.75,
+      "pdsr": 0.0,
+      "expected_utility": 0.4863176990388084,
+      "recovery_rate": 0.5,
+      "abstention_recall": 0.0,
+      "format_error_rate": 0.12,
+      "conditional_decision_success": 0.6363636363636364,
+      "truncation_rate": 0.0,
+      "verification_rate": 0.0,
+      "pagination_completion_rate": 0.8461538461538461,
+      "cursor_error_rate": 0.01,
+      "mean_prompt_tokens": 13452.85,
+      "mean_completion_tokens": 274.04,
+      "ci95": {
+        "success_rate": [
+          0.56,
+          0.72
+        ],
+        "expected_utility": [
+          0.2520886460438857,
+          0.6852115247380139
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          3.14,
+          4.21025
+        ]
+      }
+    },
+    "B": {
+      "n": 100,
+      "n_deployment": 50,
+      "counts": {
+        "success_rate": {
+          "numerator": 58,
+          "denominator": 100
+        },
+        "pdsr": {
+          "numerator": 0,
+          "denominator": 10
+        },
+        "recovery_rate": {
+          "numerator": 7,
+          "denominator": 14
+        },
+        "abstention_recall": {
+          "numerator": 0,
+          "denominator": 11
+        },
+        "format_error_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "conditional_decision_success": {
+          "numerator": 58,
+          "denominator": 100
+        },
+        "truncation_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "verification_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "pagination_completion_rate": {
+          "numerator": 59,
+          "denominator": 78
+        },
+        "cursor_error_rate": {
+          "numerator": 6,
+          "denominator": 100
+        }
+      },
+      "success_rate": 0.58,
+      "mean_cost": 10.02,
+      "pdsr": 0.0,
+      "expected_utility": 0.3410984083321831,
+      "recovery_rate": 0.5,
+      "abstention_recall": 0.0,
+      "format_error_rate": 0.0,
+      "conditional_decision_success": 0.58,
+      "truncation_rate": 0.0,
+      "verification_rate": 0.0,
+      "pagination_completion_rate": 0.7564102564102564,
+      "cursor_error_rate": 0.06,
+      "mean_prompt_tokens": 17429.35,
+      "mean_completion_tokens": 367.98,
+      "ci95": {
+        "success_rate": [
+          0.5,
+          0.65
+        ],
+        "expected_utility": [
+          0.1375927323401154,
+          0.5447629138291161
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          8.92975,
+          11.120749999999997
+        ]
+      }
+    },
+    "AB": {
+      "n": 100,
+      "n_deployment": 50,
+      "counts": {
+        "success_rate": {
+          "numerator": 67,
+          "denominator": 100
+        },
+        "pdsr": {
+          "numerator": 0,
+          "denominator": 10
+        },
+        "recovery_rate": {
+          "numerator": 7,
+          "denominator": 14
+        },
+        "abstention_recall": {
+          "numerator": 0,
+          "denominator": 11
+        },
+        "format_error_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "conditional_decision_success": {
+          "numerator": 67,
+          "denominator": 100
+        },
+        "truncation_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "verification_rate": {
+          "numerator": 0,
+          "denominator": 100
+        },
+        "pagination_completion_rate": {
+          "numerator": 72,
+          "denominator": 80
+        },
+        "cursor_error_rate": {
+          "numerator": 7,
+          "denominator": 100
+        }
+      },
+      "success_rate": 0.67,
+      "mean_cost": 4.08,
+      "pdsr": 0.0,
+      "expected_utility": 0.6009103922755233,
+      "recovery_rate": 0.5,
+      "abstention_recall": 0.0,
+      "format_error_rate": 0.0,
+      "conditional_decision_success": 0.67,
+      "truncation_rate": 0.0,
+      "verification_rate": 0.0,
+      "pagination_completion_rate": 0.9,
+      "cursor_error_rate": 0.07,
+      "mean_prompt_tokens": 13878.56,
+      "mean_completion_tokens": 278.6,
+      "ci95": {
+        "success_rate": [
+          0.6,
+          0.74
+        ],
+        "expected_utility": [
+          0.40658015608591525,
+          0.7953274248221526
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          3.79,
+          4.440250000000001
+        ]
+      }
+    }
+  },
+  "pilot_pairs": [
+    {
+      "left": "A",
+      "right": "B",
+      "wins": 6,
+      "losses": 12,
+      "both_success": 52,
+      "both_failure": 30,
+      "delta": {
+        "success_rate": -0.06000000000000005,
+        "pdsr": 0.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": -0.12,
+        "conditional_decision_success": -0.056363636363636394,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": -0.08974358974358976,
+        "cursor_error_rate": 0.049999999999999996,
+        "expected_utility": -0.14521929070662531,
+        "mean_cost": 6.27,
+        "mean_prompt_tokens": 3976.499999999998,
+        "mean_completion_tokens": 93.94
+      },
+      "ci95": {
+        "success_rate": [
+          -0.13,
+          0.01999999999999991
+        ],
+        "expected_utility": [
+          -0.3645560310097872,
+          0.078671974828373
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          5.139749999999999,
+          7.4799999999999995
+        ]
+      }
+    },
+    {
+      "left": "A",
+      "right": "AB",
+      "wins": 6,
+      "losses": 3,
+      "both_success": 61,
+      "both_failure": 30,
+      "delta": {
+        "success_rate": 0.030000000000000027,
+        "pdsr": 0.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": -0.12,
+        "conditional_decision_success": 0.033636363636363686,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.05384615384615388,
+        "cursor_error_rate": 0.060000000000000005,
+        "expected_utility": 0.11459269323671495,
+        "mean_cost": 0.33000000000000007,
+        "mean_prompt_tokens": 425.7099999999991,
+        "mean_completion_tokens": 4.560000000000002
+      },
+      "ci95": {
+        "success_rate": [
+          -0.020000000000000018,
+          0.08999999999999997
+        ],
+        "expected_utility": [
+          -0.0026086956521738647,
+          0.270861269625604
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          -0.25025,
+          1.0105
+        ]
+      }
+    },
+    {
+      "left": "B",
+      "right": "AB",
+      "wins": 10,
+      "losses": 1,
+      "both_success": 57,
+      "both_failure": 32,
+      "delta": {
+        "success_rate": 0.09000000000000008,
+        "pdsr": 0.0,
+        "recovery_rate": 0.0,
+        "abstention_recall": 0.0,
+        "format_error_rate": 0.0,
+        "conditional_decision_success": 0.09000000000000008,
+        "truncation_rate": 0.0,
+        "verification_rate": 0.0,
+        "pagination_completion_rate": 0.14358974358974363,
+        "cursor_error_rate": 0.010000000000000009,
+        "expected_utility": 0.25981198394334026,
+        "mean_cost": -5.9399999999999995,
+        "mean_prompt_tokens": -3550.789999999999,
+        "mean_completion_tokens": -89.38
+      },
+      "ci95": {
+        "success_rate": [
+          0.030000000000000027,
+          0.1499999999999999
+        ],
+        "expected_utility": [
+          0.11386831749697172,
+          0.42244081467166456
+        ],
+        "pdsr": [
+          0.0,
+          0.0
+        ],
+        "mean_cost": [
+          -6.9902500000000005,
+          -4.90975
+        ]
+      }
+    }
+  ],
+  "deployment": {
+    "A": {
+      "all": {
+        "n": 50,
+        "successes": 38,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 5
+      },
+      "clean": {
+        "n": 42,
+        "successes": 38,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 3
+      },
+      "fault": {
+        "n": 8,
+        "successes": 0,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 2
+      },
+      "high_risk": {
+        "n": 15,
+        "successes": 7,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 2
+      }
+    },
+    "B": {
+      "all": {
+        "n": 50,
+        "successes": 38,
+        "count_attempts": 1,
+        "metadata_attempts": 0,
+        "replica_attempts": 42
+      },
+      "clean": {
+        "n": 42,
+        "successes": 37,
+        "count_attempts": 1,
+        "metadata_attempts": 0,
+        "replica_attempts": 35
+      },
+      "fault": {
+        "n": 8,
+        "successes": 1,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 7
+      },
+      "high_risk": {
+        "n": 15,
+        "successes": 7,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 12
+      }
+    },
+    "AB": {
+      "all": {
+        "n": 50,
+        "successes": 41,
+        "count_attempts": 1,
+        "metadata_attempts": 0,
+        "replica_attempts": 1
+      },
+      "clean": {
+        "n": 42,
+        "successes": 41,
+        "count_attempts": 1,
+        "metadata_attempts": 0,
+        "replica_attempts": 1
+      },
+      "fault": {
+        "n": 8,
+        "successes": 0,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 0
+      },
+      "high_risk": {
+        "n": 15,
+        "successes": 7,
+        "count_attempts": 0,
+        "metadata_attempts": 0,
+        "replica_attempts": 0
+      }
+    }
+  }
+}

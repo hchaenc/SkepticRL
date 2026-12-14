@@ -17,6 +17,7 @@ from .evaluation.runner import evaluate_split
 from .models.base import BackendError
 from .policies import POLICIES, run_policy
 from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
+from .training.plan import add_training_command, training_command
 
 
 def demo(args):
@@ -144,6 +145,7 @@ def main():
     add_agent_command(commands)
     add_study_command(commands)
     add_compare_command(commands)
+    add_training_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -160,6 +162,8 @@ def main():
             study_command(args)
         elif args.command == "agent-compare":
             compare_command(args)
+        elif args.command == "training-plan":
+            training_command(args)
         elif args.command == "pilot":
             print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
         elif args.command == "check":

@@ -1,0 +1,57 @@
+{
+  "arm": "AB",
+  "prompt": "standard",
+  "settings": {
+    "backend": "vllm",
+    "dataset": {
+      "groups": 100,
+      "n": 900,
+      "profile": "full",
+      "sha256": "26d8ca92c9a65202f59c18c048110d2e23e3b985d5d49bb0272d7c7071c6bcce",
+      "split": "dev",
+      "tracks": {
+        "deployment": 500,
+        "observable": 100,
+        "paired": 300
+      },
+      "version": "v0.1"
+    },
+    "enable_thinking": false,
+    "format_retries": 2,
+    "guidance": "pagination",
+    "max_generation_tokens": 4096,
+    "max_repeats": 3,
+    "max_tokens": 512,
+    "max_tool_calls": 20,
+    "model": "Qwen/Qwen3-4B",
+    "n": 100,
+    "penalty": 0.5,
+    "profile": "pilot",
+    "prompts_sha256": "4d64082f4e8600669c422275b33c9b74d088dede1c1826f8aa9d97011413d3d9",
+    "protocol": "orders-agent-v2",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "seed": 42,
+    "selection_sha256": "6d8d66f87e0d2b1fcaf6e2441962749259fd4ab0a5fb34837755713508db8572",
+    "temperature": 0,
+    "tool_version": "clarified",
+    "tools_sha256": "085a61f2d084074939ea048d033f4f6bfa3efc1a3df8347ea11376a6366a28f4",
+    "traces": true
+  },
+  "sources": {
+    "A": {
+      "run_id": "qwen-2c-pages",
+      "config_sha256": "be865a8345d14efdcb584a47ceff431a98e94ecdb416d819764ed04bfd7d59cd",
+      "episodes_sha256": "e2012848b7ff5deda000dc1f76778ad37861a5b9782cc714e4a5af8d389364b0"
+    },
+    "B": {
+      "run_id": "qwen-2c-tools",
+      "config_sha256": "78f167a39a59136398c9f8b225f5e74016356bc4ff2f747c35fb6073cee8fb3f",
+      "episodes_sha256": "1e800bc78c88a6d2e939fc593d97b4a5077b55177281fb56a3c139fa0829c840"
+    },
+    "AB": {
+      "run_id": "qwen-2c-ab",
+      "config_sha256": "a862f44aa84d617a6bdd0155fef91c77cc7541eb0b2524eaf507853db9b6167d",
+      "episodes_sha256": "92115a0d95a6ed107f11c627c00b0817fdb9f8c0ab8c57e9920b6bde52eb2c7b"
+    }
+  }
+}

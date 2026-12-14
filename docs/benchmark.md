@@ -1,6 +1,6 @@
 # Skeptic-Bench v0.1
 
-A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. The published v0.1 results use local scripts. The [model evaluation guide](agents.md) covers the same Dev tasks with tool-using agents. See the [Dev results](bench-dev.md) and [tool contract](environment.md).
+A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. The v0.1 results cover [five rules on full Dev](bench-dev.md) and [Qwen3-4B on Smoke and Pilot](qwen3-dev.md). Compare policies only on matching cohorts. See the [tool contract](environment.md) and the [separate training plans](training.md).
 
 ## Reproduce the comparison
 

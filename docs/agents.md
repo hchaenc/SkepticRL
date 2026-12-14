@@ -2,7 +2,7 @@
 
 The local driver owns the simulated store, tool execution, grading and checkpoints. A model server receives just the public question, tool definitions and the current conversation. The default backend is an offline fixture.
 
-For the controlled comparison of pagination examples and tool descriptions, follow the [Week 2C.3 study guide](agent-study.md). It covers the 366-episode matrix, paired intervals, replay and selection of one baseline.
+The [Qwen3-4B study guide](agent-study.md) covers all 696 Dev episodes, paired intervals and offline replay. The [Dev report](qwen3-dev.md) explains the selection of [AB with Standard](../configs/qwen3-4b-ab.json) as the baseline for [training comparisons](training.md).
 
 ## Local check
 
@@ -119,7 +119,7 @@ New runs compute these flags after each episode, even without saved traces. Find
 
 Only the server needs a GPU. Keep the project and results on the local computer. The [server script](../scripts/serve_qwen.sh) binds to loopback, resolves the model revision and checks CUDA BF16 support. It uses the [Qwen vLLM tool-calling configuration](https://qwen.readthedocs.io/en/latest/deployment/vllm.html) and [vLLM server options](https://docs.vllm.ai/en/stable/cli/serve/). The client sends temperature zero and disables thinking by default for all three prompts.
 
-Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. This step performs no model download. The following live commands are for an allocated GPU only.
+Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. This step performs no model download. The following live commands are for an allocated GPU only. The standalone example uses local port 8000 and separate run IDs. For the [full study](agent-study.md#run-the-model-study), follow steps 1 and 2, then return to that guide for the tunnel on port 8001.
 
 1. On a Pod with [SSH over exposed TCP](https://docs.runpod.io/pods/configuration/use-ssh), use the mapped SSH port and key from the Connect tab. Leave port 8000 private. From the Mac, copy only the launcher. Substitute your own SSH values.
 
@@ -127,14 +127,16 @@ Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. 
    scp -i "$SSH_KEY" -P "$SSH_PORT" scripts/serve_qwen.sh "root@$POD_IP:/workspace/"
    ```
 
-2. On the GPU host, check the actual driver with `nvidia-smi`. Use a fresh Python environment to isolate vLLM from the Pod template's PyTorch installation. This example assumes `uv` and a driver supporting CUDA 13. Check the [vLLM GPU installation instructions](https://docs.vllm.ai/en/stable/getting_started/installation/gpu/) for other CUDA versions. The pinned example still needs a live GPU check.
+2. On the GPU host, check the driver with `nvidia-smi`. The RTX 4090 study used Python 3.12, vLLM 0.33.0, CUDA 13 wheels and a pinned model revision. Disabling the FlashInfer sampler avoided a compilation error on that host. These commands assume `uv` is available. For other drivers, check the [vLLM GPU installation instructions](https://docs.vllm.ai/en/stable/getting_started/installation/gpu/).
 
    ```bash
    cd /workspace
    nvidia-smi
    uv venv --python 3.12 .venv-vllm
    source .venv-vllm/bin/activate
-   uv pip install 'vllm==0.33.0' --torch-backend=auto
+   uv pip install 'vllm==0.33.0' --torch-backend=cu130
+   export VLLM_USE_FLASHINFER_SAMPLER=0
+   export MODEL_REVISION=1cfa9a7208912126459214e8b04321603b3df60c
    bash serve_qwen.sh
    ```
 
@@ -152,9 +154,9 @@ Inspect the launch command locally with `bash scripts/serve_qwen.sh --dry-run`. 
    ```bash
    skepticrl agent --backend vllm --preflight pagination --prompt verify --guidance pagination
    skepticrl agent --backend vllm --profile smoke --prompt all --workers 2 \
-     --guidance pagination --revision "$REVISION" --run-id qwen-2c-pages --traces
+     --guidance pagination --revision "$REVISION" --run-id example-pagination --traces
    skepticrl agent --backend vllm --profile pilot --prompt all --workers 4 \
-     --guidance pagination --revision "$REVISION" --run-id qwen-2c-pages --traces
+     --guidance pagination --revision "$REVISION" --run-id example-pagination --traces
    ```
 
    The default URL is `http://127.0.0.1:8000/v1` and the default model is [Qwen/Qwen3-4B](https://huggingface.co/Qwen/Qwen3-4B). If many episodes end on the first turn, inspect tool parsing, chat template and the 512-token per-turn generation cap before scaling up. The full three-prompt run has 2,700 episodes. Each profile has its own cache. Stop the rented Pod when finished.
