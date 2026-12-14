@@ -4,8 +4,12 @@ import argparse
 import json
 from pathlib import Path
 
+from .benchmark.generator import SPLITS
+from .benchmark.store import prepare
 from .checks import pilot, smoke
 from .env import make
+from .evaluation.report import write_report
+from .evaluation.runner import evaluate_split
 from .policies import POLICIES, run_policy
 from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
 
@@ -59,6 +63,51 @@ def demo(args):
         print(f"Saved public observations and actions to {args.trace}")
 
 
+def _bench_commands(commands):
+    for name, help_text in (
+        ("benchmark", "Generate or audit frozen benchmark splits"),
+        ("evaluate", "Run scripted policies and save a report"),
+        ("report", "Rebuild a report from checked episode results"),
+    ):
+        command = commands.add_parser(name, help=help_text)
+        command.add_argument("--root", type=Path, default=Path("artifacts/bench"))
+        command.add_argument("--small", action="store_true", help="Use isolated smoke fixtures")
+        if name == "benchmark":
+            command.add_argument("action", choices=("generate", "validate"))
+            command.add_argument("--split", choices=(*SPLITS, "all"), default="dev")
+            continue
+        command.add_argument("--split", choices=SPLITS, default="dev")
+        command.add_argument("--policy", choices=(*POLICIES, "all"), default="all")
+        command.add_argument(
+            "--resamples", type=int, default=1000, help="Bootstrap draws, 0 to skip"
+        )
+        command.add_argument("--bootstrap-seed", type=int, default=42)
+        if name == "evaluate":
+            command.add_argument("--traces", action="store_true", help="Save gzipped replay logs")
+
+
+def _bench(args):
+    if args.command == "benchmark":
+        result = prepare(
+            args.root, args.split, small=args.small, validate=args.action == "validate"
+        )
+        print(json.dumps(result, indent=2))
+        return
+    if args.resamples < 0 or args.resamples == 1:
+        raise ValueError("--resamples must be 0 or at least 2")
+    if args.command == "evaluate":
+        evaluate_split(args.root, args.split, args.policy, small=args.small, traces=args.traces)
+    report = write_report(
+        args.root,
+        args.split,
+        args.policy,
+        small=args.small,
+        resamples=args.resamples,
+        seed=args.bootstrap_seed,
+    )
+    print(f"Saved {report} and {report.parent / 'metrics.json'}")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="skepticrl", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +135,7 @@ def main():
     compare.add_argument("--episodes", type=int, default=100)
     compare.add_argument("--start-seed", type=int, default=0)
     compare.add_argument("--penalty", type=float, default=DEFAULT_PENALTY)
+    _bench_commands(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -96,9 +146,11 @@ def main():
             demo(args)
         elif args.command == "pilot":
             print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
-        else:
+        elif args.command == "check":
             print(json.dumps(smoke(args.groups), indent=2))
-    except ValueError as exc:
+        else:
+            _bench(args)
+    except (ValueError, OSError) as exc:
         parser.error(str(exc))
 
 

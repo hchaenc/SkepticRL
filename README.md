@@ -3,7 +3,7 @@
 
 SkepticRL studies when LLM agents should trust a tool, verify its output, recover missing data or abstain.
 
-**Week 1.5 · Cost calibration and scripted baselines.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned. All results below use scripted policies or an analytical model.
+**Week 2A · Skeptic-Bench v0.1.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned. All results below use scripted policies or an analytical model.
 
 ## Try it locally
 
@@ -16,11 +16,35 @@ skepticrl demo --steps --trace artifacts/demo.json
 skepticrl demo --fault unrecoverable --steps
 skepticrl demo --fault truncation --budget 8 --steps
 skepticrl check --groups 200
+skepticrl benchmark generate --split dev
+skepticrl evaluate --split dev --policy all --traces
 python -m skepticrl.e0 --out artifacts/e0
 python -m pytest -q
 ```
 
 With an existing Python virtual environment, `python -m pip install -e '.[plot]' pytest` is an alternative. The CLI can also be invoked with `python -m skepticrl`.
+
+## Skeptic-Bench v0.1
+
+Five scripted policies ran on the same 900 Dev tasks. The comparison separates three questions. Can the agent handle all three hidden outcomes? Can it resolve a visible anomaly? When does verification justify its cost?
+
+| Policy | A · Triplets passed | B · Recovery | Sampled success | Sampled mean cost | Sampled mean reward |
+|---|---:|---:|---:|---:|---:|
+| `direct` | 0/100 | 50% | 78.2% | 2.508 | 0.52936 |
+| `verify` | 100/100 | 100% | 100% | 12.158 | 0.77044 |
+| `adaptive` | 94/100 | 100% | 98.4% | 8.566 | 0.80298 |
+| `replica_first` | 100/100 | 100% | 100% | 20.108 | 0.62956 |
+| `adaptive_plus` | 94/100 | 100% | 98.4% | 8.364 | 0.80598 |
+
+On the 500 sampled-risk tasks, `adaptive_plus` spent **31% less** than `verify` on average. It missed eight hidden failures. The other 400 tasks measure reliability separately, with 100 matched triplets and 100 observable-track episodes including 34 clean controls.
+
+![First decision by published risk for two adaptive policies](docs/images/dev_decisions.png)
+
+At 80% fault risk, `adaptive_plus` opened the replica first in 30 of 50 cases. At 1%, it submitted the primary result in all 50. Prices and page counts vary across tasks.
+
+[Benchmark protocol and reproduction](docs/benchmark.md) · [Full Dev report with 95% intervals and errors](docs/bench-dev.md)
+
+The commands above write the Dev report to `artifacts/bench/v0.1/full/runs/dev/all/report.md`. Add `--small` to both benchmark commands for a 22-task smoke run. The full Test and OOD comparisons are reserved for later evaluations.
 
 ### One question, three possible worlds
 
@@ -54,7 +78,9 @@ All 300 normal budgets cover the full reference path. The [fixed-budget stress t
 
 See [E0 assumptions, eight policies and reproduction commands](docs/e0.md). Each sweep produces a figure and a 2,400-row CSV. The optimality guarantee covers the 100/120-order tree only.
 
-## Scripted pilot on variable-size orders
+## Earlier pilot on variable-size orders
+
+The pilot uses the training risk mix. The formal Dev comparison above allocates the same number of tasks to each published risk, so the two scores reflect different distributions.
 
 ```bash
 skepticrl pilot --start-seed 1000 --episodes 3000
@@ -105,6 +131,8 @@ print([step["action"]["name"] for step in env.trace])
 | [grader.py](src/skepticrl/grader.py) | Submission checks, refusal evidence and terminal rewards |
 | [policies.py](src/skepticrl/policies.py) · [checks.py](src/skepticrl/checks.py) | Scripted policies and reference checks |
 | [e0.py](src/skepticrl/e0.py) | Analytical policy comparison and decision boundary chart |
+| [benchmark/](src/skepticrl/benchmark/) | Seeded task generation, disjoint splits, snapshot hashes and audits |
+| [evaluation/](src/skepticrl/evaluation/) | Matched runs, trace diagnostics, bootstrap intervals and reports |
 | [tests](tests/) | Reproducibility, data integrity, evidence, budgets, CLI and analytical cases |
 
 [Apache License 2.0](LICENSE)

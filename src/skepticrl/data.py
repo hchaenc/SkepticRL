@@ -18,6 +18,21 @@ _QUESTIONS = {
     ),
 }
 
+_HELD_OUT = {
+    "count": "How many unique orders belong in the report?",
+    "sum": "Give the combined sales value, expressed as a whole number of US cents.",
+    "avg": "Report the mean order value in US cents, rounding half up to the nearest cent.",
+    "top_k": (
+        "Give the IDs of the five largest orders by value, highest first. "
+        "For equal values, put the smaller ID first."
+    ),
+    "growth": (
+        "Compare sales on Nov 16–30 with sales on Nov 1–15. Divide the difference "
+        "(later minus earlier) by the earlier total and multiply by 10,000. "
+        "Round half up to whole basis points."
+    ),
+}
+
 
 @dataclass(frozen=True)
 class Order:
@@ -82,10 +97,14 @@ def _oracle(db: duckdb.DuckDBPyConnection, op: str) -> int | list[str]:
     return db.execute(sql[op]).fetchone()[0]
 
 
-def generate(seed: int, visible: int, missing: int, op: str) -> Dataset:
+def generate(
+    seed: int, visible: int, missing: int, op: str, *, template: str = "standard"
+) -> Dataset:
     """Build a complete ledger. Changing only missing appends later orders to a fixed prefix."""
     if op not in _QUESTIONS:
         raise ValueError(f"Unknown operation: {op}")
+    if template not in ("standard", "held_out"):
+        raise ValueError(f"Unknown question template: {template}")
     if visible < 1 or missing < 0 or visible + missing > 400:
         raise ValueError("Require 1..400 visible orders and 0..(400-visible) additional orders")
     # Share the calendar across all outcomes, including clean and sampled tasks.
@@ -106,6 +125,12 @@ def generate(seed: int, visible: int, missing: int, op: str) -> Dataset:
         f"containing at least one item in the {category} category. "
         f"Count the full value of each order only once. {_QUESTIONS[op]}"
     )
+    if template == "held_out":
+        question = (
+            f"Prepare the November 2026 report for {state} customers. "
+            f"Include an order only if it was completed and contains a product in {category}. "
+            f"Include its entire value once, even for mixed baskets. {_HELD_OUT[op]}"
+        )
 
     # Keep both date boundaries, customer state, status and category relevant to the query.
     orders = [

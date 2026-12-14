@@ -50,6 +50,7 @@ class Settings:
     max_tool_calls: int = 20
     max_generation_tokens: int = 4096
     max_repeats: int = 3
+    template: Literal["standard", "held_out"] = "standard"
 
     @property
     def risk(self) -> float:
@@ -60,6 +61,8 @@ class Settings:
     def __post_init__(self):
         if self.op not in OPS or self.fault not in FAULTS:
             raise ValueError("Unknown operation or fault")
+        if self.template not in ("standard", "held_out"):
+            raise ValueError("Unknown question template")
         if type(self.seed) is not int:
             raise ValueError("seed must be an integer")
         for key in ("risk", "recoverability", "penalty"):
@@ -134,7 +137,9 @@ def build(cfg: Settings) -> Scenario:
     worst_case = main_pages + cfg.count_cost + 1 + backup_pages * cfg.replica_cost
     budget = cfg.budget if isinstance(cfg.budget, int) else worst_case + SLACK[cfg.budget]
 
-    task = generate(cfg.seed, n, 0 if fault == "clean" or observable else gap, cfg.op)
+    task = generate(
+        cfg.seed, n, 0 if fault == "clean" or observable else gap, cfg.op, template=cfg.template
+    )
     main = task.rows[:n]
     backup = main if fault.startswith("unrecoverable") else task.rows
     if fault == "duplicates":
