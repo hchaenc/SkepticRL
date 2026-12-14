@@ -250,6 +250,11 @@ def _read(path: Path, key: str, case: dict, prompt: str) -> dict:
     raise ValueError(f"Invalid episode checkpoint {path.name}")
 
 
+def report_directory(root: Path, cfg: RunConfig) -> Path:
+    source = split_path(root, "dev", small=cfg.profile == "smoke")
+    return source.parent / "agents" / "dev" / cfg.profile / cfg.backend / cfg.run_id / cfg.prompt
+
+
 def evaluate_agents(
     root: Path,
     cfg: RunConfig,
@@ -272,7 +277,8 @@ def evaluate_agents(
         cases = pilot_cases(cases)
     settings = _settings(cfg, manifest, cases)
     key = digest(encode(settings))
-    path = source.parent / "agents" / "dev" / cfg.profile / cfg.backend / cfg.run_id
+    out = report_directory(root, cfg)
+    path = out.parent
     path.mkdir(parents=True, exist_ok=True)
     config = path / "config.json"
     if config.exists():
@@ -302,7 +308,6 @@ def evaluate_agents(
         _save(file, encode({"item": item, "sha256": digest(encode([key, item]))}) + b"\n")
 
     _parallel(jobs, cfg.workers, execute, progress)
-    out = path / cfg.prompt
     out.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=path) as temp:
         work = Path(temp)

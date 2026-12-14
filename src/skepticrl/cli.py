@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .agents.audit import audit_command
 from .agents.cli import add_agent_command, agent_command
+from .agents.compare import add_compare_command, compare_command
+from .agents.study import add_study_command, study_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
 from .checks import pilot, smoke
@@ -140,6 +142,8 @@ def main():
     compare.add_argument("--penalty", type=float, default=DEFAULT_PENALTY)
     _bench_commands(commands)
     add_agent_command(commands)
+    add_study_command(commands)
+    add_compare_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -152,6 +156,10 @@ def main():
             agent_command(args)
         elif args.command == "agent-audit":
             audit_command(args)
+        elif args.command == "agent-study":
+            study_command(args)
+        elif args.command == "agent-compare":
+            compare_command(args)
         elif args.command == "pilot":
             print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
         elif args.command == "check":

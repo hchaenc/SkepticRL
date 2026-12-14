@@ -3,7 +3,7 @@
 
 SkepticRL studies when LLM agents should trust a tool, verify its output, recover missing data or abstain.
 
-**Week 2C.1 · Agent diagnostics.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO on Qwen3-4B are planned.
+**Week 2C.3 · Choosing a Qwen3-4B baseline.** A tool can return HTTP 200, a plausible total, and no next page while silently dropping orders. SkepticRL exposes this failure in a reproducible DuckDB task, checks the evidence behind answers and abstentions, and measures the cost of looking twice. SFT and GRPO are planned.
 
 ## Try it locally
 
@@ -34,7 +34,26 @@ skepticrl agent --backend mock --profile smoke --prompt all --workers 4 --traces
 skepticrl agent-audit artifacts/bench/v0.1/smoke/agents/dev/smoke/mock/mock-2c/all
 ```
 
-In the first Qwen3-4B smoke run (`qwen-v2`), ordinary tool use, explicit verification and double-pass review each succeeded on 2 of the same 22 Dev tasks. For each prompt, 18 episodes exposed a next page and the model followed the cursor in 0 of them. The second pass corrected 0 of 15 failed drafts. This small run motivates [controlled tests of pagination examples, tool descriptions and thinking](docs/agents.md#diagnostic-controls). Their effect on live model performance is still unmeasured.
+### Qwen3-4B on 22 shared Dev Smoke tasks
+
+Five configurations ran with three prompt strategies each, giving 330 episodes. Each cell below shows successes out of the same 22 tasks. With the original instructions, the model followed zero of the 18 visible next pages per strategy. Under Standard, pagination examples raised full pagination completion to 17/18.
+
+| Configuration | Standard | Verify | Double pass |
+|---|---:|---:|---:|
+| Original | 2 | 2 | 2 |
+| A · Pagination examples | 12 | 10 | 11 |
+| B · Clarified tools and repair hints | 12 | 10 | 12 |
+| C · Expanded guidance | 7 | 9 | 9 |
+| D · Thinking with a 512-token turn limit | 0 | 0 | 0 |
+
+**A and B tied on Standard but solved different tasks.** Each solved three tasks the other missed. B spent 7.55 more simulated tool units per task. On the ten risk-sampled tasks, its mean reward was 0.403 higher, with a paired 95% bootstrap interval of [−0.026, 0.974]. Neither arm passed a full triplet. In D, 65 of 66 episodes had at least one truncated response. These results describe a small diagnostic cohort.
+
+The [Week 2C.3 study](docs/agent-study.md) tests the combination AB on Smoke, then compares A, B and AB on 100 separate Dev Pilot tasks using Standard. The following commands run the offline rehearsal and produce a paired report with synthetic scores.
+
+```bash
+skepticrl agent-study --backend mock
+skepticrl agent-compare --backend mock --suite pilot
+```
 
 The [evaluation protocol](docs/agents.md#evaluation-protocol) fixes thinking off and temperature zero for Qwen3-4B, SFT and GRPO comparisons. A model can repair up to two malformed responses per episode. Incorrect decisions receive no format retry. Reports show overall success alongside format errors, recovery and success on episodes that never needed a format correction.
 

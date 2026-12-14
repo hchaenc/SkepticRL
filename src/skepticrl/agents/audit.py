@@ -3,18 +3,94 @@
 import gzip
 import hashlib
 import json
+import zlib
+from contextlib import contextmanager
 from pathlib import Path
 
 from ..benchmark.store import digest, encode, load_split, open_case
 from ..evaluation.agent_report import rate_table
 from ..evaluation.behavior import BEHAVIOR_LABELS, behavior_metrics
 from ..evaluation.replay import episode_behavior, replay
+from ..evaluation.runner import episode_row
 from .batch import PROFILES, pilot_cases
 from .prompts import PROMPTS
 
 
-def audit_run(directory: Path, root: Path) -> dict:
-    """Check the saved matrix against the frozen split before reporting any metrics."""
+@contextmanager
+def _verified_file(path: Path, checksums: dict):
+    # Batch publication uses rename. Read the same file descriptor we verified.
+    with path.open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != checksums.get(path.name):
+            raise ValueError(f"Agent run checksum mismatch for {path.name}")
+        stream.seek(0)
+        yield stream
+
+
+def _turn_metrics(turns: list[dict], trace: list[dict]) -> dict:
+    """Reconcile inference counters with the replay, never retaining assistant messages."""
+    errors, passes = 0, 1
+    for turn, event in zip(turns, trace, strict=True):
+        action = event["action"]
+        invalid = action["name"] == "format_error"
+        draft = action["name"] == "review"
+        expected = action["arguments"]["draft"] if draft else action
+        if (
+            any(
+                type(turn[k]) is not int or turn[k] < 0
+                for k in ("prompt_tokens", "completion_tokens")
+            )
+            or turn["completion_tokens"] != event["generated_tokens"]
+            or turn["pass"] != passes
+            or not isinstance(turn["finish_reason"], str)
+            or (turn["format_error"] is not None) != invalid
+            or (turn["finish_reason"] == "length" and not invalid)
+            or turn["draft"] != draft
+            or turn["action"] != ({} if invalid else expected)
+        ):
+            raise ValueError("Model turn differs from the replay")
+        errors += invalid
+        if draft and not event["done"]:
+            passes += 1
+    last_invalid = turns[-1]["format_error"] is not None
+    return {
+        "prompt_tokens": sum(t["prompt_tokens"] for t in turns),
+        "completion_tokens": sum(t["completion_tokens"] for t in turns),
+        "passes": passes,
+        "format_errors": errors,
+        "format_retries": errors - last_invalid,
+        "format_recovered": errors > 0 and not last_invalid,
+        "first_attempt_valid": turns[0]["format_error"] is None,
+        "truncations": sum(t["finish_reason"] == "length" for t in turns),
+        "finish_reason": turns[-1]["finish_reason"],
+    }
+
+
+def _verified_row(case: dict, prompt: str, row: dict, saved: dict) -> dict:
+    env = open_case(case)
+    task = env.reset()
+    if (
+        any(x["policy"] != prompt or x["task_id"] != case["task_id"] for x in (row, saved))
+        or saved["task"] != task
+    ):
+        raise ValueError("Trace does not match the expected task and prompt")
+    final = replay(env, saved["trace"])
+    flags = episode_behavior(env)
+    if type(row["latency_ms"]) not in (int, float) or row["latency_ms"] < 0:
+        raise ValueError("Invalid episode latency")
+    expected = {
+        "split": "dev",
+        **{k: case[k] for k in ("track", "task_id", "group_id")},
+        **episode_row(env, task, prompt, final, row["latency_ms"]),
+        **_turn_metrics(saved["turns"], env.trace),
+    }
+    if "behavior" in row:  # Week 2B.5 lacked these fields.
+        expected["behavior"] = flags
+    if encode(row) != encode(expected):
+        raise ValueError("Episode diagnostics differ from the replay")
+    return {**row, "behavior": flags, "actions": [s["action"]["name"] for s in env.trace]}
+
+
+def _load_run(directory: Path, root: Path) -> dict:
     run = json.loads((directory / "run.json").read_bytes())
     settings = json.loads((directory.parent / "config.json").read_bytes())
     if run["config_sha256"] != digest(encode(settings)):
@@ -23,10 +99,6 @@ def audit_run(directory: Path, root: Path) -> dict:
         raise ValueError("Offline replay requires a run saved with --traces")
     episodes = directory / "episodes.jsonl"
     archive = directory / "traces.jsonl.gz"
-    for path in (episodes, archive):
-        with path.open("rb") as stream:
-            if hashlib.file_digest(stream, "sha256").hexdigest() != run["sha256"].get(path.name):
-                raise ValueError(f"Agent run checksum mismatch for {path.name}")
 
     profile = settings["profile"]
     prompts = run["prompts"]
@@ -44,39 +116,55 @@ def audit_run(directory: Path, root: Path) -> dict:
     ):
         raise ValueError("Cohort differs from the saved run")
 
-    groups = {p: [] for p in prompts}
+    verified = []
     jobs = ((p, c) for p in prompts for c in cases)
-    with episodes.open("rb") as rows, gzip.open(archive, "rb") as log:
+    with (
+        _verified_file(episodes, run["sha256"]) as rows,
+        _verified_file(archive, run["sha256"]) as compressed,
+        gzip.GzipFile(fileobj=compressed, mode="rb") as log,
+    ):
         for (prompt, case), line, raw in zip(jobs, rows, log, strict=True):
-            row, saved = json.loads(line), json.loads(raw)
-            env = open_case(case)
-            if (
-                any(x["policy"] != prompt or x["task_id"] != case["task_id"] for x in (row, saved))
-                or saved["task"] != env.reset()
-            ):
-                raise ValueError("Trace does not match the expected task and prompt")
-            final = replay(env, saved["trace"])
-            flags = episode_behavior(env)
-            if (
-                row["outcome"] != final["info"]["outcome"]
-                or row["success"] != final["info"]["success"]
-                or row["reward"] != final["reward"]
-                or ("behavior" in row and row["behavior"] != flags)
-            ):
-                raise ValueError("Episode diagnostics differ from the replay")
-            groups[prompt].append({"behavior": flags})
+            verified.append(_verified_row(case, prompt, json.loads(line), json.loads(raw)))
     return {
-        "episodes": run["episodes"],
+        "settings": settings,
+        "prompts": prompts,
+        "rows": verified,
         "config_sha256": run["config_sha256"],
+        "episodes_sha256": run["sha256"][episodes.name],
+    }
+
+
+def load_audited_run(directory: Path, root: Path) -> dict:
+    """Return the original configuration and replay-checked matrix without raw traces."""
+    try:
+        return _load_run(directory, root)
+    except (
+        KeyError,
+        TypeError,
+        IndexError,
+        AttributeError,
+        RuntimeError,
+        EOFError,
+        zlib.error,
+    ) as exc:
+        raise ValueError("Invalid or incomplete agent run") from exc
+
+
+def audit_run(directory: Path, root: Path) -> dict:
+    """Check the saved matrix against the frozen split before reporting any metrics."""
+    loaded = load_audited_run(directory, root)
+    groups = {p: [] for p in loaded["prompts"]}
+    for row in loaded["rows"]:
+        groups[row["policy"]].append(row)
+    return {
+        "episodes": len(loaded["rows"]),
+        "config_sha256": loaded["config_sha256"],
         "behavior_metrics": {p: behavior_metrics(rows) for p, rows in groups.items()},
     }
 
 
 def audit_command(args):
-    try:
-        report = audit_run(args.directory, args.root)
-    except (KeyError, TypeError, IndexError, RuntimeError, EOFError) as exc:
-        raise ValueError("Invalid or incomplete agent run") from exc
+    report = audit_run(args.directory, args.root)
     if args.json:
         print(json.dumps(report, indent=2, allow_nan=False))
     else:

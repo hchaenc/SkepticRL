@@ -1,6 +1,8 @@
-# Week 2C.1 · Evaluating tool-using agents
+# Evaluating tool-using agents
 
 The local driver owns the simulated store, tool execution, grading and checkpoints. A model server receives just the public question, tool definitions and the current conversation. The default backend is an offline fixture.
+
+For the controlled comparison of pagination examples and tool descriptions, follow the [Week 2C.3 study guide](agent-study.md). It covers the 366-episode matrix, paired intervals, replay and selection of one baseline.
 
 ## Local check
 
@@ -49,7 +51,7 @@ Keep the same 22 smoke tasks and three strategies. Change one setting at a time 
 | Are tool descriptions ambiguous? | `--tool-version clarified` | Clarify descriptions and explain the extra `k` argument on a failed `compute(op="top_k")`. The result size is fixed at five. The schema and retry costs stay the same. |
 | Does thinking help within the existing budget? | `--thinking on` | Request the thinking template from vLLM. Check truncations and tool parsing before interpreting scores. |
 
-The settings can be combined for a later run. Keep that result separate from comparisons that isolate one change. Thinking runs are diagnostics only. They still use temperature zero and the same token caps. Verify server support with a preflight before a batch. A larger-model control also needs the corresponding weights deployed and the correct model and revision recorded.
+The combined AB arm uses `--guidance pagination --tool-version clarified`. Compare AB with A to measure the added effect of tool changes, and with B to measure the added effect of pagination examples. Thinking runs are diagnostics only. They still use temperature zero and the same token caps. Verify server support with a preflight before a batch. A larger-model control also needs the corresponding weights deployed and the correct model and revision recorded.
 
 ## Offline replay
 
