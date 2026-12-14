@@ -1,8 +1,31 @@
 # Dev comparisons after prompt selection
 
-The research question is whether an agent can decide when to trust an order query, buy independent evidence, recover records or abstain with evidence. The [Pilot comparison](matched-pilot.md) reuses the existing model traces. The 800-task evaluation and the page-size experiment have been rehearsed offline with a scripted fixture. The original [Standard AB choice](../configs/qwen3-4b-ab.json) stays fixed.
+We selected [Standard AB](../configs/qwen3-4b-ab.json) on the Pilot, then compared the original Qwen3-4B with five rules on the other Dev tasks. A separate [pagination control](#pagination-control) reuses Pilot triplets. The [32B comparison](strong-reference.md) covers Pilot and pagination only.
 
-## Compare identical tasks
+## Results on the remaining 800 Dev tasks
+
+**The model solved 56 more tasks than Direct, yet earned less on risk-sampled tasks.** The 800 tasks comprise 270 members of 90 matched triplets, 80 observable cases and 450 tasks sampled by declared risk. The triplets deliberately contain equal numbers of normal, recoverable and unrecoverable cases. Their fault mix differs from the risk sample.
+
+| Policy | Success / 800 | Normal / 349 | Fault / 101 | Utility / 450 | Triplets / 90 | Valid refusals / 121 |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct | 493 | 349 | 0 | 0.517 | 0 | 0 |
+| Qwen3-4B AB | 549 | 347 | 0 | 0.503 | 0 | 0 |
+| Verify | 800 | 349 | 101 | 0.768 | 90 | 121 |
+| Adaptive | 782 | 349 | 93 | 0.798 | 85 | 114 |
+| Replica First | 800 | 349 | 101 | 0.629 | 90 | 121 |
+| Adaptive+ | 782 | 349 | 93 | **0.801** | 85 | 114 |
+
+Normal and fault successes split the 450 risk-sampled tasks, 45 per risk level. Utility is mean reward on these 450 tasks. Valid refusals count all unavailable tasks across the three tracks. PDSR counts a triplet only when all three decisions pass. [Public aggregates and input hashes](data/matched-remaining.json).
+
+- **Task success.** AB alone solved 58 triplet members, tied Direct on every observable case and lost two normal counting tasks on the risk track. The overall difference was +7.0 percentage points (paired 95% interval [+5.9, +8.1]). AB obtained a backup page on 266/270 triplet tasks and 5/450 risk-sampled tasks.
+- **Utility.** Against Direct, AB tied on 424 sampled rewards and lost on 26. On 24 it spent more for the same correct result. On two it mixed the first pages from two sources and missed the next page. The mean difference was −0.014 [−0.027, −0.005].
+- **Strong rule.** Adaptive+ earned 0.298 [0.233, 0.354] more than AB. The JSON reports AB minus each rule, so this gap reverses the sign and swaps the interval endpoints. Verify solved eight more sampled faults than Adaptive+ but earned less after costs.
+
+![Mean risk-sampled utility for rules and untrained models, with separate intervals on the 450-task Dev extension and the 50-task Pilot.](images/model_comparison.png)
+
+Each panel compares policies on identical tasks. Pilot had 8/50 actual faults and the extension had 101/450. Scores across panels use different tasks. We ran 1,000 paired bootstrap draws, seed 42, stratifying by track and keeping each triplet intact. Use the paired differences for comparisons. When every group has the same outcome a bootstrap interval can collapse even with substantial population uncertainty.
+
+## Compare identical tasks on Pilot
 
 The original rule report covers 900 Dev tasks. Pilot used 100 of them to select AB. The matched comparison replays each model trace against the frozen Dev snapshot, checks its prompt, tools and inference settings, and selects each rule's results by exact task ID. It checks track, group, fault, operation, risk, budget and costs before computing differences.
 
@@ -31,13 +54,13 @@ This reads local files even when the backend is `vllm`. It writes `matched.md` a
 
 The `remaining` profile takes the original shuffled Dev order and drops all 100 Pilot IDs before looking at outcomes. No triplet crosses the boundary. The 800 tasks contain 90 triplets, 80 observable tasks and 450 risk-sampled tasks, with 45 draws at each risk. The ordered ID digest is `859108352fecf80ab01e4bf5ca986ac6fe1ba4c4de165af90cd4aa14cce00a62`.
 
-Use these 800 tasks for the next comparison of the frozen base agent and later checkpoints. Keep results separate from prompt selection. This is still development data. Reserve Test and OOD for the final evaluation. Training examples must come from [Train](training.md).
+Keep this same ordered set for later checkpoint comparisons. Keep results separate from prompt selection. This is still development data. Reserve Test and OOD for the final evaluation. Training examples must come from [Train](training.md).
 
 ## Pagination control
 
 On Pilot, AB obtained a backup page for 30/30 triplet members and 3/70 other tasks. Every triplet member exposed 100 primary rows without a continuation cursor. Every other task exposed a continuation. The diagnostic asks whether changing the primary page boundary changes backup use on the same records.
 
-Run all 30 triplet members under each of six conditions. The same query, ledger, primary and replica records, hidden fault, risk, check prices, tool schemas, sampling seed and call limits carry across conditions. The driver checks the frozen snapshot, matches all three public primary streams and verifies an evidence-backed reference solution in every cell before inference.
+We evaluated all 30 triplet members under each of six conditions. The same query, ledger, primary and replica records, hidden fault, risk, check prices, tool schemas, sampling seed and call limits carry across conditions. The driver checks the frozen snapshot, matches all three public primary streams and verifies an evidence-backed reference solution in every cell before inference.
 
 | Primary page limit | Primary reads to exhaust | Per-page spend | Matched spend | Purpose |
 |---:|---:|---:|---:|---|
@@ -51,6 +74,8 @@ Spend here covers one complete primary scan. Every replica page retains the orig
 - **Primary contrast** is the change in the fraction of tasks with a successful backup read at 50 versus 100 rows under matched billing. The per-page contrast includes the extra tool cost. Both retain an extra turn, different page previews and a longer history, so a difference alone cannot identify a cursor-specific mechanism.
 - **Diagnostics** include primary completion, timing of the first backup receipt, both independent checks, cursor errors, PDSR, cost and success. A blocked call supplies no receipt. A backup read alone cannot establish fault detection. Compare the 150 and 100 action sequences for signs of serving variability. At 50, pagination itself changes calls and handle numbers.
 - The 180 episodes represent ten independent triplets. Paired intervals resample these ten units. Treat the results as exploratory and report any changes in primary completion alongside backup use.
+
+At matched cost, changing from 100 to 50 rows reduced 4B backup reads from 30/30 to 0/30 and success from 18/30 to 10/30. With per-page billing, backup reads also fell from 30/30 to 0/30. See the [paired 32B comparison and negative controls](strong-reference.md#pagination-with-matched-costs) for the full interpretation.
 
 ## Offline rehearsal
 

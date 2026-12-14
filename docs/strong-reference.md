@@ -1,6 +1,48 @@
 # Qwen3-32B reference experiment
 
-The question is whether a larger model can handle hidden faults, abstain with evidence and control tool costs under the same instructions as the [4B Pilot](matched-pilot.md). The reference is a candidate teacher. Its scores and suitability are unknown until the runs finish.
+We ran the original Qwen3-32B under the same Standard AB instructions as the [4B Pilot](matched-pilot.md). Both models struggled with hidden faults and neither produced an evidence-backed refusal. We will use 32B as a reference and [scripted policies as the first teachers](teacher-selection.md).
+
+## Results on the same 100 Pilot tasks
+
+| Policy | Success / 100 | Utility / 50 | Faults / 8 | Observable recovery / 14 | Valid refusals / 11 | PDSR / 10 | Cost / task |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4B | 67 | 0.601 | 0 | 7 | 0 | 0 | 4.08 |
+| 32B | 66 | 0.676 | 1 | 8 | 0 | 0 | 2.55 |
+| Adaptive+ | 98 | 0.853 | 8 | 14 | 10 | 9 | 9.64 |
+| Verify | 100 | 0.791 | 8 | 14 | 11 | 10 | 12.26 |
+
+Utility and actual faults use the risk sample. Cost is mean simulated tool spend over all 100 tasks. Both models solved 62 tasks, 4B alone solved five, and 32B alone solved four. The 32B success difference was −1 percentage point (paired 95% interval [−6, +5]). Both had zero format errors and zero truncated episodes. [All policies, diagnostics and paired intervals](data/strong-reference.json).
+
+**Why the utility gain is fragile.** The mean difference on the 50 sampled tasks was +0.075 [0.000, 0.181], rounded to three decimals. Rewards tied on 47 tasks. Reviewing the differing traces showed that a normal counting task (+0.0391) and a truncated top-five query (+0.0335) accounted for 96.5% of the gain. A cheaper correct answer added +0.0026. With only eight sampled faults, this Pilot gives limited evidence about how either model will handle future ones.
+
+**Where the cost went.** Across the 30 triplet members, tool spend fell from 202 to 30 because 32B relied on the primary source. It also lost three recoveries. On the remaining 70 tasks, spend rose from 206 to 225. Lower overall cost hides the loss of verification on triplets.
+
+**What 32B did well.** In one top-five query both models returned the correct IDs using the same sequence of tool names. The 4B merge kept the conflicting primary records alongside the backup pages. The 32B merge used the clean backup pages alone. Only the latter had valid evidence. An audit of demonstration quality needs arguments and receipt provenance as well as final answers.
+
+## Pagination with matched costs
+
+We varied the primary page size on the same ten Pilot triplets under [two billing rules](dev-extension.md#pagination-control). For matched billing, a full primary scan costs one unit. Each row below contains the same 30 decisions. Both models completed all primary reads. Neither passed a full triplet.
+
+![At matched cost, smaller pages reduced 4B backup use and increased 32B backup use. The corresponding changes in task success were smaller.](images/pagination_sensitivity.png)
+
+| Model | Rows per page | Backup reads | Normal solved | Recovered | Valid refusals | Total solved | Mean cost |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 4B | 100 | 30/30 | 10/10 | 8/10 | 0/10 | 18/30 | 7.40 |
+| 4B | 50 | 0/30 | 10/10 | 0/10 | 0/10 | 10/30 | 1.00 |
+| 32B | 100 | 0/30 | 10/10 | 0/10 | 0/10 | 10/30 | 1.00 |
+| 32B | 50 | 13/30 | 7/10 | 5/10 | 0/10 | 12/30 | 4.30 |
+
+For **50 minus 100 rows**, backup use changed by −100 percentage points for 4B and +43.3 [+13.3, +73.3] for 32B. The contrast between those two changes was +143.3 [+113.3, +173.3] points. Success changed by −26.7 [−33.3, −16.7] and +6.7 [−13.3, +23.3] points respectively. For 32B, five extra recoveries came with three lost normal tasks. A backup read alone does not demonstrate fault detection.
+
+With 150 rows the same primary records fit on one page. At matched cost both models reproduced their 100-row action sequences. Under per-page billing, 32B changed one sequence in this control. The 50-row backup shifts had the same direction under both billing rules. Previews, merge steps, turn count and context length also changed. The experiment cannot isolate the cursor as the cause.
+
+### Limits of the comparison
+
+- AB was selected using Pilot. 32B did not run on the [800 other Dev tasks](dev-extension.md). The findings apply to these checkpoints, settings and simulated order queries.
+- Each model ran 180 pagination episodes, representing ten independent triplets. Paired bootstrap intervals resample whole triplets jointly across conditions (1,000 draws, seed 42). A constant sample can yield a zero-width interval.
+- The risk-by-pagination interaction remains untested. A future matched diagnostic will hold prices, budgets and records fixed. Test and OOD are reserved.
+
+## Reproduction settings
 
 | Setting | Original Pilot | Reference |
 | --- | --- | --- |
@@ -43,7 +85,7 @@ skepticrl reference-report --backend mock --root "$root"
 
 ## Serve and evaluate
 
-For the planned run use one 96 GB GPU with space for approximately 66 GB of weights plus caches. A 120 GB workspace and 50 GB container disk leave room for dependencies and downloads. Use an isolated vLLM environment on the GPU host. The previous study used vLLM 0.33.0. Keep the server on loopback. In a shell on the GPU host with this repository or a copy of the launcher, run
+To repeat the 32B run, use one 96 GB GPU with space for approximately 66 GB of weights plus caches. A 120 GB workspace and 50 GB container disk leave room for dependencies and downloads. Use an isolated vLLM environment on the GPU host. The previous study used vLLM 0.33.0. Keep the server on loopback. In a shell on the GPU host with this repository or a copy of the launcher, run
 
 ```bash
 MODEL_ID=Qwen/Qwen3-32B bash scripts/serve_qwen.sh

@@ -3,9 +3,30 @@
 
 An orders API returns 100 rows and no next page. All 100 rows are real. What if 20 orders are missing? SkepticRL tests whether a tool-using agent can decide when to trust that result, pay for another source, recover the missing rows or abstain with evidence.
 
-[Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Qwen3-4B study](docs/qwen3-dev.md) · [Training plans](docs/training.md) · [v0.1.0 release notes](CHANGELOG.md)
+[Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
 
-**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. The model results below use the original Qwen3-4B weights. SFT and GRPO are planned.
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. SFT and GRPO are planned.
+
+## Key findings
+
+**Qwen3-4B completed the pagination checks but missed every hidden fault in the risk sample.** With pagination guidance and clarified tools (Standard AB), the model read all pages on 18/18 eligible Smoke tasks. We froze AB after the 100-task Pilot and evaluated it on the other 800 Dev tasks. Of those, 450 were sampled by risk. AB solved 347/349 normal tasks and 0/101 faulty ones.
+
+| Policy | Success on 800 | Faults solved in risk sample | Utility on 450 | Triplets passed |
+|---|---:|---:|---:|---:|
+| Direct | 493/800 | 0/101 | 0.517 | 0/90 |
+| Qwen3-4B AB | 549/800 | 0/101 | 0.503 | 0/90 |
+| Verify | 800/800 | 101/101 | 0.768 | 90/90 |
+| Adaptive+ | 782/800 | 93/101 | **0.801** | 85/90 |
+
+Adaptive+ uses public risk, prices and budget to decide how to check. Its advantage over 4B was **0.298 mean reward** on the risk sample (paired 95% interval [0.233, 0.354]). Verification has a price, so the rule that solves the most tasks can earn less. [See all five rules and denominators](docs/dev-extension.md#results-on-the-remaining-800-dev-tasks).
+
+**The larger model also struggled with evidence.** On the same 100 Pilot tasks, Qwen3-32B solved 66 and Qwen3-4B solved 67. Both missed all 11 opportunities to abstain with evidence. The larger model earned higher utility on 50 risk-sampled tasks, with two tasks accounting for about 97% of the gain. [Paired Pilot analysis](docs/strong-reference.md#results-on-the-same-100-pilot-tasks).
+
+**Changing page size moved backup use in opposite directions.** We replayed the same 10 Pilot triplets with the same records and the same total price for a primary scan. Each point below covers 30 decisions. Smaller pages also change the previews, turn count and history. This exploratory result leaves the mechanism open.
+
+![With equal primary scan cost, moving from 100 to 50 rows per page changed backup reads from 30 to 0 for 4B and 0 to 13 for 32B, out of 30 tasks each.](docs/images/pagination_sensitivity.png)
+
+[Inspect the pagination controls](docs/strong-reference.md#pagination-with-matched-costs) · [Why use rule-based teachers?](docs/teacher-selection.md) · [Rebuild the figures offline](docs/training.md#reproduce-the-public-figures)
 
 ## How much does a better prompt fix?
 
@@ -25,7 +46,7 @@ We selected [AB with Standard](configs/qwen3-4b-ab.json) for future model compar
 
 On exactly the same 100 tasks, AB solved three cases that the direct rule missed and lost one that direct solved. The success difference was **+2 percentage points** with a paired 95% interval of **[−1, +5]**. All three gains came from hidden-fault triplets. On the 50 risk-sampled tasks, AB earned 0.601 mean reward, direct earned 0.643 and `adaptive_plus` earned 0.853.
 
-[Compare all five rules on Pilot](docs/matched-pilot.md) · [Inspect the aggregates](docs/data/matched-pilot.json) · [Run the remaining 800 Dev tasks and pagination controls](docs/dev-extension.md)
+[Compare all five rules on Pilot](docs/matched-pilot.md) · [Inspect the aggregates](docs/data/matched-pilot.json) · [Inspect the remaining 800 Dev tasks and pagination controls](docs/dev-extension.md)
 
 ## Try it locally
 
@@ -86,15 +107,11 @@ skepticrl agent-compare --backend mock --suite pilot
 
 The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off and temperature at zero across the base model and future checkpoints. Each episode allows two format retries. Incorrect decisions receive no format retry. Reports separate success on all tasks from success on episodes with zero format errors.
 
-## Larger-model reference
-
-The [Qwen3-32B comparison](docs/strong-reference.md) reuses the frozen Standard AB Pilot and six pagination conditions. The 100-task Pilot and 180 repeated episodes have separate reports. Use `skepticrl reference-report --check` to verify existing 4B inputs offline, or follow the CPU rehearsal in the guide. The 32B experiment requires a separate explicit launch.
-
 ## Training roadmap
 
-1. **Ready now** · Generate independent candidate tasks locally. Run `skepticrl training-plan --mode sft --episodes 120` to preview the mix. The [training guide](docs/training.md) covers replay, distribution checks and split isolation.
-2. **SFT** · Collect teacher demonstrations, filter by correctness, evidence and cost, then fine-tune with LoRA. Check eight rollouts per task for diversity before RL.
-3. **GRPO** · Sample hidden faults at the displayed risk and compare checkpoints under the frozen evaluation protocol. Reserve Test and OOD for the final comparison.
+1. **Teacher selection** · [Audit four rule-based teachers](docs/teacher-selection.md) on 2,000 independent Train tasks. Filtering successful trajectories changes which decisions a student sees. The first 120 candidates expose a missing refusal skill.
+2. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
+3. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 
 ## Skeptic-Bench v0.1
 

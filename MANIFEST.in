@@ -2,6 +2,8 @@ include uv.lock CHANGELOG.md
 recursive-include configs *.json
 recursive-include docs *.md *.png
 include docs/data/qwen3-dev.json docs/data/matched-pilot.json
+include docs/data/matched-remaining.json docs/data/strong-reference.json
+include docs/data/teacher-coverage.json docs/data/teacher-selection.json
 recursive-include scripts *.py *.sh
 recursive-include tests *.py
 prune artifacts

@@ -1,5 +1,12 @@
 # SkepticRL release notes
 
+## Unreleased
+
+- Compare [Qwen3-4B and five rules](docs/dev-extension.md) on 800 Dev tasks outside prompt selection. The model solved 549 tasks, including 0 of 101 faults in the risk sample.
+- Publish the [4B and 32B Pilot comparison](docs/strong-reference.md) and six pagination conditions per model. The direction of backup use changed with model size under matched billing.
+- [Audit four scripted teachers](docs/teacher-selection.md) on independent Train tasks. Report how filtering changes evidence collection and which refusal proofs are missing.
+- Document the [training and evaluation plan](docs/training.md), including the frozen baseline, future SFT ablation and paired GRPO comparison. The Dev results use the original weights.
+
 ## v0.1.0 · Skeptic-Env and Skeptic-Bench v0.1
 
 - Simulate order analytics with silent truncation, stale snapshots, duplicate rows and conflicts. Grade both answers and refusals using receipts and tool budgets.

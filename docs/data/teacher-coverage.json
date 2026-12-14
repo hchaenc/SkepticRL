@@ -1,0 +1,55 @@
+{
+  "plan_sha256": "0d6f1bb4c339084c64ed15732ff962719cd45c58c372ef9aa2aa22a3ee2c6a61",
+  "total": {
+    "repairable": 666,
+    "unrecoverable": 667,
+    "normal": 667
+  },
+  "accepted_by_script": {
+    "verify": {
+      "normal": 667,
+      "repairable": 666,
+      "unrecoverable": 667,
+      "accepted": 2000,
+      "cost": 29943,
+      "abstained": 667,
+      "freshness": 2000
+    },
+    "adaptive_plus": {
+      "normal": 648,
+      "repairable": 541,
+      "unrecoverable": 408,
+      "accepted": 1597,
+      "cost": 18536,
+      "abstained": 408,
+      "freshness": 0
+    },
+    "direct": {
+      "normal": 667,
+      "repairable": 167,
+      "unrecoverable": 0,
+      "accepted": 834,
+      "cost": 1725,
+      "abstained": 0,
+      "freshness": 0
+    },
+    "replica_first": {
+      "normal": 328,
+      "repairable": 585,
+      "unrecoverable": 667,
+      "accepted": 1580,
+      "cost": 26291,
+      "abstained": 667,
+      "freshness": 0
+    }
+  },
+  "valid_alternatives_per_case": {
+    "3": 1183,
+    "4": 414,
+    "2": 403
+  },
+  "coverage_check": {
+    "adaptive_plus": 1597,
+    "fallback_verify": 403
+  }
+}

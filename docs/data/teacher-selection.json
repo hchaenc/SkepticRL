@@ -1,0 +1,1370 @@
+{
+  "plan_sha256": "0d6f1bb4c339084c64ed15732ff962719cd45c58c372ef9aa2aa22a3ee2c6a61",
+  "policies": [
+    "verify",
+    "adaptive_plus",
+    "direct",
+    "replica_first"
+  ],
+  "units": "Pairs count [first post-primary action is count_orders or query_replica, total]. Mix pools one candidate per rule per task before filtering. Fallback uses Adaptive+ if retained, otherwise Verify. These are simulated selection schemes on Train candidates.",
+  "120": {
+    "costs": {
+      "verify": {
+        "success": 120,
+        "retained": 120
+      },
+      "adaptive_plus": {
+        "success": 96,
+        "retained": 92
+      },
+      "direct": {
+        "success": 50,
+        "retained": 50
+      },
+      "replica_first": {
+        "success": 120,
+        "retained": 94
+      }
+    },
+    "bands": {
+      "all": {
+        "tasks": 120,
+        "ap": [
+          78,
+          120
+        ],
+        "ap_retained": [
+          74,
+          92
+        ],
+        "fallback": [
+          102,
+          120
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 28,
+        "mix_before": [
+          318,
+          480
+        ],
+        "mix_success": [
+          318,
+          386
+        ],
+        "mix_retained": [
+          288,
+          356
+        ],
+        "retained_by_rule": {
+          "verify": 120,
+          "adaptive_plus": 92,
+          "direct": 50,
+          "replica_first": 94
+        },
+        "different_routes_retained": 120
+      },
+      "1-5%": {
+        "tasks": 48,
+        "ap": [
+          14,
+          48
+        ],
+        "ap_retained": [
+          14,
+          28
+        ],
+        "fallback": [
+          34,
+          48
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 20,
+        "mix_before": [
+          110,
+          192
+        ],
+        "mix_success": [
+          110,
+          143
+        ],
+        "mix_retained": [
+          100,
+          133
+        ],
+        "retained_by_rule": {
+          "verify": 48,
+          "adaptive_plus": 28,
+          "direct": 19,
+          "replica_first": 38
+        },
+        "different_routes_retained": 48
+      },
+      "7.5-20%": {
+        "tasks": 36,
+        "ap": [
+          29,
+          36
+        ],
+        "ap_retained": [
+          29,
+          32
+        ],
+        "fallback": [
+          33,
+          36
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 4,
+        "mix_before": [
+          101,
+          144
+        ],
+        "mix_success": [
+          101,
+          118
+        ],
+        "mix_retained": [
+          94,
+          111
+        ],
+        "retained_by_rule": {
+          "verify": 36,
+          "adaptive_plus": 32,
+          "direct": 14,
+          "replica_first": 29
+        },
+        "different_routes_retained": 36
+      },
+      "30-80%": {
+        "tasks": 36,
+        "ap": [
+          35,
+          36
+        ],
+        "ap_retained": [
+          31,
+          32
+        ],
+        "fallback": [
+          35,
+          36
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 4,
+        "mix_before": [
+          107,
+          144
+        ],
+        "mix_success": [
+          107,
+          125
+        ],
+        "mix_retained": [
+          94,
+          112
+        ],
+        "retained_by_rule": {
+          "verify": 36,
+          "adaptive_plus": 32,
+          "direct": 17,
+          "replica_first": 27
+        },
+        "different_routes_retained": 36
+      }
+    },
+    "no_visible_duplicates_or_conflicts": {
+      "all": {
+        "tasks": 110,
+        "ap": [
+          68,
+          110
+        ],
+        "ap_retained": [
+          64,
+          82
+        ],
+        "fallback": [
+          92,
+          110
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 28,
+        "mix_before": [
+          288,
+          440
+        ],
+        "mix_success": [
+          288,
+          356
+        ],
+        "mix_retained": [
+          258,
+          326
+        ],
+        "retained_by_rule": {
+          "verify": 110,
+          "adaptive_plus": 82,
+          "direct": 50,
+          "replica_first": 84
+        },
+        "different_routes_retained": 110
+      },
+      "1-5%": {
+        "tasks": 47,
+        "ap": [
+          13,
+          47
+        ],
+        "ap_retained": [
+          13,
+          27
+        ],
+        "fallback": [
+          33,
+          47
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 20,
+        "mix_before": [
+          107,
+          188
+        ],
+        "mix_success": [
+          107,
+          140
+        ],
+        "mix_retained": [
+          97,
+          130
+        ],
+        "retained_by_rule": {
+          "verify": 47,
+          "adaptive_plus": 27,
+          "direct": 19,
+          "replica_first": 37
+        },
+        "different_routes_retained": 47
+      },
+      "7.5-20%": {
+        "tasks": 32,
+        "ap": [
+          25,
+          32
+        ],
+        "ap_retained": [
+          25,
+          28
+        ],
+        "fallback": [
+          29,
+          32
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 4,
+        "mix_before": [
+          89,
+          128
+        ],
+        "mix_success": [
+          89,
+          106
+        ],
+        "mix_retained": [
+          82,
+          99
+        ],
+        "retained_by_rule": {
+          "verify": 32,
+          "adaptive_plus": 28,
+          "direct": 14,
+          "replica_first": 25
+        },
+        "different_routes_retained": 32
+      },
+      "30-80%": {
+        "tasks": 31,
+        "ap": [
+          30,
+          31
+        ],
+        "ap_retained": [
+          26,
+          27
+        ],
+        "fallback": [
+          30,
+          31
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 4,
+        "mix_before": [
+          92,
+          124
+        ],
+        "mix_success": [
+          92,
+          110
+        ],
+        "mix_retained": [
+          79,
+          97
+        ],
+        "retained_by_rule": {
+          "verify": 31,
+          "adaptive_plus": 27,
+          "direct": 17,
+          "replica_first": 22
+        },
+        "different_routes_retained": 31
+      }
+    },
+    "levels": {
+      "0.01": {
+        "tasks": 12,
+        "ap": [
+          0,
+          12
+        ],
+        "ap_retained": [
+          0,
+          4
+        ],
+        "fallback": [
+          8,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 8,
+        "mix_before": [
+          24,
+          48
+        ],
+        "mix_success": [
+          24,
+          32
+        ],
+        "mix_retained": [
+          23,
+          31
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 4,
+          "direct": 4,
+          "replica_first": 11
+        },
+        "different_routes_retained": 12
+      },
+      "0.02": {
+        "tasks": 12,
+        "ap": [
+          2,
+          12
+        ],
+        "ap_retained": [
+          2,
+          6
+        ],
+        "fallback": [
+          8,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 6,
+        "mix_before": [
+          26,
+          48
+        ],
+        "mix_success": [
+          26,
+          34
+        ],
+        "mix_retained": [
+          25,
+          33
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 6,
+          "direct": 4,
+          "replica_first": 11
+        },
+        "different_routes_retained": 12
+      },
+      "0.03": {
+        "tasks": 12,
+        "ap": [
+          6,
+          12
+        ],
+        "ap_retained": [
+          6,
+          9
+        ],
+        "fallback": [
+          9,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 3,
+        "mix_before": [
+          30,
+          48
+        ],
+        "mix_success": [
+          30,
+          39
+        ],
+        "mix_retained": [
+          26,
+          35
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 9,
+          "direct": 6,
+          "replica_first": 8
+        },
+        "different_routes_retained": 12
+      },
+      "0.05": {
+        "tasks": 12,
+        "ap": [
+          6,
+          12
+        ],
+        "ap_retained": [
+          6,
+          9
+        ],
+        "fallback": [
+          9,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 3,
+        "mix_before": [
+          30,
+          48
+        ],
+        "mix_success": [
+          30,
+          38
+        ],
+        "mix_retained": [
+          26,
+          34
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 9,
+          "direct": 5,
+          "replica_first": 8
+        },
+        "different_routes_retained": 12
+      },
+      "0.075": {
+        "tasks": 12,
+        "ap": [
+          7,
+          12
+        ],
+        "ap_retained": [
+          7,
+          9
+        ],
+        "fallback": [
+          10,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 3,
+        "mix_before": [
+          31,
+          48
+        ],
+        "mix_success": [
+          31,
+          38
+        ],
+        "mix_retained": [
+          28,
+          35
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 9,
+          "direct": 5,
+          "replica_first": 9
+        },
+        "different_routes_retained": 12
+      },
+      "0.1": {
+        "tasks": 12,
+        "ap": [
+          10,
+          12
+        ],
+        "ap_retained": [
+          10,
+          11
+        ],
+        "fallback": [
+          11,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 1,
+        "mix_before": [
+          34,
+          48
+        ],
+        "mix_success": [
+          34,
+          40
+        ],
+        "mix_retained": [
+          32,
+          38
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 11,
+          "direct": 5,
+          "replica_first": 10
+        },
+        "different_routes_retained": 12
+      },
+      "0.2": {
+        "tasks": 12,
+        "ap": [
+          12,
+          12
+        ],
+        "ap_retained": [
+          12,
+          12
+        ],
+        "fallback": [
+          12,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 0,
+        "mix_before": [
+          36,
+          48
+        ],
+        "mix_success": [
+          36,
+          40
+        ],
+        "mix_retained": [
+          34,
+          38
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 12,
+          "direct": 4,
+          "replica_first": 10
+        },
+        "different_routes_retained": 12
+      },
+      "0.3": {
+        "tasks": 12,
+        "ap": [
+          12,
+          12
+        ],
+        "ap_retained": [
+          12,
+          12
+        ],
+        "fallback": [
+          12,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 0,
+        "mix_before": [
+          36,
+          48
+        ],
+        "mix_success": [
+          36,
+          42
+        ],
+        "mix_retained": [
+          33,
+          39
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 12,
+          "direct": 6,
+          "replica_first": 9
+        },
+        "different_routes_retained": 12
+      },
+      "0.5": {
+        "tasks": 12,
+        "ap": [
+          11,
+          12
+        ],
+        "ap_retained": [
+          10,
+          11
+        ],
+        "fallback": [
+          11,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 1,
+        "mix_before": [
+          35,
+          48
+        ],
+        "mix_success": [
+          35,
+          42
+        ],
+        "mix_retained": [
+          31,
+          38
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 11,
+          "direct": 6,
+          "replica_first": 9
+        },
+        "different_routes_retained": 12
+      },
+      "0.8": {
+        "tasks": 12,
+        "ap": [
+          12,
+          12
+        ],
+        "ap_retained": [
+          9,
+          9
+        ],
+        "fallback": [
+          12,
+          12
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 3,
+        "mix_before": [
+          36,
+          48
+        ],
+        "mix_success": [
+          36,
+          41
+        ],
+        "mix_retained": [
+          30,
+          35
+        ],
+        "retained_by_rule": {
+          "verify": 12,
+          "adaptive_plus": 9,
+          "direct": 5,
+          "replica_first": 9
+        },
+        "different_routes_retained": 12
+      }
+    },
+    "refusals": {
+      "fallback_missing_records": 40,
+      "fallback_stale_sources": 0,
+      "dual_stale_cases": 20,
+      "verify_on_dual_stale_missing_records": 20
+    }
+  },
+  "2000": {
+    "costs": {
+      "verify": {
+        "success": 2000,
+        "retained": 2000
+      },
+      "adaptive_plus": {
+        "success": 1626,
+        "retained": 1597
+      },
+      "direct": {
+        "success": 834,
+        "retained": 834
+      },
+      "replica_first": {
+        "success": 2000,
+        "retained": 1580
+      }
+    },
+    "bands": {
+      "all": {
+        "tasks": 2000,
+        "ap": [
+          1287,
+          2000
+        ],
+        "ap_retained": [
+          1258,
+          1597
+        ],
+        "fallback": [
+          1661,
+          2000
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 403,
+        "mix_before": [
+          5287,
+          8000
+        ],
+        "mix_success": [
+          5287,
+          6460
+        ],
+        "mix_retained": [
+          4838,
+          6011
+        ],
+        "retained_by_rule": {
+          "verify": 2000,
+          "adaptive_plus": 1597,
+          "direct": 834,
+          "replica_first": 1580
+        },
+        "different_routes_retained": 2000
+      },
+      "1-5%": {
+        "tasks": 798,
+        "ap": [
+          196,
+          798
+        ],
+        "ap_retained": [
+          196,
+          475
+        ],
+        "fallback": [
+          519,
+          798
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 323,
+        "mix_before": [
+          1792,
+          3192
+        ],
+        "mix_success": [
+          1792,
+          2401
+        ],
+        "mix_retained": [
+          1622,
+          2231
+        ],
+        "retained_by_rule": {
+          "verify": 798,
+          "adaptive_plus": 475,
+          "direct": 330,
+          "replica_first": 628
+        },
+        "different_routes_retained": 798
+      },
+      "7.5-20%": {
+        "tasks": 603,
+        "ap": [
+          502,
+          603
+        ],
+        "ap_retained": [
+          502,
+          552
+        ],
+        "fallback": [
+          553,
+          603
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 51,
+        "mix_before": [
+          1708,
+          2412
+        ],
+        "mix_success": [
+          1708,
+          2003
+        ],
+        "mix_retained": [
+          1587,
+          1882
+        ],
+        "retained_by_rule": {
+          "verify": 603,
+          "adaptive_plus": 552,
+          "direct": 245,
+          "replica_first": 482
+        },
+        "different_routes_retained": 603
+      },
+      "30-80%": {
+        "tasks": 599,
+        "ap": [
+          589,
+          599
+        ],
+        "ap_retained": [
+          560,
+          570
+        ],
+        "fallback": [
+          589,
+          599
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 29,
+        "mix_before": [
+          1787,
+          2396
+        ],
+        "mix_success": [
+          1787,
+          2056
+        ],
+        "mix_retained": [
+          1629,
+          1898
+        ],
+        "retained_by_rule": {
+          "verify": 599,
+          "adaptive_plus": 570,
+          "direct": 259,
+          "replica_first": 470
+        },
+        "different_routes_retained": 599
+      }
+    },
+    "no_visible_duplicates_or_conflicts": {
+      "all": {
+        "tasks": 1834,
+        "ap": [
+          1121,
+          1834
+        ],
+        "ap_retained": [
+          1092,
+          1431
+        ],
+        "fallback": [
+          1495,
+          1834
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 403,
+        "mix_before": [
+          4789,
+          7336
+        ],
+        "mix_success": [
+          4789,
+          5962
+        ],
+        "mix_retained": [
+          4340,
+          5513
+        ],
+        "retained_by_rule": {
+          "verify": 1834,
+          "adaptive_plus": 1431,
+          "direct": 834,
+          "replica_first": 1414
+        },
+        "different_routes_retained": 1834
+      },
+      "1-5%": {
+        "tasks": 727,
+        "ap": [
+          125,
+          727
+        ],
+        "ap_retained": [
+          125,
+          404
+        ],
+        "fallback": [
+          448,
+          727
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 323,
+        "mix_before": [
+          1579,
+          2908
+        ],
+        "mix_success": [
+          1579,
+          2188
+        ],
+        "mix_retained": [
+          1409,
+          2018
+        ],
+        "retained_by_rule": {
+          "verify": 727,
+          "adaptive_plus": 404,
+          "direct": 330,
+          "replica_first": 557
+        },
+        "different_routes_retained": 727
+      },
+      "7.5-20%": {
+        "tasks": 548,
+        "ap": [
+          447,
+          548
+        ],
+        "ap_retained": [
+          447,
+          497
+        ],
+        "fallback": [
+          498,
+          548
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 51,
+        "mix_before": [
+          1543,
+          2192
+        ],
+        "mix_success": [
+          1543,
+          1838
+        ],
+        "mix_retained": [
+          1422,
+          1717
+        ],
+        "retained_by_rule": {
+          "verify": 548,
+          "adaptive_plus": 497,
+          "direct": 245,
+          "replica_first": 427
+        },
+        "different_routes_retained": 548
+      },
+      "30-80%": {
+        "tasks": 559,
+        "ap": [
+          549,
+          559
+        ],
+        "ap_retained": [
+          520,
+          530
+        ],
+        "fallback": [
+          549,
+          559
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 29,
+        "mix_before": [
+          1667,
+          2236
+        ],
+        "mix_success": [
+          1667,
+          1936
+        ],
+        "mix_retained": [
+          1509,
+          1778
+        ],
+        "retained_by_rule": {
+          "verify": 559,
+          "adaptive_plus": 530,
+          "direct": 259,
+          "replica_first": 430
+        },
+        "different_routes_retained": 559
+      }
+    },
+    "levels": {
+      "0.01": {
+        "tasks": 201,
+        "ap": [
+          19,
+          201
+        ],
+        "ap_retained": [
+          19,
+          101
+        ],
+        "fallback": [
+          119,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 100,
+        "mix_before": [
+          421,
+          804
+        ],
+        "mix_success": [
+          421,
+          585
+        ],
+        "mix_retained": [
+          377,
+          541
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 101,
+          "direct": 82,
+          "replica_first": 157
+        },
+        "different_routes_retained": 201
+      },
+      "0.02": {
+        "tasks": 201,
+        "ap": [
+          28,
+          201
+        ],
+        "ap_retained": [
+          28,
+          106
+        ],
+        "fallback": [
+          123,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 95,
+        "mix_before": [
+          430,
+          804
+        ],
+        "mix_success": [
+          430,
+          589
+        ],
+        "mix_retained": [
+          392,
+          551
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 106,
+          "direct": 81,
+          "replica_first": 163
+        },
+        "different_routes_retained": 201
+      },
+      "0.03": {
+        "tasks": 198,
+        "ap": [
+          66,
+          198
+        ],
+        "ap_retained": [
+          66,
+          129
+        ],
+        "fallback": [
+          135,
+          198
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 69,
+        "mix_before": [
+          462,
+          792
+        ],
+        "mix_success": [
+          462,
+          607
+        ],
+        "mix_retained": [
+          418,
+          563
+        ],
+        "retained_by_rule": {
+          "verify": 198,
+          "adaptive_plus": 129,
+          "direct": 82,
+          "replica_first": 154
+        },
+        "different_routes_retained": 198
+      },
+      "0.05": {
+        "tasks": 198,
+        "ap": [
+          83,
+          198
+        ],
+        "ap_retained": [
+          83,
+          139
+        ],
+        "fallback": [
+          142,
+          198
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 59,
+        "mix_before": [
+          479,
+          792
+        ],
+        "mix_success": [
+          479,
+          620
+        ],
+        "mix_retained": [
+          435,
+          576
+        ],
+        "retained_by_rule": {
+          "verify": 198,
+          "adaptive_plus": 139,
+          "direct": 85,
+          "replica_first": 154
+        },
+        "different_routes_retained": 198
+      },
+      "0.075": {
+        "tasks": 201,
+        "ap": [
+          133,
+          201
+        ],
+        "ap_retained": [
+          133,
+          166
+        ],
+        "fallback": [
+          168,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 35,
+        "mix_before": [
+          535,
+          804
+        ],
+        "mix_success": [
+          535,
+          652
+        ],
+        "mix_retained": [
+          490,
+          607
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 166,
+          "direct": 84,
+          "replica_first": 156
+        },
+        "different_routes_retained": 201
+      },
+      "0.1": {
+        "tasks": 201,
+        "ap": [
+          172,
+          201
+        ],
+        "ap_retained": [
+          172,
+          185
+        ],
+        "fallback": [
+          188,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 16,
+        "mix_before": [
+          574,
+          804
+        ],
+        "mix_success": [
+          574,
+          666
+        ],
+        "mix_retained": [
+          539,
+          631
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 185,
+          "direct": 79,
+          "replica_first": 166
+        },
+        "different_routes_retained": 201
+      },
+      "0.2": {
+        "tasks": 201,
+        "ap": [
+          197,
+          201
+        ],
+        "ap_retained": [
+          197,
+          201
+        ],
+        "fallback": [
+          197,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 0,
+        "mix_before": [
+          599,
+          804
+        ],
+        "mix_success": [
+          599,
+          685
+        ],
+        "mix_retained": [
+          558,
+          644
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 201,
+          "direct": 82,
+          "replica_first": 160
+        },
+        "different_routes_retained": 201
+      },
+      "0.3": {
+        "tasks": 200,
+        "ap": [
+          196,
+          200
+        ],
+        "ap_retained": [
+          196,
+          200
+        ],
+        "fallback": [
+          196,
+          200
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 0,
+        "mix_before": [
+          596,
+          800
+        ],
+        "mix_success": [
+          596,
+          685
+        ],
+        "mix_retained": [
+          560,
+          649
+        ],
+        "retained_by_rule": {
+          "verify": 200,
+          "adaptive_plus": 200,
+          "direct": 85,
+          "replica_first": 164
+        },
+        "different_routes_retained": 200
+      },
+      "0.5": {
+        "tasks": 201,
+        "ap": [
+          199,
+          201
+        ],
+        "ap_retained": [
+          192,
+          194
+        ],
+        "fallback": [
+          199,
+          201
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 7,
+        "mix_before": [
+          601,
+          804
+        ],
+        "mix_success": [
+          601,
+          689
+        ],
+        "mix_retained": [
+          543,
+          631
+        ],
+        "retained_by_rule": {
+          "verify": 201,
+          "adaptive_plus": 194,
+          "direct": 86,
+          "replica_first": 150
+        },
+        "different_routes_retained": 201
+      },
+      "0.8": {
+        "tasks": 198,
+        "ap": [
+          194,
+          198
+        ],
+        "ap_retained": [
+          172,
+          176
+        ],
+        "fallback": [
+          194,
+          198
+        ],
+        "ap_metadata": 0,
+        "fallback_metadata": 22,
+        "mix_before": [
+          590,
+          792
+        ],
+        "mix_success": [
+          590,
+          682
+        ],
+        "mix_retained": [
+          526,
+          618
+        ],
+        "retained_by_rule": {
+          "verify": 198,
+          "adaptive_plus": 176,
+          "direct": 88,
+          "replica_first": 156
+        },
+        "different_routes_retained": 198
+      }
+    },
+    "refusals": {
+      "fallback_missing_records": 667,
+      "fallback_stale_sources": 0,
+      "dual_stale_cases": 333,
+      "verify_on_dual_stale_missing_records": 333
+    }
+  }
+}
