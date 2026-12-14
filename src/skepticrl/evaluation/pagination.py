@@ -136,14 +136,41 @@ def page_metrics(arms, *, resamples=1000, seed=42):
     return {"cells": cells, "vs_100": contrasts, "resamples": resamples, "bootstrap_seed": seed}
 
 
+def page_interaction(small, large, *, resamples=1000, seed=42):
+    """Difference in matched 50 vs 100 effects. One draw shares all four cells."""
+    if type(resamples) is not int or resamples < 0 or resamples == 1:
+        raise ValueError("Choose at least two bootstrap draws or zero")
+    groups = []
+    identities = None
+    for arms in (small, large):
+        for size in (50, 100):
+            rows = arms["matched", size]
+            ids = sorted((r["task_id"], r["group_id"], r["fault"]) for r in rows)
+            if identities is not None and ids != identities:
+                raise ValueError("Model pagination contrasts require identical triplets")
+            identities = ids
+            groups.append(_groups(rows))
+    deltas = []
+    for group in zip(*groups, strict=True):
+        a, b, c, d = map(_unit, group)
+        deltas.append({key: (c[key] - d[key]) - (a[key] - b[key]) for key in a})
+    rng = Random(seed)
+    draws = [rng.choices(deltas, k=len(deltas)) for _ in range(resamples)]
+    return {
+        "n_groups": len(deltas),
+        "delta": {k: fmean(d[k] for d in deltas) for k in deltas[0]},
+        "ci95": {k: _interval([fmean(d[k] for d in draw) for draw in draws]) for k in deltas[0]},
+    }
+
+
 def page_report(result):
     backend = result["backend"]
     lines = [
         f"# Dev Pilot pagination control · {backend}",
         "",
-        "Mock uses the scripted direct policy and synthetic tokens."
+        f"Mock for `{result['model']}` uses the scripted direct policy and synthetic tokens."
         if backend == "mock"
-        else "Qwen3-4B · Standard AB · thinking off.",
+        else f"`{result['model']}` · revision `{result['revision']}` · Standard AB · thinking off.",
         "",
         (
             "Each row uses the same triplets. Verify requires both independent count and primary "

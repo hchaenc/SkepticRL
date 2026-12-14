@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sys
 from collections import defaultdict
 from dataclasses import replace
@@ -17,7 +18,7 @@ from ..scenario import PAGE_SIZE
 from .audit import _verified_row
 from .batch import _episode, _parallel, _read, _save, _settings, pilot_cases
 from .prompts import initial_messages
-from .study import BASE_URL, REVISION, study_runs
+from .study import add_reference_model, reference_config, reference_directory
 
 
 def add_pagination_command(commands):
@@ -26,7 +27,8 @@ def add_pagination_command(commands):
     )
     p.add_argument("--root", type=Path, default=Path("artifacts/bench"))
     p.add_argument("--backend", choices=("mock", "vllm"), default="mock")
-    p.add_argument("--base-url", default=BASE_URL, help="Deployed vLLM URL including /v1")
+    add_reference_model(p)
+    p.add_argument("--base-url", help="Deployed vLLM URL including /v1")
     p.add_argument("--workers", type=int, default=2)
     p.add_argument(
         "--resamples", type=int, default=1000, help="Triplet bootstrap draws or 0 to skip"
@@ -79,28 +81,43 @@ def _prepare_matrix(root, cfg, replay):
 def pagination_command(args):
     if args.resamples < 0 or args.resamples == 1:
         raise ValueError("Choose at least two bootstrap draws or zero")
-    cfg = replace(
-        study_runs("pilot", args.backend)["AB"],
-        workers=args.workers,
-        base_url=args.base_url,
-        revision=REVISION if args.backend == "vllm" else "unspecified",
-    )
-    out = args.root / "comparisons" / cfg.backend / "pagination"
+    base = reference_config(args.backend, args.model)
+    cfg = replace(base, workers=args.workers, base_url=args.base_url or base.base_url)
+    out = reference_directory(args.root, cfg) / "pagination"
     print(
         f"{cfg.backend} · 30 Pilot tasks × {len(PAGE_SIZES)} sizes × {len(BILLING)} billing rules "
         f"= {30 * len(PAGE_SIZES) * len(BILLING)} episodes · Standard AB · thinking off"
     )
     if cfg.backend == "vllm":
-        print(f"{cfg.model} · required server revision {cfg.revision}")
+        print(f"{cfg.model} · pinned revision {cfg.revision}")
     if args.dry_run:
+        print(f"Output directory · {out}")
         return
-    settings, jobs = _prepare_matrix(args.root, cfg, args.replay)
-    print(f"Verified {len(jobs)} reference episodes across all cells.", flush=True)
+    result, _ = _pagination(args.root, cfg, args.resamples, replay=args.replay)
+    _save(out / "metrics.json", encode(result) + b"\n")
+    _save(out / "report.md", page_report(result).encode())
+    print(f"Replayed all {result['episodes']} episodes. Saved {out / 'report.md'}")
+
+
+def verified_pagination(root, cfg, resamples=1000):
+    """Return rebuilt metrics and verified rows in memory, without writes or inference."""
+    return _pagination(root, reference_config(cfg.backend, cfg.model), resamples, replay=True)
+
+
+def _pagination(root, cfg, resamples, *, replay):
+    out = reference_directory(root, cfg) / "pagination"
+    settings, jobs = _prepare_matrix(root, cfg, replay)
+    if not replay:
+        print(f"Verified {len(jobs)} reference episodes across all cells.", flush=True)
     config = out / "config.json"
-    if args.replay or config.exists():
+    if replay or config.exists():
         saved = json.loads(config.read_bytes())
-        if args.replay:
-            settings["endpoint_sha256"] = saved.get("endpoint_sha256")
+        if replay and cfg.backend == "vllm":
+            # The tunnel may have changed. Use the original digest to verify every checkpoint.
+            endpoint = saved.get("endpoint_sha256") if isinstance(saved, dict) else None
+            if not isinstance(endpoint, str) or not re.fullmatch("[0-9a-f]{64}", endpoint):
+                raise ValueError("Invalid pagination endpoint digest")
+            settings = {**settings, "endpoint_sha256": endpoint}
         if encode(saved) != encode(settings):
             raise ValueError("Pagination configuration changed. Use a separate --root")
     else:
@@ -108,18 +125,28 @@ def pagination_command(args):
         _save(config, encode(settings) + b"\n")
     config_hash = digest(encode(settings))
     arms = defaultdict(list)
+    item_hashes = {}
+
+    def collect(case, billing, size, env, path, key):
+        row, item_hashes[path] = _checked(path, key, case, cfg.prompt, env)
+        arms[billing, size].append(row)
+
     pending = []
+    cache = out / "checkpoints"
+    unexpected = set(cache.rglob("*.json"))
     for case, billing, size, env in jobs:
-        path = out / "checkpoints" / f"{billing}-{size}" / f"{case['task_id']}.json"
+        path = cache / f"{billing}-{size}" / f"{case['task_id']}.json"
+        unexpected.discard(path)
         key = digest(encode([config_hash, billing, size]))
         if path.exists():
-            row = _checked(path, key, case, cfg.prompt, env)
-            arms[billing, size].append(row)
-        elif args.replay:
+            collect(case, billing, size, env, path, key)
+        elif replay:
             raise ValueError(f"Missing pagination checkpoint {path}. Resume the run first")
         else:
             pending.append((case, billing, size, env, path, key))
 
+    if unexpected:
+        raise ValueError(f"Unexpected pagination checkpoint {min(unexpected)}")
     if pending:
         token = os.environ.get("SKEPTICRL_API_KEY") if cfg.backend == "vllm" else None
         client = cfg.client(cfg.prompt, token)
@@ -139,18 +166,20 @@ def pagination_command(args):
                 print(f"Pagination · {done}/{total} new episodes", file=sys.stderr, flush=True)
 
         _parallel(pending, cfg.workers, execute, progress)
-        for case, billing, size, env, path, key in pending:
-            arms[billing, size].append(_checked(path, key, case, cfg.prompt, env))
+        for job in pending:
+            collect(*job)
 
     result = {
         "backend": cfg.backend,
+        "model": cfg.model,
+        "revision": cfg.revision,
         "config_sha256": config_hash,
+        # Sort by relative checkpoint path so resume order and worker count cannot affect the hash.
+        "episodes_sha256": digest(encode([item_hashes[p] for p in sorted(item_hashes)])),
         "episodes": len(jobs),
-        **page_metrics(arms, resamples=args.resamples, seed=cfg.seed),
+        **page_metrics(arms, resamples=resamples, seed=cfg.seed),
     }
-    _save(out / "metrics.json", encode(result) + b"\n")
-    _save(out / "report.md", page_report(result).encode())
-    print(f"Replayed all {len(jobs)} episodes. Saved {out / 'report.md'}")
+    return result, arms
 
 
 def _checked(path, key, case, prompt, env):
@@ -160,6 +189,6 @@ def _checked(path, key, case, prompt, env):
         row = _verified_row(case, prompt, item["row"], saved, env=env)
         row.update(primary_progress(saved["trace"]))
         row["actions_sha256"] = digest(encode([step["action"] for step in saved["trace"]]))
-        return row
+        return row, digest(encode(item))
     except (KeyError, TypeError, AttributeError, IndexError, RuntimeError, ValueError) as exc:
         raise ValueError(f"Invalid pagination replay at {path}") from exc

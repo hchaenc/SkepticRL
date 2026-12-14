@@ -1,5 +1,6 @@
 """Shared Qwen evaluation settings. Training samplers can vary their temperature."""
 
+REFERENCE_MODEL = "Qwen/Qwen3-32B"
 PROTOCOL = "orders-agent-v2"
 ENABLE_THINKING = False
 TEMPERATURE = 0

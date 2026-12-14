@@ -11,7 +11,7 @@ from skepticrl.agents.batch import RunConfig, pilot_cases
 from skepticrl.agents.prompts import initial_messages
 from skepticrl.agents.study import study_runs
 from skepticrl.benchmark.generator import cases
-from skepticrl.benchmark.store import _snapshot, split_path
+from skepticrl.benchmark.store import _snapshot, digest, encode, split_path
 from skepticrl.env import make
 from skepticrl.evaluation.pagination import page_metrics, primary_progress
 from skepticrl.models.base import BackendError
@@ -106,6 +106,9 @@ def test_resume_replay_and_cell_integrity(tmp_path, monkeypatch, matrix):
     raw = metrics.read_bytes()
     result = json.loads(raw)
     assert result["episodes"] == 180 and result["backend"] == "mock"
+    checkpoints = sorted((directory / "checkpoints").rglob("*.json"))
+    hashes = [digest(encode(json.loads(p.read_bytes())["item"])) for p in checkpoints]
+    assert len(hashes) == 180 and result["episodes_sha256"] == digest(encode(hashes))
     assert b"task_id" not in raw and b"messages" not in raw
     assert result["cells"]["per_page"]["50"]["primary_complete"] == 30
     assert result["vs_100"]["per_page"]["50"]["ci95"]["mean_cost"] == [1, 1]
@@ -148,3 +151,94 @@ def test_paired_draws_keep_triplets_and_reject_budget_drift(matrix):
         page_metrics(broken)
     with pytest.raises(ValueError, match="Incomplete"):
         page_metrics({})
+
+
+def test_reference_model_dry_run(tmp_path, capsys):
+    model = "Qwen/Qwen3-32B"
+    cfg = pagination.reference_config("vllm", model)
+    invoke(tmp_path, "--backend", "vllm", "--model", model, "--dry-run")
+    output = capsys.readouterr().out
+    assert model in output and cfg.revision in output
+    assert "comparisons/vllm/qwen3-32b/pagination" in output
+    assert not list(tmp_path.iterdir())
+
+
+def test_reference_verified_pagination_is_offline_and_isolated(tmp_path, monkeypatch, matrix):
+    # Use the existing task fixture with a synthetic client, no inference server.
+    model = "Qwen/Qwen3-32B"
+    cfg = pagination.reference_config("vllm", model)
+    settings, jobs = matrix
+    fake = RunConfig().client("standard", None)
+
+    def prepare(root, config, replay):
+        cases = {case["task_id"]: case for case, *_ in jobs}
+        frozen = pagination._settings(config, settings["dataset"], list(cases.values()))
+        return {**settings, **frozen, "profile": settings["profile"]}, jobs
+
+    def connect(config, *args):
+        assert config.model == model and config.revision == cfg.revision
+        assert config.base_url == "http://127.0.0.1:8002/v1"
+        return fake
+
+    monkeypatch.setattr(pagination, "_prepare_matrix", prepare)
+    monkeypatch.setattr(RunConfig, "client", connect)
+    invoke(tmp_path, "--backend", "vllm", "--model", model)
+    out = tmp_path / "comparisons/vllm/qwen3-32b/pagination"
+    assert not (tmp_path / "comparisons/vllm/pagination").exists()
+    expected = json.loads((out / "metrics.json").read_bytes())
+    assert expected["model"] == model and expected["revision"] == cfg.revision
+    report = (out / "report.md").read_text()
+    assert model in report and cfg.revision in report and "Qwen3-4B" not in report
+    # A stale report must be ignored. Rebuild from all 180 checkpoints without writing.
+    (out / "metrics.json").write_text("{}")
+    monkeypatch.setattr(RunConfig, "client", lambda *a: pytest.fail("unexpected client"))
+    monkeypatch.setattr(pagination, "_save", lambda *a: pytest.fail("unexpected write"))
+    replayed, arms = pagination.verified_pagination(tmp_path, cfg, 32)
+    assert replayed == expected and len(arms) == 6
+    unexpected = out / "checkpoints" / "unmatched.json"
+    unexpected.write_text("{}")
+    with pytest.raises(ValueError, match="Unexpected pagination checkpoint"):
+        pagination.verified_pagination(tmp_path, cfg, 32)
+    unexpected.unlink()
+    config = out / "config.json"
+    saved = json.loads(config.read_bytes())
+    config.write_text(json.dumps({**saved, "model": "Qwen/Qwen3-4B"}))
+    with pytest.raises(ValueError, match="configuration changed"):
+        pagination.verified_pagination(tmp_path, cfg, 32)
+
+
+def test_model_change_uses_identical_draws_across_four_cells():
+    from skepticrl.evaluation.pagination import page_interaction
+
+    def rows(offset):
+        return [
+            {
+                "split": "dev",
+                "track": "paired",
+                "policy": "standard",
+                "group_id": str(i),
+                "task_id": f"{i}-{fault}",
+                "fault": fault,
+                "primary_complete": True,
+                "first_replica": "none",
+                "success": False,
+                "cost": 2,
+                "behavior": {"verification_rate": False, "replica_read_rate": j < i + offset},
+            }
+            for i in range(3)
+            for j, fault in enumerate(("clean", "truncation", "unrecoverable"))
+        ]
+
+    # The within-model effect varies by triplet, but every triplet changes by exactly 1/3.
+    base = rows(0)
+    for row in base:
+        row["behavior"]["replica_read_rate"] = False
+    small = {("matched", 50): rows(0), ("matched", 100): base}
+    large = {("matched", 50): rows(1)[::-1], ("matched", 100): base[::-1]}
+    result = page_interaction(small, large, resamples=64)
+    assert result["ci95"]["replica_read_rate"] == pytest.approx([1 / 3, 1 / 3])
+    assert result["delta"]["replica_read_rate"] == pytest.approx(1 / 3)
+    assert result["delta"]["success_rate"] == 0
+    large["matched", 50][0]["task_id"] = "wrong"
+    with pytest.raises(ValueError, match="identical triplets"):
+        page_interaction(small, large, resamples=0)

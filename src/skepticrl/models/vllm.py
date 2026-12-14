@@ -1,9 +1,10 @@
-"""Stateless client for vLLM's OpenAI-compatible chat completions endpoint."""
+"""Chat client for vLLM's OpenAI-compatible chat completions endpoint."""
 
 import json
 from http.client import HTTPConnection, HTTPException, HTTPSConnection, IncompleteRead
 from ipaddress import ip_address
 from math import isfinite
+from threading import Lock
 from time import sleep
 from urllib.parse import urlsplit
 
@@ -20,12 +21,14 @@ def _loopback(host: str) -> bool:
         return False
 
 
-def _decode(body: bytes) -> Completion:
+def _decode(body: bytes, expected_model: str | None = None) -> Completion:
     try:
         data = json.loads(body)
     except (ValueError, RecursionError):
         raise BackendError("vLLM returned invalid JSON") from None
 
+    if expected_model and (not isinstance(data, dict) or data.get("model") != expected_model):
+        raise BackendError("vLLM completion model differs from the requested model")
     choices = data.get("choices") if isinstance(data, dict) else None
     if not isinstance(choices, list) or len(choices) != 1 or not isinstance(choices[0], dict):
         raise BackendError("Expected one vLLM completion choice")
@@ -64,6 +67,7 @@ class VLLMBackend:
         retries: int = 2,
         api_key: str | None = None,
         compatible: bool = False,
+        verify_model: bool = False,
         enable_thinking: bool = ENABLE_THINKING,
     ):
         try:
@@ -101,7 +105,10 @@ class VLLMBackend:
         self._host = url.hostname
         self._https = url.scheme == "https"
         self._port = port or (443 if self._https else 80)
-        self._path = url.path.rstrip("/") + "/chat/completions"
+        self._path = url.path.rstrip("/")
+        self._verify_model = verify_model
+        self._verified = False
+        self._check_lock = Lock()
         self._api_key = api_key
         self.model = model
         self.timeout = timeout
@@ -109,7 +116,7 @@ class VLLMBackend:
         self.compatible = compatible
         self.enable_thinking = enable_thinking
 
-    def _post(self, payload: bytes) -> tuple[int, bytes]:
+    def _request(self, method: str, path: str, payload: bytes | None = None) -> tuple[int, bytes]:
         # http.client never follows redirects. Use a fresh connection per
         # attempt so concurrent requests cannot share headers or response state.
         headers = {"Content-Type": "application/json"}
@@ -118,11 +125,31 @@ class VLLMBackend:
         connect = HTTPSConnection if self._https else HTTPConnection
         conn = connect(self._host, self._port, timeout=self.timeout)
         try:
-            conn.request("POST", self._path, body=payload, headers=headers)
+            conn.request(method, self._path + path, body=payload, headers=headers)
             with conn.getresponse() as response:
                 return response.status, response.read() if response.status == 200 else b""
         finally:
             conn.close()
+
+    def _post(self, payload: bytes) -> tuple[int, bytes]:
+        return self._request("POST", "/chat/completions", payload)
+
+    def _check_model(self):
+        # Lazy so completed runs and offline replays never contact a server. The
+        # launcher separately checks the revision, which /models does not expose.
+        with self._check_lock:
+            if self._verified:
+                return
+            status, body = self._request("GET", "/models")
+            if status != 200:
+                raise BackendError(f"vLLM model check returned HTTP {status}")
+            data = json.loads(body)
+            models = data.get("data") if isinstance(data, dict) else None
+            if not isinstance(models, list) or not any(
+                isinstance(m, dict) and m.get("id") == self.model for m in models
+            ):
+                raise BackendError(f"Expected {self.model} on this tunnel. Check the vLLM server")
+            self._verified = True
 
     def generate(
         self, messages: list[dict], tools: list[dict], *, max_tokens: int, seed: int
@@ -147,17 +174,19 @@ class VLLMBackend:
         delay = 0.25
         for attempt in range(self.retries + 1):
             try:
+                if self._verify_model:
+                    self._check_model()
                 status, body = self._post(payload)
             except TimeoutError:
                 failure = "vLLM request timed out"
             except (ConnectionError, IncompleteRead):
                 failure = "vLLM connection interrupted"
-            except (HTTPException, OSError, ValueError):
+            except (HTTPException, OSError, ValueError, RecursionError):
                 # Server text and exception details can echo credentials or prompts.
                 raise BackendError("vLLM transport failed") from None
             else:
                 if status == 200:
-                    return _decode(body)
+                    return _decode(body, self.model if self._verify_model else None)
                 failure = f"vLLM returned HTTP {status}"
                 if status != 429 and not 500 <= status < 600:
                     raise BackendError(failure)

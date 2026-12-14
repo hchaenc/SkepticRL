@@ -127,3 +127,59 @@ def test_reject_invalid_study_settings_before_writing(tmp_path, args):
     with pytest.raises(ValueError):
         invoke(tmp_path, *args)
     assert not list(tmp_path.iterdir())
+
+
+def test_reference_only_plans_one_pinned_ab_pilot(tmp_path, monkeypatch, capsys):
+    from dataclasses import replace
+
+    def inspect(root, cfg, **kwargs):
+        planned.append(cfg)
+        return root / "report.md"
+
+    planned = []
+    monkeypatch.setattr(study, "evaluate_agents", inspect)
+    options = ("--stage", "reference", "--backend", "vllm")
+    invoke(tmp_path, *options, "--dry-run")
+    out = capsys.readouterr().out
+    assert "100 Dev episodes" in out and "800 Dev" not in out
+    assert "Qwen/Qwen3-32B" in out and "9216db5781bf21249d130ec9da846c4624c16137" in out
+    assert not planned and not list(tmp_path.iterdir())
+    invoke(tmp_path, *options)
+    pilot = study.study_runs("pilot", "vllm")["AB"]
+    assert planned == [
+        replace(
+            pilot,
+            model="Qwen/Qwen3-32B",
+            revision=study.REFERENCE_REVISION,
+            base_url="http://127.0.0.1:8002/v1",
+            workers=2,
+            run_id="qwen-2e-32b-ab",
+        )
+    ]
+    with pytest.raises(ValueError, match="frozen"):
+        invoke(tmp_path, *options, "--revision", study.REVISION)
+    assert len(planned) == 1
+
+
+def test_reference_preflight_uses_the_same_settings_and_never_writes(tmp_path, monkeypatch, capsys):
+    from skepticrl.models.vllm import VLLMBackend
+
+    def generate(client, messages, tools, *, max_tokens, seed):
+        assert client.model == study.REFERENCE_MODEL and client._port == 8002
+        assert client._verify_model and not client.enable_thinking
+        assert max_tokens == 512
+        return MockBackend("standard").generate(messages, tools, max_tokens=max_tokens, seed=seed)
+
+    monkeypatch.setattr(VLLMBackend, "generate", generate)
+    invoke(tmp_path, "--stage", "reference", "--preflight", "--backend", "vllm")
+    result = json.loads(capsys.readouterr().out)
+    assert result["fixture"] == "pagination" and result["outcome"] == "correct_answer"
+    assert result["revision"] == study.REFERENCE_REVISION
+    assert (result["prompt"], result["guidance"], result["tool_version"]) == (
+        "standard",
+        "pagination",
+        "clarified",
+    )
+    assert not list(tmp_path.iterdir())
+    with pytest.raises(ValueError, match="reference"):
+        invoke(tmp_path, "--stage", "pilot", "--preflight")

@@ -86,6 +86,10 @@ skepticrl agent-compare --backend mock --suite pilot
 
 The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off and temperature at zero across the base model and future checkpoints. Each episode allows two format retries. Incorrect decisions receive no format retry. Reports separate success on all tasks from success on episodes with zero format errors.
 
+## Larger-model reference
+
+The [Qwen3-32B comparison](docs/strong-reference.md) reuses the frozen Standard AB Pilot and six pagination conditions. The 100-task Pilot and 180 repeated episodes have separate reports. Use `skepticrl reference-report --check` to verify existing 4B inputs offline, or follow the CPU rehearsal in the guide. The 32B experiment requires a separate explicit launch.
+
 ## Training roadmap
 
 1. **Ready now** · Generate independent candidate tasks locally. Run `skepticrl training-plan --mode sft --episodes 120` to preview the mix. The [training guide](docs/training.md) covers replay, distribution checks and split isolation.

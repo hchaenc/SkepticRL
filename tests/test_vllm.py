@@ -246,3 +246,27 @@ def test_concurrent_calls_do_not_share_request_state(transport):
         results = list(pool.map(lambda seed: generate(shared, seed), range(12)))
     assert [result.message["content"] for result in results] == list(map(str, range(12)))
     assert transport.http.call_count == 12
+
+
+def test_model_verification_is_lazy_and_checks_every_response(transport):
+    models = connection(body={"data": [{"id": "fixture"}]})
+    good = connection(body={**envelope(), "model": "fixture"})
+    wrong = connection(body={**envelope(), "model": "different"})
+    transport.http.side_effect = [models, good, wrong]
+    client = backend(verify_model=True)
+    transport.http.assert_not_called()
+    generate(client)
+    assert models.request.call_args.args == ("GET", "/v1/models")
+    assert good.request.call_args.args == ("POST", "/v1/chat/completions")
+    with pytest.raises(BackendError, match="completion model"):
+        generate(client)
+    assert transport.http.call_count == 3
+
+
+@pytest.mark.parametrize("body", [{"data": [{"id": "Qwen/Qwen3-4B"}]}, {}, {"data": None}])
+def test_wrong_tunnel_fails_before_sending_messages(transport, body):
+    conn = connection(body=body)
+    transport.http.return_value = conn
+    with pytest.raises(BackendError, match="Expected fixture"):
+        generate(backend(verify_model=True))
+    assert conn.request.call_count == 1 and conn.request.call_args.args == ("GET", "/v1/models")

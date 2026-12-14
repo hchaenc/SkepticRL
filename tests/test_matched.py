@@ -150,3 +150,96 @@ def test_requires_completed_inputs_before_reporting(tmp_path):
     with pytest.raises(ValueError, match="Missing completed AB"):
         matched.compare_matched(tmp_path)
     assert not list(tmp_path.iterdir())
+
+
+def _both_models(tmp_path, monkeypatch):
+    from copy import deepcopy
+
+    from skepticrl.agents.study import REFERENCE_MODEL, reference_config
+
+    baseline, rules = saved_runs(tmp_path, monkeypatch)
+    for row in baseline["rows"]:
+        row.update(
+            behavior={
+                "count_check_rate": False,
+                "freshness_check_rate": False,
+                "replica_read_rate": False,
+            },
+            format_errors=0,
+            truncations=0,
+            abstained=False,
+            prompt_tokens=200,
+            completion_tokens=10,
+        )
+    baseline["rows"][-1]["risk"] = 0.5
+    baseline["rows"][-1]["behavior"]["replica_read_rate"] = True
+    # Keep the matched script fixture in sync with the two declared risk bands.
+    for row in rules:
+        if row["task_id"] == baseline["rows"][-1]["task_id"]:
+            row["risk"] = 0.5
+    large = deepcopy(baseline)
+    cfg = reference_config("vllm", REFERENCE_MODEL)
+    out = report_directory(tmp_path, cfg)
+    out.mkdir(parents=True)
+    (out / "run.json").touch()
+    large["settings"] = _settings(cfg, baseline["settings"]["dataset"], large["rows"])
+    large["rows"][-1].update(success=True, outcome=Outcome.ANSWER, reward=1, format_errors=1)
+    monkeypatch.setattr(
+        matched, "load_audited_run", lambda path, root: large if path == out else baseline
+    )
+    return large
+
+
+def test_reference_pilot_is_paired_and_aggregated_without_page_data(tmp_path, monkeypatch):
+    from skepticrl.agents import reference
+
+    _both_models(tmp_path, monkeypatch)
+    parser = argparse.ArgumentParser()
+    reference.add_reference_command(parser.add_subparsers())
+    args = parser.parse_args(
+        ["reference-report", "--pilot-only", "--root", str(tmp_path), "--resamples", "20"]
+    )
+    reference.reference_command(args)
+    out = tmp_path / "comparisons/vllm/qwen3-32b"
+    raw = (out / "pilot.json").read_text()
+    report = (out / "pilot.md").read_text()
+    result = json.loads(raw)
+    assert "pagination" not in result and not (out / "reference.md").exists()
+    assert list(result["pilot"]["arms"]) == [*POLICIES, "4B", "32B"]
+    diff = result["pilot"]["pairs"][-1]
+    assert (diff["left"], diff["right"], diff["wins"], diff["losses"]) == ("4B", "32B", 1, 0)
+    assert diff["delta"]["expected_utility"] == 1
+    diag = result["pilot"]["diagnostics"]["32B"]
+    assert diag["tail"]["extra_evidence"] == 1 and diag["core"]["extra_evidence"] == 0
+    assert diag["counts"]["conditional_decision_success"]["denominator"] == 5
+    assert "32B − 4B" in report
+    for private in ("private-", "task_id", "endpoint_sha256", "messages", "api_key"):
+        assert private not in raw + report
+
+
+@pytest.mark.parametrize(
+    "field", ["model", "revision", "prompts_sha256", "selection_sha256", "tools_sha256"]
+)
+def test_reference_drift_rejected_before_reporting(tmp_path, monkeypatch, field):
+    from skepticrl.agents import reference
+
+    large = _both_models(tmp_path, monkeypatch)
+    large["settings"][field] = "wrong"
+    with pytest.raises(ValueError, match=field):
+        reference.compare_reference(tmp_path, pilot_only=True)
+    assert not (tmp_path / "comparisons").exists()
+
+
+def test_reference_check_needs_only_baseline_and_writes_nothing(tmp_path, monkeypatch):
+    from skepticrl.agents import reference
+
+    saved_runs(tmp_path, monkeypatch)
+    seen = []
+    monkeypatch.setattr(
+        reference, "verified_pagination", lambda root, cfg, resamples: seen.append(cfg.model)
+    )
+    reference.compare_reference(tmp_path, check=True)
+    assert seen == [RunConfig.model]
+    with pytest.raises(ValueError, match="Missing completed AB"):
+        reference.compare_reference(tmp_path)
+    assert not (tmp_path / "comparisons").exists()

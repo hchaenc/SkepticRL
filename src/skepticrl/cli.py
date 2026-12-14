@@ -9,6 +9,7 @@ from .agents.cli import add_agent_command, agent_command
 from .agents.compare import add_compare_command, compare_command
 from .agents.matched import add_matched_command, matched_command
 from .agents.pagination import add_pagination_command, pagination_command
+from .agents.reference import add_reference_command, reference_command
 from .agents.study import add_study_command, study_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
@@ -149,6 +150,7 @@ def main():
     add_compare_command(commands)
     add_matched_command(commands)
     add_pagination_command(commands)
+    add_reference_command(commands)
     add_training_command(commands)
     args = parser.parse_args()
     try:
@@ -170,6 +172,8 @@ def main():
             matched_command(args)
         elif args.command == "pagination":
             pagination_command(args)
+        elif args.command == "reference-report":
+            reference_command(args)
         elif args.command == "training-plan":
             training_command(args)
         elif args.command == "pilot":

@@ -28,6 +28,7 @@ from .protocol import (
     FORMAT_RETRIES,
     MAX_TOKENS,
     PROTOCOL,
+    REFERENCE_MODEL,
     TEMPERATURE,
     validate_format_retries,
 )
@@ -92,6 +93,7 @@ class RunConfig:
             api_key=api_key,
             compatible=self.backend == "compatible",
             enable_thinking=self.enable_thinking,
+            verify_model=self.backend == "vllm" and self.model == REFERENCE_MODEL,
         )
 
 
@@ -176,6 +178,12 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
         "tools_sha256": digest(encode(tools_for(cfg.tool_version))),
         "backend": cfg.backend,
         "model": "scripted-fixture" if cfg.backend == "mock" else cfg.model,
+        # Keep the original 4B mock fingerprint while isolating the reference rehearsal.
+        **(
+            {"reference_model": cfg.model}
+            if cfg.backend == "mock" and cfg.model == REFERENCE_MODEL
+            else {}
+        ),
         "revision": cfg.revision,
         "endpoint_sha256": digest(cfg.base_url.rstrip("/").encode())
         if cfg.backend != "mock"

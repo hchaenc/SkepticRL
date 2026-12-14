@@ -27,23 +27,22 @@ def add_matched_command(commands):
     p.add_argument("--bootstrap-seed", type=int, default=42)
 
 
-def compare_matched(
-    root: Path, profile="pilot", backend="vllm", *, run_id=None, resamples=1000, seed=42
-) -> dict:
-    """Read verified inputs only. The task selection is fixed before seeing any outcomes."""
-    if profile not in ("pilot", "remaining"):
-        raise ValueError("Choose the pilot or remaining Dev cohort")
-    cfg = study_runs(profile, backend)["AB"]
-    if run_id is not None:
-        cfg = replace(cfg, run_id=run_id)
+def audited_ab(root, cfg):
+    """Replay and verify the requested model, protocol, revision and Pilot or Dev IDs."""
     directory = report_directory(root, cfg)
     if not (directory / "run.json").is_file():
         raise ValueError(f"Missing completed AB run at {directory}. Finish or resume it first")
+    run = load_audited_run(directory, root)
+    _validate_arm(cfg, run, cfg.revision, ["standard"])
+    return run
+
+
+def matched_inputs(root, cfg):
+    """Load the audited agent, scripts selected by its task IDs and source fingerprints."""
+    run = audited_ab(root, cfg)
     if not (run_dir(root, "dev", False, "all") / "run.json").is_file():
         raise ValueError("Missing scripts. Run skepticrl evaluate --split dev --policy all first")
 
-    run = load_audited_run(directory, root)
-    _validate_arm(cfg, run, REVISION if backend == "vllm" else cfg.revision, ["standard"])
     settings = run["settings"]
     manifest, rules = read_run(root, "dev", "all")
     if manifest != settings["dataset"]:
@@ -53,6 +52,32 @@ def compare_matched(
     for row in rules:
         if row["task_id"] in selected:
             arms[row["policy"]].append(row)
+    sources = {
+        "dev_sha256": manifest["sha256"],
+        "selection_sha256": settings["selection_sha256"],
+        "scripted_episodes_sha256": digest(b"".join(encode(r) + b"\n" for r in rules)),
+        "AB": {
+            "run_id": cfg.run_id,
+            "config_sha256": run["config_sha256"],
+            "episodes_sha256": run["episodes_sha256"],
+        },
+    }
+    return run, arms, sources
+
+
+def compare_matched(
+    root: Path, profile="pilot", backend="vllm", *, run_id=None, resamples=1000, seed=42
+) -> dict:
+    """Read verified inputs only. The task selection is fixed before seeing any outcomes."""
+    if profile not in ("pilot", "remaining"):
+        raise ValueError("Choose the pilot or remaining Dev cohort")
+    cfg = study_runs(profile, backend)["AB"]
+    if run_id is not None:
+        cfg = replace(cfg, run_id=run_id)
+    if backend == "vllm":
+        cfg = replace(cfg, revision=REVISION)
+    run, arms, sources = matched_inputs(root, cfg)
+    settings = run["settings"]
     arms["AB"] = run["rows"]
     stats = compare_policies(arms, resamples=resamples, seed=seed)
     direct = {r["task_id"]: r["success"] for r in arms["direct"]}
@@ -73,16 +98,7 @@ def compare_matched(
         "revision": settings["revision"],
         "resamples": resamples,
         "bootstrap_seed": seed,
-        "sources": {
-            "dev_sha256": manifest["sha256"],
-            "selection_sha256": settings["selection_sha256"],
-            "scripted_episodes_sha256": digest(b"".join(encode(r) + b"\n" for r in rules)),
-            "AB": {
-                "run_id": cfg.run_id,
-                "config_sha256": run["config_sha256"],
-                "episodes_sha256": run["episodes_sha256"],
-            },
-        },
+        "sources": sources,
         "arms": stats["arms"],
         "vs_direct_by_track": tracks,
         "pairs": [pair for pair in stats["pairs"] if pair["right"] == "AB"],

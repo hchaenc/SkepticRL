@@ -86,50 +86,56 @@ def _progress(done: int, total: int):
         print(f"Dev episodes {done}/{total}", file=sys.stderr, flush=True)
 
 
+def preflight(cfg: RunConfig, fixture: str, key: str | None):
+    prompt = "standard" if cfg.prompt == "all" else cfg.prompt
+    op, visible = _PREFLIGHT[fixture]
+    env = make(seed=7, fault="clean", op=op, visible=visible)
+    result = run_agent(
+        env,
+        cfg.client(prompt, key),
+        prompt,
+        seed=cfg.seed,
+        max_tokens=cfg.max_tokens,
+        format_retries=cfg.format_retries,
+        guidance=cfg.guidance,
+        tool_version=cfg.tool_version,
+    )
+    print(
+        json.dumps(
+            {
+                "backend": cfg.backend,
+                "fixture": fixture,
+                "model": cfg.model if cfg.backend != "mock" else "scripted-fixture",
+                "revision": cfg.revision,
+                "prompt": prompt,
+                "guidance": cfg.guidance,
+                "tool_version": cfg.tool_version,
+                "enable_thinking": cfg.enable_thinking if cfg.backend == "vllm" else None,
+                "behavior": episode_behavior(env),
+                "actions": [event["action"].get("name", "invalid") for event in env.trace],
+                "outcome": result["final"]["info"]["outcome"],
+                "prompt_tokens": result["prompt_tokens"],
+                "completion_tokens": result["completion_tokens"],
+                "finish_reason": result["turns"][-1]["finish_reason"],
+                "format_errors": result["format_errors"],
+                "format_retries": result["format_retries"],
+                "format_recovered": result["format_recovered"],
+                "first_attempt_valid": result["first_attempt_valid"],
+                "truncations": result["truncations"],
+            },
+            indent=2,
+        )
+    )
+    if result["format_errors"] and not result["format_recovered"]:
+        raise ValueError("Preflight format error. Check the tool parser and generation cap")
+
+
 def agent_command(args):
     args.enable_thinking = args.thinking == "on"
     cfg = RunConfig(**{f.name: getattr(args, f.name) for f in fields(RunConfig)})
     key = os.environ.get("SKEPTICRL_API_KEY")
     if args.preflight:
-        prompt = "standard" if cfg.prompt == "all" else cfg.prompt
-        op, visible = _PREFLIGHT[args.preflight]
-        env = make(seed=7, fault="clean", op=op, visible=visible)
-        result = run_agent(
-            env,
-            cfg.client(prompt, key),
-            prompt,
-            seed=cfg.seed,
-            max_tokens=cfg.max_tokens,
-            format_retries=cfg.format_retries,
-            guidance=cfg.guidance,
-            tool_version=cfg.tool_version,
-        )
-        print(
-            json.dumps(
-                {
-                    "backend": cfg.backend,
-                    "fixture": args.preflight,
-                    "prompt": prompt,
-                    "guidance": cfg.guidance,
-                    "tool_version": cfg.tool_version,
-                    "enable_thinking": cfg.enable_thinking if cfg.backend == "vllm" else None,
-                    "behavior": episode_behavior(env),
-                    "actions": [event["action"].get("name", "invalid") for event in env.trace],
-                    "outcome": result["final"]["info"]["outcome"],
-                    "prompt_tokens": result["prompt_tokens"],
-                    "completion_tokens": result["completion_tokens"],
-                    "finish_reason": result["turns"][-1]["finish_reason"],
-                    "format_errors": result["format_errors"],
-                    "format_retries": result["format_retries"],
-                    "format_recovered": result["format_recovered"],
-                    "first_attempt_valid": result["first_attempt_valid"],
-                    "truncations": result["truncations"],
-                },
-                indent=2,
-            )
-        )
-        if result["format_errors"] and not result["format_recovered"]:
-            raise ValueError("Preflight format error. Check the tool parser and generation cap")
+        preflight(cfg, args.preflight, key)
         return
     report = evaluate_agents(
         args.root, cfg, api_key=key, resamples=args.resamples, progress=_progress
