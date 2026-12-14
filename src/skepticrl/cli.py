@@ -4,10 +4,10 @@ import argparse
 import json
 from pathlib import Path
 
-from .checks import smoke
+from .checks import pilot, smoke
 from .env import make
-from .policies import run_policy
-from .scenario import FAULTS, OPS, SLACK
+from .policies import POLICIES, run_policy
+from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
 
 
 def demo(args):
@@ -17,6 +17,7 @@ def demo(args):
         op=args.op,
         budget=args.budget,
         failure_rate=args.risk,
+        penalty=args.penalty,
         count_cost=args.check_cost,
         visible=args.visible,
         missing=args.missing,
@@ -24,18 +25,19 @@ def demo(args):
     public = env.reset()
     print(public["question"])
     print(
-        f"Fixture: {args.fault} | budget {public['budget']} | declared fault risk {args.risk:.1%}"
+        f"Fixture: {args.fault} | budget {public['budget']} | penalty {public['penalty']:g} | "
+        f"declared fault risk {public['failure_rate']:.1%}"
     )
-    print(f"{'Policy':<10} {'Result':<23} {'Cost':>5} {'Reward':>9}  Submission")
+    print(f"{'Policy':<14} {'Result':<23} {'Cost':>5} {'Reward':>9}  Submission")
     runs = {}
-    for name in ("direct", "verify", "adaptive"):
+    for name in POLICIES:
         final = run_policy(env, name)
         info = final["info"]
         last = env.trace[-1]["action"]
         submission = last["arguments"]
         value = submission.get("value", submission.get("reason_code", "-"))
         print(
-            f"{name:<10} {info['outcome']:<23} {info['execution_cost']:>5} "
+            f"{name:<14} {info['outcome']:<23} {info['execution_cost']:>5} "
             f"{final['reward']:>9.4f}  {value}"
         )
         runs[name] = env.trace
@@ -60,14 +62,17 @@ def demo(args):
 def main():
     parser = argparse.ArgumentParser(prog="skepticrl", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    example = commands.add_parser("demo", help="Compare three public-information policies")
+    example = commands.add_parser("demo", help="Compare five policies on the same task")
     example.add_argument("--seed", type=int, default=7)
     example.add_argument("--fault", choices=FAULTS, default="truncation")
     example.add_argument("--op", choices=OPS, default="sum")
     example.add_argument("--visible", type=int, default=100)
     example.add_argument("--missing", type=int, default=20)
     example.add_argument("--check-cost", type=int, default=2)
-    example.add_argument("--risk", type=float, default=0.05)
+    example.add_argument(
+        "--risk", default="0.05", help="Fault probability or 'train' for a seeded draw"
+    )
+    example.add_argument("--penalty", type=float, default=DEFAULT_PENALTY)
     example.add_argument(
         "--budget", default="tight", help="tight, medium, wide, or a positive integer"
     )
@@ -75,12 +80,22 @@ def main():
     example.add_argument("--trace", type=Path)
     check = commands.add_parser("check", help="Validate public prefixes and reference solutions")
     check.add_argument("--groups", type=int, default=10)
+    compare = commands.add_parser(
+        "pilot", help="Compare scripted policies on matched sampled tasks"
+    )
+    compare.add_argument("--episodes", type=int, default=100)
+    compare.add_argument("--start-seed", type=int, default=0)
+    compare.add_argument("--penalty", type=float, default=DEFAULT_PENALTY)
     args = parser.parse_args()
     try:
         if args.command == "demo":
             if args.budget not in SLACK:
                 args.budget = int(args.budget)
+            if args.risk != "train":
+                args.risk = float(args.risk)
             demo(args)
+        elif args.command == "pilot":
+            print(json.dumps(pilot(args.episodes, args.start_seed, args.penalty), indent=2))
         else:
             print(json.dumps(smoke(args.groups), indent=2))
     except ValueError as exc:

@@ -47,7 +47,7 @@ class OrdersEnv:
             "op": cfg.op,
             "budget": self._world.budget,
             "costs": dict(self._costs),
-            "failure_rate": cfg.failure_rate,
+            "failure_rate": cfg.risk,
             "recoverability": cfg.recoverability,
             "penalty": cfg.penalty,
             "max_tool_calls": cfg.max_tool_calls,
@@ -67,11 +67,12 @@ class OrdersEnv:
         key = json.dumps([name, bound.arguments], sort_keys=True, allow_nan=False)
         self._repeats[key] += 1
         cost = self._costs[name]
-        if (
-            self._repeats[key] > self._settings.max_repeats
-            or self._spent + cost > self._world.budget
-        ):
+        if self._repeats[key] > self._settings.max_repeats:
             return Grade(Outcome.LIMIT)
+        # Block before executing the tool. An unaffordable call must not create
+        # a receipt, advance a cursor or reveal whether more records exist.
+        if self._spent + cost > self._world.budget:
+            return {"error": "insufficient_budget", "required_cost": cost}
         self._spent += cost
         return tool(**args)
 

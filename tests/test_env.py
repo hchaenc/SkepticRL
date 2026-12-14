@@ -1,11 +1,12 @@
 """Black-box tests for observability, replay, budget enforcement and adversarial evidence."""
 
 import json
+from collections import Counter
 
 import pytest
 
 from skepticrl import make, make_triplet, run_policy
-from skepticrl.scenario import Settings, sample_fault
+from skepticrl.scenario import CORE_RISKS, RISK_GRID, Settings, sample_fault, sample_training_risk
 
 
 def call(env, name, **args):
@@ -40,6 +41,8 @@ def test_triplet_rejects_unreachable_reference_paths():
         make_triplet(budget=2)
     with pytest.raises(ValueError):
         make_triplet(max_tool_calls=2)
+    with pytest.raises(ValueError, match="complete primary"):
+        make_triplet(visible=101, budget=1)
 
 
 def test_replay_is_deterministic_reseed_is_fresh():
@@ -139,8 +142,9 @@ def test_evidence_chain_needs_all_replica_pages():
     assert final["reward"] == 0 and not final["info"]["success"]
 
 
-def test_lineage_through_merge_and_stale_snapshots():
-    env = make(fault="unrecoverable_stale", visible=100)
+@pytest.mark.parametrize("penalty", [0.2, 0.35, 0.5])
+def test_lineage_through_merge_and_stale_snapshots(penalty):
+    env = make(fault="unrecoverable_stale", visible=100, penalty=penalty)
     filters = env.reset()["filters"]
     pages = [
         read(env, tool, filters=filters)["handle"] for tool in ("query_orders", "query_replica")
@@ -151,7 +155,7 @@ def test_lineage_through_merge_and_stale_snapshots():
         env, "abstain", reason_code="stale_sources", evidence_handles=[union["handle"], *dates]
     )
     assert result["info"]["success"]
-    assert result["reward"] == pytest.approx(0.7 - 0.2 * 8 / (8 + result["remaining_budget"]))
+    assert result["reward"] == pytest.approx(0.7 - penalty * 8 / (8 + result["remaining_budget"]))
 
 
 @pytest.mark.parametrize(
@@ -193,6 +197,67 @@ def test_free_tools_cannot_bypass_hard_limits():
     assert run_policy(make(max_tool_calls=1))["reward"] == -0.5
 
 
+def test_denied_page_is_free_and_keeps_zero_cost_actions_available():
+    env = make(fault="clean", visible=100, budget=1)
+    task = env.reset()
+    assert task["penalty"] == 0.5
+    primary = read(env, "query_orders", filters=task["filters"])
+    blocked = call(env, "query_replica", filters=task["filters"])
+    assert blocked == {
+        "observation": {"error": "insufficient_budget", "required_cost": 5},
+        "remaining_budget": 0,
+        "done": False,
+        "reward": 0.0,
+        "info": {},
+    }
+    receipt = read(env, "compute", handle=primary["handle"], op="sum")
+    assert receipt["handle"] == "h2"  # the denied page created no receipt
+    final = call(env, "submit_answer", value=receipt["value"], evidence_handle=receipt["handle"])
+    assert final["info"]["success"] and final["reward"] == 0.5
+
+
+def test_denial_hides_world_and_allows_a_cheaper_call():
+    observations = []
+    for fault in ("clean", "truncation", "unrecoverable"):
+        env = make(fault=fault, visible=100, missing=20, budget=3)
+        filters = env.reset()["filters"]
+        read(env, "query_orders", filters=filters)
+        denied = call(env, "query_replica", filters=filters)
+        assert not denied["done"] and denied["remaining_budget"] == 2
+        observations.append(denied)
+        count = read(env, "count_orders", filters=filters)
+        assert count["count"] == (100 if fault == "clean" else 120)
+    assert observations[0] == observations[1] == observations[2]
+
+
+def test_denied_second_page_does_not_justify_abstention():
+    env = make(fault="truncation", visible=100, missing=20, budget=8)
+    filters = env.reset()["filters"]
+    primary, count, backup = [
+        read(env, name, filters=filters)
+        for name in ("query_orders", "count_orders", "query_replica")
+    ]
+    denied = read(env, "query_replica", filters=filters, cursor=backup["next_cursor"])
+    assert denied["error"] == "insufficient_budget"
+    result = call(
+        env,
+        "abstain",
+        reason_code="missing_records",
+        evidence_handles=[record["handle"] for record in (primary, count, backup)],
+    )
+    assert result["info"]["outcome"] == "wrong_abstention"
+    assert result["reward"] == -0.3
+
+
+@pytest.mark.parametrize("limit", [{"max_repeats": 1}, {"max_tool_calls": 2}])
+def test_blocked_calls_still_count_toward_limits(limit):
+    env = make(budget=1, **limit)
+    filters = env.reset()["filters"]
+    assert read(env, "query_replica", filters=filters)["error"] == "insufficient_budget"
+    final = call(env, "query_replica", filters=filters)
+    assert final["done"] and final["reward"] == -0.5 and final["remaining_budget"] == 1
+
+
 def test_sampler_calibration_and_extremes():
     assert sample_fault(Settings(failure_rate=0)) == "clean"
     assert sample_fault(Settings(failure_rate=1, recoverability=0)).startswith("unrecoverable")
@@ -203,6 +268,29 @@ def test_sampler_calibration_and_extremes():
         assert sum(f.startswith("unrecoverable") for f in faults) / len(faults) == pytest.approx(
             0.3, abs=0.06
         )
+
+
+def test_training_risks_are_calibrated_within_each_band():
+    counts, failures = Counter(), Counter()
+    for seed in range(20000):
+        cfg = Settings(seed=seed, failure_rate="train")
+        risk = cfg.risk
+        counts[risk] += 1
+        failures[risk] += int(sample_fault(cfg) != "clean")
+    assert set(counts) == set(RISK_GRID)
+    assert sum(counts[r] for r in CORE_RISKS) / counts.total() == pytest.approx(0.8, abs=0.02)
+    for risk, n in counts.items():
+        assert failures[risk] / n == pytest.approx(risk, abs=5 * (risk * (1 - risk) / n) ** 0.5)
+
+
+def test_training_risk_is_reproducible_public_and_shared_by_matched_worlds():
+    triple = make_triplet(seed=11, failure_rate="train")
+    for env in triple:
+        for seed in (11, 35, 11):
+            task = env.reset(seed=seed)
+            assert task["failure_rate"] == sample_training_risk(seed)
+            assert env.reset() == task
+    assert make(seed=11).reset()["failure_rate"] == 0.1
 
 
 @pytest.mark.parametrize(

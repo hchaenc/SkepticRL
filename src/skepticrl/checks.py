@@ -1,8 +1,12 @@
-"""Smoke checks for paired worlds, before collecting any model trajectories."""
+"""Smoke checks and scripted policy comparisons before collecting model trajectories."""
+
+from math import sqrt
+from random import Random
+from statistics import fmean, stdev
 
 from .env import OrdersEnv, make
-from .policies import run_policy
-from .scenario import OPS
+from .policies import POLICIES, run_policy
+from .scenario import DEFAULT_PENALTY, OPS, SLACK
 
 
 def _main_prefix(env: OrdersEnv) -> list[dict]:
@@ -14,7 +18,7 @@ def _main_prefix(env: OrdersEnv) -> list[dict]:
         result = env.step(
             {"name": "query_orders", "arguments": {"filters": task["filters"], "cursor": cursor}}
         )
-        if result["done"]:
+        if result["done"] or "error" in result["observation"]:
             raise ValueError("Cannot read the complete primary stream within the limits")
         prefix.append(result)
         cursor = result["observation"]["next_cursor"]
@@ -64,4 +68,44 @@ def smoke(groups: int) -> dict:
         "matched_triplets": groups,
         "observable_cases": groups * 2,
         "reference_episodes_passed": 5 * groups,
+    }
+
+
+def pilot(episodes: int, start_seed: int = 0, penalty: float = DEFAULT_PENALTY) -> dict:
+    """Pair all rules on the same variable-size ledgers under the training risk mix."""
+    if episodes < 2:
+        raise ValueError("At least two episodes are needed for a paired standard error")
+    totals = {name: {"reward": 0.0, "cost": 0, "success": 0} for name in POLICIES}
+    deltas = []
+    for seed in range(start_seed, start_seed + episodes):
+        rng = Random(f"pilot:{seed}")
+        env = make(
+            seed=seed,
+            budget=rng.choice(tuple(SLACK)),
+            count_cost=rng.randint(1, 10),
+            op=rng.choice(OPS),
+            fault="sample",
+            failure_rate="train",
+            penalty=penalty,
+        )
+        rewards = {}
+        for name in POLICIES:
+            result = run_policy(env, name)
+            rewards[name] = result["reward"]
+            totals[name]["reward"] += result["reward"]
+            totals[name]["cost"] += result["info"]["execution_cost"]
+            totals[name]["success"] += result["info"]["success"]
+        deltas.append(rewards["adaptive_plus"] - rewards["adaptive"])
+    return {
+        "episodes": episodes,
+        "start_seed": start_seed,
+        "penalty": penalty,
+        "means": {
+            name: {metric: total / episodes for metric, total in values.items()}
+            for name, values in totals.items()
+        },
+        "adaptive_plus_minus_adaptive": {
+            "mean_reward_difference": fmean(deltas),
+            "paired_standard_error": stdev(deltas) / sqrt(episodes),
+        },
     }

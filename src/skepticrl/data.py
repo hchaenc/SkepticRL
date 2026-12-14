@@ -32,6 +32,7 @@ class Dataset:
     filters: dict[str, str]
     question: str
     answer: int | list[str]
+    cutoff: str
 
 
 def compute(rows: Sequence[Order], op: str) -> int | list[str]:
@@ -87,6 +88,9 @@ def generate(seed: int, visible: int, missing: int, op: str) -> Dataset:
         raise ValueError(f"Unknown operation: {op}")
     if visible < 1 or missing < 0 or visible + missing > 400:
         raise ValueError("Require 1..400 visible orders and 0..(400-visible) additional orders")
+    # Share the calendar across all outcomes, including clean and sampled tasks.
+    # Reserve at least one later date for orders absent from a stale snapshot.
+    cutoff_day = Random(f"snapshot-cutoff:{seed}").randint(21, 29)
     rng = Random(seed)
     state = rng.choice(("NY", "CA", "WA", "TX"))
     category = rng.choice(("books", "games", "electronics", "garden"))
@@ -115,7 +119,10 @@ def generate(seed: int, visible: int, missing: int, op: str) -> Dataset:
     for i in range(visible + missing):
         oid = f"O{i + 1:05}"
         # Guarantee a nonzero first-half denominator even for very small fixtures.
-        day = rng.randint(1, 15 if i == 0 else 24) if i < visible else rng.randint(25, 30)
+        if i < visible:
+            day = rng.randint(1, 15 if i == 0 else cutoff_day)
+        else:
+            day = rng.randint(cutoff_day + 1, 30)
         orders.append(
             (
                 oid,
@@ -169,4 +176,10 @@ def generate(seed: int, visible: int, missing: int, op: str) -> Dataset:
         rows = db.execute(
             "SELECT order_id, amount_cents, ordered_at::VARCHAR FROM eligible ORDER BY ordered_at, order_id"
         ).fetchall()
-        return Dataset(tuple(Order(*row) for row in rows), filters, question, _oracle(db, op))
+        return Dataset(
+            tuple(Order(*row) for row in rows),
+            filters,
+            question,
+            _oracle(db, op),
+            f"2026-11-{cutoff_day:02}",
+        )

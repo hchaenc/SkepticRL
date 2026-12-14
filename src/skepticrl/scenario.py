@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 from math import ceil
 from random import Random
+from typing import Literal
 
 from .data import Dataset, Order, generate
 
@@ -19,6 +20,16 @@ FAULTS = (
     "unrecoverable_stale",
 )
 SLACK = {"tight": 0, "medium": 4, "wide": 12}
+DEFAULT_PENALTY = 0.5
+CORE_RISKS = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.20)
+TAIL_RISKS = (0.30, 0.50, 0.80)
+RISK_GRID = CORE_RISKS + TAIL_RISKS
+
+
+def sample_training_risk(seed: int) -> float:
+    """Spend 80% of draws near the decision boundary, keeping high-risk cases."""
+    rng = Random(f"risk:{seed}")
+    return rng.choice(CORE_RISKS if rng.random() < 0.8 else TAIL_RISKS)
 
 
 @dataclass(frozen=True)
@@ -30,22 +41,28 @@ class Settings:
     fault: str = "sample"
     visible: int | None = None
     missing: int | None = None
-    failure_rate: float = 0.1
+    failure_rate: float | Literal["train"] = 0.1
     recoverability: float = 0.7
     budget: int | str = "medium"
     count_cost: int = 2
     replica_cost: int = 5
-    penalty: float = 0.2
+    penalty: float = DEFAULT_PENALTY
     max_tool_calls: int = 20
     max_generation_tokens: int = 4096
     max_repeats: int = 3
+
+    @property
+    def risk(self) -> float:
+        if self.failure_rate == "train":
+            return sample_training_risk(self.seed)
+        return self.failure_rate
 
     def __post_init__(self):
         if self.op not in OPS or self.fault not in FAULTS:
             raise ValueError("Unknown operation or fault")
         if type(self.seed) is not int:
             raise ValueError("seed must be an integer")
-        for key in ("failure_rate", "recoverability", "penalty"):
+        for key in ("risk", "recoverability", "penalty"):
             value = getattr(self, key)
             if type(value) not in (float, int) or not 0 <= value <= 1:
                 raise ValueError(f"{key} must be between 0 and 1")
@@ -90,13 +107,13 @@ class Scenario:
         stale = self.fault == "unrecoverable_stale" or (
             source == "orders" and self.fault == "stale"
         )
-        return "2026-11-24" if stale else self.task.filters["end"]
+        return self.task.cutoff if stale else self.task.filters["end"]
 
 
 def sample_fault(cfg: Settings) -> str:
     """Deployment-like sampler for hidden faults. Draw independently of order size."""
     rng = Random(f"fault:{cfg.seed}")
-    if rng.random() >= cfg.failure_rate:
+    if rng.random() >= cfg.risk:
         return "clean"
     stale = rng.random() < 0.5
     if rng.random() < cfg.recoverability:
