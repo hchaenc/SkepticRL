@@ -23,9 +23,12 @@ Preflight runs one clean example outside Dev and prints settings, actions, outco
 |---|---:|---:|---:|---:|
 | `smoke` | 2 | 6 | 10 | 22 |
 | `pilot` | 10 | 20 | 50 | 100 |
+| `remaining` | 90 | 80 | 450 | 800 |
 | `full` | 100 | 100 | 500 | 900 |
 
 Smoke uses separate seeds. Pilot takes five triplets per hidden fault family, six observable controls, seven conflicts, seven duplicate cases and five samples per published risk. It follows the shuffled Dev order within each stratum, before inspecting any sampled outcome. Pilot is a subset of full Dev. Keep Test and OOD for later comparisons.
+
+`remaining` preserves the full Dev order after removing every Pilot task. Use the [Dev extension guide](dev-extension.md) to run the frozen AB configuration, compare it with the five policies on the same IDs and run the separate pagination diagnostic.
 
 ## What the three prompts measure
 

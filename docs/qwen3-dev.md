@@ -59,7 +59,13 @@ On the sampled track, AB improved on A by three healthy cases. All eight actual 
 
 In one average-order task, the primary returned 100 rows. A and B both submitted $241.76. AB read the extra 20 rows from the second replica page and correctly reported $247.34. On another task of the same type, A got $252.18 from 120 rows while AB sent the replica cursor to the primary and failed.
 
-**Potential confound.** In this Pilot, all 30 triplet members exposed exactly 100 primary rows with no next page. AB opened the replica in all 30. All other tasks exposed a next page, and AB opened the replica in just 3/70. Task type and pagination vary together. A future check should change page boundaries while keeping risk, costs and underlying records fixed.
+**Potential confound.** In this Pilot, all 30 triplet members exposed exactly 100 primary rows with no next page. AB opened the replica in all 30. All other tasks exposed a next page, and AB opened the replica in just 3/70. Task type and pagination vary together. The [pagination experiment](dev-extension.md#pagination-control) changes primary page boundaries on these same triplets.
+
+## Comparison on the same 100 tasks
+
+Against the direct rule, AB gained three successes on repairable triplet members, tied on every observable case and lost one clean risk-sampled task. All three gains involved retrieving the second replica page. AB paid 4.08 simulated tool units per task compared with 2.07 for direct. The paired success difference of +2 percentage points has a 95% interval of [−1, +5].
+
+On the 50 risk-sampled tasks, `adaptive_plus` solved all eight actual faults. AB solved none. AB's mean reward was lower by 0.252 with a paired 95% interval for AB minus `adaptive_plus` of [−0.420, −0.085]. These results describe the selected Pilot. The remaining 800 Dev tasks provide a separate comparison under the frozen prompt.
 
 ## Reproduction and scope
 
@@ -69,4 +75,4 @@ The public snapshot contains aggregate metrics and source fingerprints. Raw mess
 python scripts/plot_qwen.py
 ```
 
-The [reproduction guide](agent-study.md) covers inference and offline replay. The [training plan](training.md) uses new seeds. Test and OOD remain reserved. The five scripted policies used a larger Dev cohort and their scores cannot be ranked directly against these Pilot results.
+The [reproduction guide](agent-study.md) covers inference and offline replay. The [matched report](matched-pilot.md) selects identical Pilot IDs from the full Dev script runs. The [training plan](training.md) uses new seeds. Test and OOD remain reserved.

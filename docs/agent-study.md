@@ -101,6 +101,10 @@ skepticrl agent-compare --root "$STUDY_ROOT" --backend vllm --suite pilot --free
 
 The comparison directory now contains `frozen-config.json` with the selected arm (`A`, `B` or `AB`), its settings and the configuration and episode hashes for each of the three runs. Use a separate `--out` directory if the choice or evidence changes. Mock and Smoke results cannot be frozen.
 
+## Dev follow-up
+
+The [Dev extension guide](dev-extension.md) covers the same-task rule comparison, the remaining 800 Dev tasks and the pagination control. The default `agent-study` command still runs only the original 366-episode matrix.
+
 ## Handoff to Week 3
 
 Keep the chosen Standard instructions, tool definitions, decoding limits and thinking setting fixed for the Base, SFT and GRPO evaluations. The Dev trajectories in this study are diagnostic only. Use [independent training plans](training.md) for the following steps.

@@ -94,6 +94,34 @@ def test_pilot_interrupt_stops_before_ab(tmp_path, monkeypatch):
     assert calls == ["qwen-2c-pages", "qwen-2c-tools"]
 
 
+def test_remaining_is_opt_in_and_keeps_the_reviewed_ab_settings(tmp_path, monkeypatch, capsys):
+    from dataclasses import replace
+
+    calls = []
+
+    def inspect(root, cfg, **kwargs):
+        calls.append(cfg)
+        return root / "report.md"
+
+    monkeypatch.setattr(study, "evaluate_agents", inspect)
+    invoke(tmp_path, "--stage", "remaining", "--backend", "vllm")
+    pilot = study.study_runs("pilot", "vllm")["AB"]
+    assert calls == [
+        replace(
+            pilot,
+            profile="remaining",
+            run_id="qwen-2e-ab",
+            base_url=study.BASE_URL,
+            revision=study.REVISION,
+            workers=2,
+        )
+    ]
+    assert "800 Dev episodes" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="frozen"):
+        invoke(tmp_path, "--stage", "remaining", "--backend", "vllm", "--revision", "other")
+    assert len(calls) == 1
+
+
 @pytest.mark.parametrize("args", [("--workers", "0"), ("--resamples", "1"), ("--resamples", "-5")])
 def test_reject_invalid_study_settings_before_writing(tmp_path, args):
     with pytest.raises(ValueError):

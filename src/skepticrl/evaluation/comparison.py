@@ -1,4 +1,4 @@
-"""Paired Dev comparisons within a single prompt on a common, audited cohort."""
+"""Paired Dev comparisons on a common, audited cohort."""
 
 from itertools import combinations
 from math import fsum
@@ -11,7 +11,6 @@ from .metrics import _UNAVAILABLE, _groups, _interval, _ratio
 
 _TRACKS = ("paired", "observable", "deployment")
 _TASK_FIELDS = (
-    "policy",
     "split",
     "track",
     "group_id",
@@ -27,9 +26,10 @@ _TASK_FIELDS = (
 _INTERVAL_KEYS = ("success_rate", "expected_utility", "pdsr", "mean_cost")
 
 
-def _aligned(arms):
+def _aligned(arms, *, across_policies=False):
     if len(arms) < 2:
         raise ValueError("Compare at least two arms")
+    fields = _TASK_FIELDS if across_policies else ("policy", *_TASK_FIELDS)
     indexed = {}
     reference = None
     for label, rows in arms.items():
@@ -40,7 +40,7 @@ def _aligned(arms):
             raise ValueError("Compare one prompt and split at a time")
         if {r["track"] for r in rows} != set(_TRACKS):
             raise ValueError("Expected paired, observable and deployment tracks")
-        tasks = {key: tuple(row.get(k) for k in _TASK_FIELDS) for key, row in by_id.items()}
+        tasks = {key: tuple(row.get(k) for k in fields) for key, row in by_id.items()}
         if reference is None:
             reference = tasks
         elif tasks != reference:
@@ -78,7 +78,7 @@ def _totals(arm, strata):
     }
 
 
-def _summary(arm, strata):
+def _summary(arm, strata, *, across_policies):
     rows = list(arm.values())
     n = len(rows)
     recoverable = [
@@ -87,7 +87,6 @@ def _summary(arm, strata):
         if r["track"] == "observable" and r["fault"] != "clean" and r["fault"] not in _UNAVAILABLE
     ]
     unavailable = [r for r in rows if r["fault"] in _UNAVAILABLE]
-    valid = [r for r in rows if r["format_errors"] == 0]
     raw = {
         **_totals(arm, strata),
         "recovery_rate": (
@@ -98,14 +97,26 @@ def _summary(arm, strata):
             sum(r["outcome"] == Outcome.ABSTAIN for r in unavailable),
             len(unavailable),
         ),
-        "format_error_rate": (sum(r["format_errors"] > 0 for r in rows), n),
-        "conditional_decision_success": (sum(r["success"] for r in valid), len(valid)),
-        "truncation_rate": (sum(r["truncations"] > 0 for r in rows), n),
     }
-    behavior = behavior_metrics(rows)
-    for k in ("verification_rate", "pagination_completion_rate", "cursor_error_rate"):
-        c = behavior["counts"][k]
-        raw[k] = c["numerator"], c["denominator"]
+    tokens = {}
+    if across_policies:
+        sampled = [r for r in rows if r["track"] == "deployment"]
+        for subset, clean in (("clean", True), ("fault", False)):
+            eligible = [r for r in sampled if (r["fault"] == "clean") == clean]
+            raw[f"sampled_{subset}_success"] = sum(r["success"] for r in eligible), len(eligible)
+    else:
+        valid = [r for r in rows if r["format_errors"] == 0]
+        raw["format_error_rate"] = sum(r["format_errors"] > 0 for r in rows), n
+        raw["conditional_decision_success"] = sum(r["success"] for r in valid), len(valid)
+        raw["truncation_rate"] = sum(r["truncations"] > 0 for r in rows), n
+        behavior = behavior_metrics(rows)
+        for k in ("verification_rate", "pagination_completion_rate", "cursor_error_rate"):
+            c = behavior["counts"][k]
+            raw[k] = c["numerator"], c["denominator"]
+        tokens = {
+            "mean_prompt_tokens": fmean(r["prompt_tokens"] for r in rows),
+            "mean_completion_tokens": fmean(r["completion_tokens"] for r in rows),
+        }
     counts = {
         k: {"numerator": num, "denominator": den}
         for k, (num, den) in raw.items()
@@ -116,8 +127,7 @@ def _summary(arm, strata):
         "n_deployment": len(strata["deployment"]),
         "counts": counts,
         **{k: _ratio(num, den) for k, (num, den) in raw.items()},
-        "mean_prompt_tokens": fmean(r["prompt_tokens"] for r in rows),
-        "mean_completion_tokens": fmean(r["completion_tokens"] for r in rows),
+        **tokens,
     }
 
 
@@ -130,11 +140,23 @@ def compare_prompt(arms: dict[str, list[dict]], *, resamples: int = 1000, seed: 
     Wins are tasks successful only in the right arm. A format error or truncation
     affects an episode's corresponding rate once, regardless of retries.
     """
+    return _compare(arms, resamples, seed, across_policies=False)
+
+
+def compare_policies(arms: dict[str, list[dict]], *, resamples: int = 1000, seed: int = 42) -> dict:
+    """Compare scripts and agents using shared outcomes and the same paired bootstrap."""
+    return _compare(arms, resamples, seed, across_policies=True)
+
+
+def _compare(arms, resamples, seed, *, across_policies):
     if type(resamples) is not int or resamples < 0 or resamples == 1:
         raise ValueError("Use at least two resamples or zero")
-    indexed = _aligned(arms)
+    indexed = _aligned(arms, across_policies=across_policies)
     strata = _strata(next(iter(indexed.values())).values())
-    summaries = {name: _summary(arm, strata) for name, arm in indexed.items()}
+    summaries = {
+        name: _summary(arm, strata, across_policies=across_policies)
+        for name, arm in indexed.items()
+    }
     draws = {name: {key: [] for key in _INTERVAL_KEYS} for name in indexed}
     rng = Random(seed)
     for _ in range(resamples):
@@ -148,13 +170,9 @@ def compare_prompt(arms: dict[str, list[dict]], *, resamples: int = 1000, seed: 
     pairs = []
     for left, right in combinations(indexed, 2):
         a, b = summaries[left], summaries[right]
-        keys = (
-            *a["counts"],
-            "expected_utility",
-            "mean_cost",
-            "mean_prompt_tokens",
-            "mean_completion_tokens",
-        )
+        keys = (*a["counts"], "expected_utility", "mean_cost")
+        if not across_policies:
+            keys += ("mean_prompt_tokens", "mean_completion_tokens")
         successes_a = {k for k, row in indexed[left].items() if row["success"]}
         successes_b = {k for k, row in indexed[right].items() if row["success"]}
         pairs.append(

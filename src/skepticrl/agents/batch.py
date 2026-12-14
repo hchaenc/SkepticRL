@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 from time import perf_counter
 
 from ..benchmark.store import digest, encode, load_split, open_case, prepare, split_path
-from ..env import make
+from ..env import OrdersEnv, make
 from ..evaluation.agent_report import write_agent_report
 from ..evaluation.replay import episode_behavior
 from ..evaluation.runner import episode_row
@@ -33,7 +33,7 @@ from .protocol import (
 )
 from .schemas import TOOL_VERSIONS, TOP_K_HINT, tools_for
 
-PROFILES = ("smoke", "pilot", "full")
+PROFILES = ("smoke", "pilot", "remaining", "full")
 BACKENDS = ("mock", "vllm", "compatible")
 
 
@@ -123,6 +123,35 @@ def pilot_cases(records: list[dict]) -> list[dict]:
     return result
 
 
+def remaining_cases(records: list[dict]) -> list[dict]:
+    """Keep every full Dev task outside the frozen Pilot, in original manifest order."""
+    if len(records) != 900 or len({c["task_id"] for c in records}) != 900:
+        raise ValueError("Remaining requires a full Dev split with 900 unique tasks")
+    pilot = pilot_cases(records)
+    excluded = {c["task_id"] for c in pilot}
+    result = [c for c in records if c["task_id"] not in excluded]
+    groups = Counter(c["group_id"] for c in result if c["track"] == "paired")
+    if (
+        Counter(c["track"] for c in result) != {"paired": 270, "observable": 80, "deployment": 450}
+        or len(groups) != 90
+        or set(groups.values()) != {3}
+        or any(c["group_id"] in groups for c in pilot)
+    ):
+        raise ValueError("Remaining requires 90 complete triplets and the full Dev quotas")
+    return result
+
+
+def selected_cases(profile: str, records: list[dict]) -> list[dict]:
+    """Apply the same selection at inference and offline replay, after split verification."""
+    if profile == "pilot":
+        return pilot_cases(records)
+    if profile == "remaining":
+        return remaining_cases(records)
+    if profile in ("smoke", "full"):
+        return records
+    raise ValueError(f"Unknown Dev profile {profile!r}")
+
+
 def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
     # A changed prompt, model, or cohort must never inherit an earlier model's scores.
     public = make(seed=7).reset()
@@ -159,8 +188,11 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
     }
 
 
-def _episode(record: dict, prompt: str, cfg: RunConfig, backend: Backend) -> dict:
-    env = open_case(record)
+def _episode(
+    record: dict, prompt: str, cfg: RunConfig, backend: Backend, *, env: OrdersEnv | None = None
+) -> dict:
+    if env is None:
+        env = open_case(record)
     task = env.reset()
     # All siblings and all prompts receive the same sampling seed. Never send a ledger seed.
     unit = record["group_id"] or record["task_id"]
@@ -273,8 +305,7 @@ def evaluate_agents(
     if not source.exists():
         prepare(root, "dev", small=small)
     manifest, cases = load_split(root, "dev", small=small)
-    if cfg.profile == "pilot":
-        cases = pilot_cases(cases)
+    cases = selected_cases(cfg.profile, cases)
     settings = _settings(cfg, manifest, cases)
     key = digest(encode(settings))
     out = report_directory(root, cfg)

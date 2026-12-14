@@ -21,6 +21,12 @@ On 100 Dev Pilot tasks, Qwen3-4B with pagination examples and clarified tools su
 
 We selected [AB with Standard](configs/qwen3-4b-ab.json) for future model comparisons. Its sampled reward advantage over A was +0.115 with a paired 95% bootstrap interval of [−0.003, 0.271]. That comparison remains uncertain. All three configurations failed to abstain on every unrecoverable task. [Read the failure analysis](docs/qwen3-dev.md) or [inspect the aggregate results](docs/data/qwen3-dev.json).
 
+### What does AB gain over answering directly?
+
+On exactly the same 100 tasks, AB solved three cases that the direct rule missed and lost one that direct solved. The success difference was **+2 percentage points** with a paired 95% interval of **[−1, +5]**. All three gains came from hidden-fault triplets. On the 50 risk-sampled tasks, AB earned 0.601 mean reward, direct earned 0.643 and `adaptive_plus` earned 0.853.
+
+[Compare all five rules on Pilot](docs/matched-pilot.md) · [Inspect the aggregates](docs/data/matched-pilot.json) · [Run the remaining 800 Dev tasks and pagination controls](docs/dev-extension.md)
+
 ## Try it locally
 
 Python 3.11+ and [uv](https://docs.astral.sh/uv/) are sufficient. No GPU, API keys or external database are needed.

@@ -8,9 +8,10 @@ from .scenario import OPS, PAGE_SIZE, Scenario
 
 
 class Tools:
-    def __init__(self, world: Scenario, op: str):
+    def __init__(self, world: Scenario, op: str, primary_page_size: int = PAGE_SIZE):
         self.world = world
         self.op = op
+        self.primary_page_size = primary_page_size
         self.receipts: dict[str, Receipt] = {}
         self.cursors: dict[str, tuple[str, int]] = {}
 
@@ -32,6 +33,15 @@ class Tools:
         if filters != self.world.task.filters:
             raise ValueError("Use the exact filters supplied in the task")
 
+    def is_primary_continuation(self, filters: dict, cursor: str | None) -> bool:
+        """Price only issued, same-source cursors without advancing the read."""
+        return (
+            isinstance(cursor, str)
+            and cursor in self.cursors
+            and self.cursors[cursor][0] == "orders"
+            and filters == self.world.task.filters
+        )
+
     def _read(self, source: str, filters: dict, cursor: str | None) -> dict:
         self._check_filters(filters)
         offset = 0
@@ -42,7 +52,7 @@ class Tools:
             if owner != source:
                 raise ValueError("Cursor belongs to another source")
         rows = self.world.orders if source == "orders" else self.world.replica
-        end = offset + PAGE_SIZE
+        end = offset + (self.primary_page_size if source == "orders" else PAGE_SIZE)
         page = rows[offset:end]
         nxt = None
         if end < len(rows):

@@ -18,7 +18,12 @@ _PREFLIGHT = {"single": ("sum", 100), "pagination": ("count", 217), "top_k": ("t
 
 def add_agent_command(commands):
     p = commands.add_parser("agent", help="Run tool-using agents on Dev with resumable results")
-    p.add_argument("--profile", choices=PROFILES, default="smoke", help="22, 100 or 900 Dev tasks")
+    p.add_argument(
+        "--profile",
+        choices=PROFILES,
+        default="smoke",
+        help="Dev smoke (22), Pilot (100), remaining outside Pilot (800), or full (900)",
+    )
     p.add_argument("--backend", choices=BACKENDS, default="mock")
     p.add_argument("--prompt", choices=(*PROMPTS, "all"), default="all")
     p.add_argument(

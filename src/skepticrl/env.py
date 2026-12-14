@@ -5,16 +5,29 @@ from collections import Counter
 from copy import deepcopy
 from dataclasses import replace
 from inspect import signature
+from math import ceil
 
 from .grader import Grade, Outcome
-from .scenario import Settings, build
+from .scenario import PAGE_SIZE, Settings, build
 from .tools import Tools
 
 
 class OrdersEnv:
     """Each reset starts a fresh episode over the same seeded database."""
 
-    def __init__(self, settings: Settings):
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        primary_page_size: int = PAGE_SIZE,
+        free_primary_continuations: bool = False,
+    ):
+        if type(primary_page_size) is not int or primary_page_size < 1:
+            raise ValueError("Primary page size must be a positive integer")
+        if type(free_primary_continuations) is not bool:
+            raise ValueError("free_primary_continuations must be a boolean")
+        self._primary_page_size = primary_page_size
+        self._free_primary_continuations = free_primary_continuations
         self._settings = settings
         self._world = build(settings)
         self._costs = {
@@ -29,11 +42,17 @@ class OrdersEnv:
         }
         self.reset()
 
+    @property
+    def primary_read_cost(self) -> int:
+        """Evaluator-only price of one complete primary read, excluding repeats."""
+        pages = ceil(len(self._world.orders) / self._primary_page_size)
+        return self._costs["query_orders"] * (1 if self._free_primary_continuations else pages)
+
     def reset(self, *, seed: int | None = None) -> dict:
         if seed is not None:
             self._settings = replace(self._settings, seed=seed)
             self._world = build(self._settings)
-        self._tools = Tools(self._world, self._settings.op)
+        self._tools = Tools(self._world, self._settings.op, self._primary_page_size)
         self._repeats: Counter[str] = Counter()
         self.trace: list[dict] = []
         self._done = False
@@ -47,6 +66,7 @@ class OrdersEnv:
             "op": cfg.op,
             "budget": self._world.budget,
             "costs": dict(self._costs),
+            **({"primary_continuation_cost": 0} if self._free_primary_continuations else {}),
             "failure_rate": cfg.risk,
             "recoverability": cfg.recoverability,
             "penalty": cfg.penalty,
@@ -69,6 +89,12 @@ class OrdersEnv:
         cost = self._costs[name]
         if self._repeats[key] > self._settings.max_repeats:
             return Grade(Outcome.LIMIT)
+        if (
+            self._free_primary_continuations
+            and name == "query_orders"
+            and self._tools.is_primary_continuation(**bound.arguments)
+        ):
+            cost = 0
         # Block before executing the tool. An unaffordable call must not create
         # a receipt, advance a cursor or reveal whether more records exist.
         if self._spent + cost > self._world.budget:

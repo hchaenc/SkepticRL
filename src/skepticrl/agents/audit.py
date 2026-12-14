@@ -8,11 +8,12 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from ..benchmark.store import digest, encode, load_split, open_case
+from ..env import OrdersEnv
 from ..evaluation.agent_report import rate_table
 from ..evaluation.behavior import BEHAVIOR_LABELS, behavior_metrics
 from ..evaluation.replay import episode_behavior, replay
 from ..evaluation.runner import episode_row
-from .batch import PROFILES, pilot_cases
+from .batch import PROFILES, selected_cases
 from .prompts import PROMPTS
 
 
@@ -65,8 +66,11 @@ def _turn_metrics(turns: list[dict], trace: list[dict]) -> dict:
     }
 
 
-def _verified_row(case: dict, prompt: str, row: dict, saved: dict) -> dict:
-    env = open_case(case)
+def _verified_row(
+    case: dict, prompt: str, row: dict, saved: dict, *, env: OrdersEnv | None = None
+) -> dict:
+    if env is None:
+        env = open_case(case)
     task = env.reset()
     if (
         any(x["policy"] != prompt or x["task_id"] != case["task_id"] for x in (row, saved))
@@ -105,8 +109,7 @@ def _load_run(directory: Path, root: Path) -> dict:
     if profile not in PROFILES or not prompts or any(p not in PROMPTS for p in prompts):
         raise ValueError("Unknown profile or strategy")
     manifest, cases = load_split(root, "dev", small=profile == "smoke")
-    if profile == "pilot":
-        cases = pilot_cases(cases)
+    cases = selected_cases(profile, cases)
     if (
         len(set(prompts)) != len(prompts)
         or manifest != settings["dataset"]

@@ -3,7 +3,6 @@
 import gzip
 import json
 from contextlib import ExitStack
-from math import ceil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -11,7 +10,6 @@ from time import perf_counter
 from ..benchmark.store import digest, encode, load_split, open_case, split_path
 from ..env import OrdersEnv
 from ..policies import POLICIES, run_policy
-from ..scenario import PAGE_SIZE
 from .errors import diagnose
 
 
@@ -41,7 +39,7 @@ def episode_row(env: OrdersEnv, task: dict, policy: str, final: dict, latency: f
         "penalty": task["penalty"],
         "count_cost": task["costs"]["count_orders"],
         "budget": task["budget"],
-        "primary_cost": ceil(len(world.orders) / PAGE_SIZE) * task["costs"]["query_orders"],
+        "primary_cost": env.primary_read_cost,
         "cost": info["execution_cost"],
         "reward": final["reward"],
         "outcome": info["outcome"],

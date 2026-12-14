@@ -1,4 +1,4 @@
-"""Run the Week 2C.3 Dev matrix through the existing resumable agent driver."""
+"""Run the original prompt study or the separate frozen AB Dev extension."""
 
 import os
 import sys
@@ -17,12 +17,13 @@ _ARMS = {
     "B": ("qwen-2c-tools", "baseline", "clarified"),
     "AB": ("qwen-2c-ab", "pagination", "clarified"),
 }
-_STAGES = {"smoke": ("AB",), "pilot": ("A", "B", "AB")}
+_STAGES = {"smoke": ("AB",), "pilot": ("A", "B", "AB"), "remaining": ("AB",)}
+_COUNTS = {"smoke": 22 * len(PROMPTS), "pilot": 100, "remaining": 800}
 
 
 def study_runs(profile: str, backend: str) -> dict[str, RunConfig]:
     if profile not in _STAGES or backend not in _BACKENDS:
-        raise ValueError("The study requires smoke or pilot and a mock or vllm backend")
+        raise ValueError("The study requires a known Dev profile and a mock or vllm backend")
     runs = {}
     for arm in _STAGES[profile]:
         run_id, guidance, tool_version = _ARMS[arm]
@@ -30,7 +31,7 @@ def study_runs(profile: str, backend: str) -> dict[str, RunConfig]:
             backend=backend,
             profile=profile,
             prompt="all" if profile == "smoke" else "standard",
-            run_id=run_id,
+            run_id="qwen-2e-ab" if profile == "remaining" else run_id,
             guidance=guidance,
             tool_version=tool_version,
             enable_thinking=False,
@@ -45,8 +46,15 @@ def study_directories(root: Path, profile: str, backend: str) -> dict[str, Path]
 
 
 def add_study_command(commands):
-    p = commands.add_parser("agent-study", help="Run the A+B Smoke and A/B/A+B Dev Pilot study")
-    p.add_argument("--stage", choices=("all", *_STAGES), default="all")
+    p = commands.add_parser(
+        "agent-study", help="Run Dev prompt studies or frozen AB on remaining Dev"
+    )
+    p.add_argument(
+        "--stage",
+        choices=("all", *_STAGES),
+        default="all",
+        help="all runs the original Smoke + Pilot study. Select remaining explicitly for 800 more.",
+    )
     p.add_argument("--backend", choices=_BACKENDS, default="mock", help="Offline mock by default")
     p.add_argument("--root", type=Path, default=Path("artifacts/bench"))
     p.add_argument("--base-url", default=BASE_URL, help="Deployed vLLM URL including /v1")
@@ -63,7 +71,9 @@ def study_command(args):
         raise ValueError("Choose at least two bootstrap draws or zero")
     if args.backend == "vllm" and args.revision.strip() in ("", "unspecified"):
         raise ValueError("Supply the deployed model revision")
-    profiles = tuple(_STAGES) if args.stage == "all" else (args.stage,)
+    if args.stage == "remaining" and args.backend == "vllm" and args.revision != REVISION:
+        raise ValueError(f"The remaining study requires the frozen Qwen3-4B revision {REVISION}")
+    profiles = ("smoke", "pilot") if args.stage == "all" else (args.stage,)
     plan = []
     total = 0
     for profile in profiles:
@@ -74,7 +84,7 @@ def study_command(args):
                 base_url=args.base_url,
                 revision=args.revision if args.backend == "vllm" else cfg.revision,
             )
-            count = 22 * len(PROMPTS) if profile == "smoke" else 100
+            count = _COUNTS[profile]
             plan.append((f"{profile} {arm} ({cfg.run_id})", cfg, count))
             total += count
 

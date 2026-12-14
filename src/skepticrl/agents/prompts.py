@@ -119,6 +119,16 @@ def initial_messages(task: dict, prompt: str, *, guidance: str = "baseline") -> 
         raise ValueError("Unknown guidance")
     enhanced = guidance == "enhanced"
     system = _ENHANCED if enhanced else _SYSTEM
+    if "primary_continuation_cost" in task:
+        if (
+            type(task["primary_continuation_cost"]) is not int
+            or task["primary_continuation_cost"] != 0
+        ):
+            raise ValueError("Expected free primary continuation pages")
+        system += (
+            "\nThe only exception is that a query_orders call with a valid primary next_cursor is free. "
+            "Each first page and every replica page still costs the listed price."
+        )
     if guidance != "baseline":
         system += "\n\n" + _PAGINATION
     if prompt == "verify":
