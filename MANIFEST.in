@@ -4,7 +4,7 @@ recursive-include docs *.md *.png
 include docs/data/qwen3-dev.json docs/data/matched-pilot.json
 include docs/data/matched-remaining.json docs/data/strong-reference.json
 include docs/data/teacher-coverage.json docs/data/teacher-selection.json docs/data/sft-pilot.json docs/data/sft-mix.json
-include docs/data/sft-gpu-pilot.json
+include docs/data/sft-gpu-pilot.json docs/data/sft-dev-baseline.json
 include docs/data/sft-corpus.json docs/data/sft-tokens.json docs/data/sft-protocol.json
 recursive-include scripts *.py *.sh
 recursive-include tests *.py

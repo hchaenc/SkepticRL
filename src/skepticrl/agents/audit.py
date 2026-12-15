@@ -13,6 +13,7 @@ from ..evaluation.agent_report import rate_table
 from ..evaluation.behavior import BEHAVIOR_LABELS, behavior_metrics
 from ..evaluation.replay import episode_behavior, replay
 from ..evaluation.runner import episode_row
+from ..evaluation.skills import skill_flags
 from .batch import PROFILES, selected_cases
 from .prompts import PROMPTS
 
@@ -67,7 +68,13 @@ def _turn_metrics(turns: list[dict], trace: list[dict]) -> dict:
 
 
 def _verified_row(
-    case: dict, prompt: str, row: dict, saved: dict, *, env: OrdersEnv | None = None
+    case: dict,
+    prompt: str,
+    row: dict,
+    saved: dict,
+    *,
+    env: OrdersEnv | None = None,
+    include_skills: bool = False,
 ) -> dict:
     if env is None:
         env = open_case(case)
@@ -91,10 +98,13 @@ def _verified_row(
         expected["behavior"] = flags
     if encode(row) != encode(expected):
         raise ValueError("Episode diagnostics differ from the replay")
-    return {**row, "behavior": flags, "actions": [s["action"]["name"] for s in env.trace]}
+    result = {**row, "behavior": flags, "actions": [s["action"]["name"] for s in env.trace]}
+    if include_skills:
+        result["skills"] = skill_flags(env.trace)
+    return result
 
 
-def _load_run(directory: Path, root: Path) -> dict:
+def _load_run(directory: Path, root: Path, *, include_skills: bool) -> dict:
     run = json.loads((directory / "run.json").read_bytes())
     settings = json.loads((directory.parent / "config.json").read_bytes())
     if run["config_sha256"] != digest(encode(settings)):
@@ -127,20 +137,25 @@ def _load_run(directory: Path, root: Path) -> dict:
         gzip.GzipFile(fileobj=compressed, mode="rb") as log,
     ):
         for (prompt, case), line, raw in zip(jobs, rows, log, strict=True):
-            verified.append(_verified_row(case, prompt, json.loads(line), json.loads(raw)))
+            verified.append(
+                _verified_row(
+                    case, prompt, json.loads(line), json.loads(raw), include_skills=include_skills
+                )
+            )
     return {
         "settings": settings,
         "prompts": prompts,
         "rows": verified,
         "config_sha256": run["config_sha256"],
         "episodes_sha256": run["sha256"][episodes.name],
+        **({"traces_sha256": run["sha256"][archive.name]} if include_skills else {}),
     }
 
 
-def load_audited_run(directory: Path, root: Path) -> dict:
+def load_audited_run(directory: Path, root: Path, *, include_skills: bool = False) -> dict:
     """Return the original configuration and replay-checked matrix without raw traces."""
     try:
-        return _load_run(directory, root)
+        return _load_run(directory, root, include_skills=include_skills)
     except (
         KeyError,
         TypeError,

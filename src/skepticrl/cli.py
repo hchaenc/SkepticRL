@@ -10,6 +10,7 @@ from .agents.compare import add_compare_command, compare_command
 from .agents.matched import add_matched_command, matched_command
 from .agents.pagination import add_pagination_command, pagination_command
 from .agents.reference import add_reference_command, reference_command
+from .agents.sft_eval import add_sft_eval_command, sft_eval_command
 from .agents.study import add_study_command, study_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
@@ -164,6 +165,7 @@ def main():
     add_tokenize_command(commands)
     add_freeze_command(commands)
     add_train_command(commands)
+    add_sft_eval_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -186,6 +188,8 @@ def main():
             pagination_command(args)
         elif args.command == "reference-report":
             reference_command(args)
+        elif args.command == "sft-eval":
+            sft_eval_command(args)
         elif args.command == "sft-train":
             train_command(args)
         elif args.command == "sft-freeze":

@@ -58,6 +58,7 @@ class RunConfig:
     guidance: str = "baseline"
     tool_version: str = "baseline"
     enable_thinking: bool = ENABLE_THINKING
+    sft_launch: dict | None = None
 
     def __post_init__(self):
         validate_format_retries(self.format_retries)
@@ -93,7 +94,15 @@ class RunConfig:
             api_key=api_key,
             compatible=self.backend == "compatible",
             enable_thinking=self.enable_thinking,
-            verify_model=self.backend == "vllm" and self.model == REFERENCE_MODEL,
+            verify_model=self.backend == "vllm"
+            and (
+                self.model == REFERENCE_MODEL
+                or self.sft_launch is not None
+                or (
+                    isinstance(self.model, str)
+                    and self.model.startswith(("sft-full-", "sft-selective-"))
+                )
+            ),
         )
 
 
@@ -163,6 +172,7 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
         instructions.append(TOP_K_HINT)
     return {
         "protocol": PROTOCOL,
+        **({"sft_launch": cfg.sft_launch} if cfg.sft_launch is not None else {}),
         "format_retries": cfg.format_retries,
         "max_tool_calls": public["max_tool_calls"],
         "max_generation_tokens": public["max_generation_tokens"],

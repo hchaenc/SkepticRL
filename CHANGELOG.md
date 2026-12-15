@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `skepticrl sft-eval` to [replay 800 Dev tasks](docs/sft-evaluation.md), separate proof use from refusal recall and verify both final adapters before paired comparison. Publish the unmodified 4B baseline and three scripted controls. Bind fresh Base, Full and Selective runs to one checked vLLM launch and report paired skill intervals with shared backup opportunities.
 - Audit [three Qwen3-4B LoRA pilots on one A40](docs/sft-gpu-pilot.md). Select one call per forward pass for the matched runs and publish step-level aggregate metrics.
 - Add `skepticrl sft-train` for [Qwen3 LoRA training](docs/sft-training.md), with an offline plan audit, a CPU rehearsal, a GPU pilot and resumable matched runs. Keep training dependencies optional.
 - Freeze [matched SFT updates, validation and the E5 interface study](docs/sft-protocol.md) with `skepticrl sft-freeze`. Reserve 100 whole dialogues, pin the evaluation design and replay the adapters on independent synthetic cases.

@@ -27,12 +27,12 @@ def add_matched_command(commands):
     p.add_argument("--bootstrap-seed", type=int, default=42)
 
 
-def audited_ab(root, cfg):
+def audited_ab(root, cfg, **audit_options):
     """Replay and verify the requested model, protocol, revision and Pilot or Dev IDs."""
     directory = report_directory(root, cfg)
     if not (directory / "run.json").is_file():
         raise ValueError(f"Missing completed AB run at {directory}. Finish or resume it first")
-    run = load_audited_run(directory, root)
+    run = load_audited_run(directory, root, **audit_options)
     _validate_arm(cfg, run, cfg.revision, ["standard"])
     return run
 

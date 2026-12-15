@@ -20,6 +20,8 @@ An orders API returns 100 rows and no next page. All 100 rows are real. What if 
 
 Adaptive+ uses public risk, prices and budget to decide how to check. Its advantage over 4B was **0.298 mean reward** on the risk sample (paired 95% interval [0.233, 0.354]). Verification has a price, so the rule that solves the most tasks can earn less. [See all five rules and denominators](docs/dev-extension.md#results-on-the-remaining-800-dev-tasks).
 
+**Backup pagination is the main source of unfinished reads.** On the same 800 tasks, Qwen3-4B left 33/101 paginated backup reads and 2/527 paginated primary reads unfinished. It recovered 0/26 conflicts and made 0/121 evidence-backed refusals. [Dev skill breakdown and denominators](docs/sft-evaluation.md).
+
 **The larger model also struggled with evidence.** On the same 100 Pilot tasks, Qwen3-32B solved 66 and Qwen3-4B solved 67. Both missed all 11 opportunities to abstain with evidence. The larger model earned higher utility on 50 risk-sampled tasks, with two tasks accounting for about 97% of the gain. [Paired Pilot analysis](docs/strong-reference.md#results-on-the-same-100-pilot-tasks).
 
 **Changing page size moved backup use in opposite directions.** We replayed the same 10 Pilot triplets with the same records and the same total price for a primary scan. Each point below covers 30 decisions. Smaller pages also change the previews, turn count and history. This exploratory result leaves the mechanism open.
@@ -114,7 +116,7 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 3. **Mixed SFT export** · Run `skepticrl sft-export` after the [sampling preview](docs/training.md#mixed-sft-sampling) or directly. The [corpus audit](docs/sft-corpus.md) replayed 13,311 tool calls across 2,000 dialogues, including 490 direct answers and 353 justified refusals.
 4. **Training inputs** · [Tokenize with Qwen3-4B](docs/sft-tokens.md) on CPU. All 13,311 targets fit the serving limits. The longest training sequence spans 5,015 tokens. The exporter verifies dynamic token budgets and three loss masks.
 5. **Experiment design** · Run `skepticrl sft-freeze` to reproduce the [1,900/100 dialogue split, matched training schedule and E5 tool changes](docs/sft-protocol.md). Seven scripted scenarios passed the interface checks.
-6. **Supervised fine-tuning (SFT)** · Audit the two runs with `skepticrl sft-train` and [rehearse LoRA training on CPU](docs/sft-training.md). Use [one call per forward pass](docs/sft-gpu-pilot.md) and compare Full and Selective after 238 matched updates. Teach pagination, evidence use, conflict recovery and abstention. Check eight rollouts per task for diversity before RL.
+6. **Supervised fine-tuning (SFT)** · Audit the two runs with `skepticrl sft-train` and [rehearse LoRA training on CPU](docs/sft-training.md). Use [one call per forward pass](docs/sft-gpu-pilot.md) and compare Full and Selective after 238 matched updates. Replay the [Dev skill evaluation](docs/sft-evaluation.md) offline with `skepticrl sft-eval`. The [paired comparison](docs/sft-evaluation.md#run-the-paired-evaluation-after-training) reruns Base alongside both adapters after checking their file hashes. Check eight rollouts per task for diversity separately before RL.
 7. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 
 ## Skeptic-Bench v0.1

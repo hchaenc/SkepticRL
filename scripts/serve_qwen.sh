@@ -2,6 +2,13 @@
 # Run inside an isolated vLLM environment on the GPU host. Never provisions a Pod.
 set -euo pipefail
 
+# The SFT path reuses one verified server for a fresh Base and both final adapters.
+for option in "$@"; do
+    if [[ "$option" == --sft-plan || "$option" == --sft-plan=* ]]; then
+        exec python "$(dirname "$0")/../src/skepticrl/agents/sft_service.py" "$@"
+    fi
+done
+
 model=${MODEL_ID:-Qwen/Qwen3-4B}
 case "$model" in
     Qwen/Qwen3-4B)
