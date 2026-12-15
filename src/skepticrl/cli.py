@@ -25,6 +25,7 @@ from .training.freeze import add_freeze_command, freeze_command
 from .training.mix_report import add_mix_command, mix_command
 from .training.pilot import add_pilot_command, pilot_command
 from .training.plan import add_training_command, training_command
+from .training.sft import add_train_command, train_command
 from .training.token_export import add_tokenize_command, tokenize_command
 
 
@@ -162,6 +163,7 @@ def main():
     add_export_command(commands)
     add_tokenize_command(commands)
     add_freeze_command(commands)
+    add_train_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -184,6 +186,8 @@ def main():
             pagination_command(args)
         elif args.command == "reference-report":
             reference_command(args)
+        elif args.command == "sft-train":
+            train_command(args)
         elif args.command == "sft-freeze":
             freeze_command(args)
         elif args.command == "sft-tokenize":
