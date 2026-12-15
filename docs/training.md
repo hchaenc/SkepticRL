@@ -123,8 +123,8 @@ The last three columns sum message weights. Another 88 discretionary follow-up c
 - **3B.3** · [Qwen3-4B tokenization](sft-tokens.md) verified 13,311 generation prefixes and all three loss masks. The separate export updates 11,311 tool replies. Run `skepticrl sft-tokenize --check` to reproduce it offline.
 - **3B.4** · [Freeze the SFT and E5 protocols](sft-protocol.md) with `skepticrl sft-freeze`. The 1,900 training and 100 validation dialogues have disjoint initial inputs. Both arms use the same two epochs of dialogue groups. E5 uses a pinned subset of ID Test after checkpoint selection.
 - **3C.1** · [Audit the training plan and rehearse on CPU](sft-training.md) with `skepticrl sft-train`. The two-step offline rehearsal verified shared initialization, validation coverage and exact CPU adapter recovery after a pause.
-- **3C.2** · [Pilot on a GPU](sft-training.md#gpu-pilot-and-formal-runs) with two groups, including the 5,015-token example. Check memory and runtime for both arms before committing to the full schedule.
-- **Formal SFT** · Train Qwen3-4B LoRA with 5,120 positions and dynamic padding. Compare Full and Selective at update 238. Report actual compute for both arms. Rank separate follow-up candidates by required-action validation loss at updates 119 and 238, breaking ties in favor of the earlier epoch.
+- **3C.2** · [Three GPU pilots](sft-gpu-pilot.md) completed on one A40. Full took 381 s at one call per forward pass and 743 s at two. Both supervision arms covered the 5,015-token example.
+- **3C.3** · [Train Qwen3-4B LoRA](sft-training.md#gpu-pilot-and-formal-runs) with 5,120 positions and one call per forward pass. Check the first 25 updates for loss and gradient behavior through warmup. Compare Full and Selective at update 238. Report actual compute for both arms. Rank separate follow-up candidates by required-action validation loss at updates 119 and 238, breaking ties in favor of the earlier epoch.
 
 ### 3D · Check readiness for GRPO
 
@@ -152,7 +152,7 @@ Compare checkpoint differences with paired 95% percentile intervals using 1,000 
 
 ### Limits
 
-The current results cover simulated retail orders and two untrained checkpoints. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Improvements from SFT, masking or GRPO remain open questions.
+The behavioral results cover simulated retail orders and two unmodified checkpoints. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Improvements from SFT, masking or GRPO remain open questions.
 
 ## Reproduce the public figures
 

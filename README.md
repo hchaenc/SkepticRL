@@ -5,7 +5,7 @@ An orders API returns 100 rows and no next page. All 100 rows are real. What if 
 
 [Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
 
-**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. Regenerate [2,000 audited training dialogues](docs/sft-corpus.md) locally on CPU. The [LoRA trainer](docs/sft-training.md) has passed a CPU rehearsal. Qwen3-4B fine-tuning and GRPO are pending.
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. Regenerate [2,000 audited training dialogues](docs/sft-corpus.md) locally on CPU. Full and Selective LoRA completed a [two-update pilot on one A40](docs/sft-gpu-pilot.md). The 238-update comparison and GRPO are pending.
 
 ## Key findings
 
@@ -114,7 +114,7 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 3. **Mixed SFT export** · Run `skepticrl sft-export` after the [sampling preview](docs/training.md#mixed-sft-sampling) or directly. The [corpus audit](docs/sft-corpus.md) replayed 13,311 tool calls across 2,000 dialogues, including 490 direct answers and 353 justified refusals.
 4. **Training inputs** · [Tokenize with Qwen3-4B](docs/sft-tokens.md) on CPU. All 13,311 targets fit the serving limits. The longest training sequence spans 5,015 tokens. The exporter verifies dynamic token budgets and three loss masks.
 5. **Experiment design** · Run `skepticrl sft-freeze` to reproduce the [1,900/100 dialogue split, matched training schedule and E5 tool changes](docs/sft-protocol.md). Seven scripted scenarios passed the interface checks.
-6. **Supervised fine-tuning (SFT)** · Audit the two runs with `skepticrl sft-train` and [rehearse LoRA training on CPU](docs/sft-training.md). Compare Full and Selective after 238 matched updates. Teach pagination, evidence use, conflict recovery and abstention. Check eight rollouts per task for diversity before RL.
+6. **Supervised fine-tuning (SFT)** · Audit the two runs with `skepticrl sft-train` and [rehearse LoRA training on CPU](docs/sft-training.md). Use [one call per forward pass](docs/sft-gpu-pilot.md) and compare Full and Selective after 238 matched updates. Teach pagination, evidence use, conflict recovery and abstention. Check eight rollouts per task for diversity before RL.
 7. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 
 ## Skeptic-Bench v0.1

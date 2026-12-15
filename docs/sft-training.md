@@ -1,6 +1,6 @@
 # Week 3C.1 · Qwen3 LoRA training
 
-The local check covers the complete [frozen schedule](sft-protocol.md) and a short offline training run with a random, one-layer Qwen3. The first Qwen3-4B GPU run is still pending. The rehearsal measures whether the implementation follows the experiment design. It cannot estimate the quality of either supervision strategy.
+The local check covers the complete [frozen schedule](sft-protocol.md) and a short offline training run with a random, one-layer Qwen3. The [Qwen3-4B GPU pilot](sft-gpu-pilot.md) subsequently completed on one A40. The rehearsal measures whether the implementation follows the experiment design. It cannot estimate the quality of either supervision strategy.
 
 [Plan and CLI](../src/skepticrl/training/sft.py) · [Model and loss](../src/skepticrl/training/lora.py) · [Training and checkpoints](../src/skepticrl/training/trainer.py)
 
@@ -59,14 +59,18 @@ skepticrl sft-train --mode pilot --arm full
 skepticrl sft-train --mode pilot --arm selective
 ```
 
-Pilot exercises groups 1 and 35 from epoch one, including the longest common example (5,015 tokens), then validates on four held-out dialogues. Its local updates are numbered 1 and 2. Verify finite losses and gradients, the shared initialization hash, both validation subsets, device memory and timing before launching full runs. Test a different microbatch size under a new `--out` root for both arms. Keep the selected setting fixed across formal runs. This short pilot cannot establish the total cost or quality of a full run.
+Pilot exercises groups 1 and 35 from epoch one, including the longest common example (5,015 tokens), then validates on four held-out dialogues. Its local updates are numbered 1 and 2. Verify finite losses and gradients, the shared initialization hash, both validation subsets, device memory and timing before launching full runs. Use a new `--out` root for a different microbatch size. The [pilot measurements](sft-gpu-pilot.md) support keeping the default of one call per forward pass in both formal runs. This short pilot cannot establish the total cost or quality of a full run.
 
 ```bash
 skepticrl sft-train --mode train --arm full
 skepticrl sft-train --mode train --arm selective
 ```
 
-Train starts from a fresh shared initialization independent of the pilot. Use the same output root for the pair. The formal schedule retains every group in its frozen order.
+Check the first 25 updates in `step-000025/progress.json` to review gradient clipping as warmup ends at step 12. Train starts from a fresh shared initialization independent of the pilot. Use the same output root for the pair. The formal schedule retains every group in its frozen order.
+
+### RunPod setup notes
+
+On a mounted volume that rejects ownership changes, extract the Mac archives using `tar --no-same-owner -xzf 3c2-code.tgz` and `tar --no-same-owner -xzf 3c2-data.tgz`. Verify the restored inputs before starting. If the template enables Hugging Face's optional `hf_transfer` package and the training environment lacks it, run `export HF_HUB_ENABLE_HF_TRANSFER=0` in the same shell before loading the model.
 
 ## Inspect and resume
 
