@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `skepticrl sft-mix` for [mixed SFT sampling](docs/training.md#mixed-sft-sampling), quota checks and an offline comparison of message weights. Preserve the original pilot export.
+- Add `skepticrl sft-pilot` and `--check` to generate and replay [120 Train demonstrations](docs/skill-pilot.md). Report skill coverage, selection effects and both message-level loss masks. Only aggregates ship with the source.
 - Compare [Qwen3-4B and five rules](docs/dev-extension.md) on 800 Dev tasks outside prompt selection. The model solved 549 tasks, including 0 of 101 faults in the risk sample.
 - Publish the [4B and 32B Pilot comparison](docs/strong-reference.md) and six pagination conditions per model. The direction of backup use changed with model size under matched billing.
 - [Audit four scripted teachers](docs/teacher-selection.md) on independent Train tasks. Report how filtering changes evidence collection and which refusal proofs are missing.

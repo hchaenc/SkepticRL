@@ -1,4 +1,4 @@
-"""Training inputs kept separate from the frozen evaluation cohorts."""
+"""Train-only scenarios and skill demonstrations kept separate from the frozen evaluation cohorts."""
 
 from .sampling import plan_cases
 

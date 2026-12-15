@@ -24,7 +24,7 @@ skepticrl training-plan --mode rl --episodes 1000 --out artifacts/training/v1/rl
 | SFT candidates | 667 | 666 | 667 | 2,000 |
 | RL candidates | 832 | 115 | 53 | 1,000 |
 
-The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. Demonstration export and training are pending.
+The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. The [skill pilot](skill-pilot.md) exports 120 verified demonstrations. Model training is pending.
 
 ### Balanced SFT cases
 
@@ -56,11 +56,11 @@ print(public_task["question"])
 
 ## Week 3 skill demonstrations
 
-The [selection audit](teacher-selection.md) found that retaining only successful paths changes the distribution of evidence collection. Use rule-based teachers for the initial skill curriculum. Keep Qwen3-32B as a [Dev reference](strong-reference.md). Any future teacher generation must use fresh Train cases.
+The [selection audit](teacher-selection.md) found that retaining only successful paths changes the distribution of evidence collection. Use rule-based teachers for the initial skill curriculum. Keep Qwen3-32B as a [Dev reference](strong-reference.md). Reserve new Train indices when extending the demonstration set.
 
 ### 3A · Inspect 120 examples before scaling
 
-These are acceptance criteria for the proposed training data. The existing 120-task audit contains scenario and candidate counts only.
+The [Week 3A report](skill-pilot.md) documents how `skepticrl sft-pilot` applied the following criteria. It retained 100 examples from the original 120 cases and 20 from 544 more candidates. This separate run adds a timestamp exercise to the earlier teacher audit. It produced 80 answers, 31 refusals supported by counts and 9 supported by timestamps.
 
 1. Start with 40 normal, 40 recoverable and 40 unavailable cases. Preserve the public prefix exactly, including budget, prices, visible conflicts, page boundaries and handles. A teacher may use only what the agent observed. Keep the grader and latent state outside the conversation.
 2. Replay full calls with arguments. Record correctness, evidence validity, spend and terminal reward separately. Keep correct paths with valid evidence within twice the same-task Verify cost. Report retention before and after each filter. A rejected path cannot retroactively determine which route the student should take at an indistinguishable prefix.
@@ -76,20 +76,58 @@ These are acceptance criteria for the proposed training data. The existing 120-t
 | Stale sources | Exhaust both sources and cite both expired timestamps plus complete record evidence. |
 | Direct answer | Compute on valid complete records, preserve the operation and support the final value with its receipt. |
 
-### 3B and 3C · Prepare data and compare supervision
+### Mixed SFT sampling
 
-After inspecting the sample, target about 2,000 accepted demonstrations using fresh indices as needed. Train LoRA on Qwen3-4B for one to two epochs. Use the same non-thinking chat template, trajectory set, split, seed and training budget for a planned ablation.
+Week 3B.1 fixes the mix **after screening**. The [pilot](skill-pilot.md) remains a separate diagnostic. Its 120 examples, the original SFT candidates and the RL plan are excluded from the new mix. The two Standard streams use the same Standard AB system prompt and Adaptive+ rule. Stream names and private labels stay with the driver.
 
-- **Full action supervision.** Supervise each assistant tool call. Exclude system messages, user input and tool outputs from the loss.
-- **Selective loss masking.** Keep every turn in context. Where public evidence leaves a genuine choice, mask the assistant call that commits to an optional check, a particular source or direct computation. Decide eligibility from the visible prefix, before the result. Preserve supervision on evidence handling, mandatory recovery, explicit check requests and final submissions. Log masked and supervised action counts, including direct and check initiation examples.
+Run a CPU preview, a short check or a complete rehearsal. These commands print aggregate JSON. They leave the training directories untouched.
 
-Masking may weaken the ability to initiate checks. Compare both variants on the skills above and on exploration. This is an experiment proposal. No training result currently favors either variant.
+```bash
+skepticrl sft-mix
+skepticrl sft-mix --probe 120
+skepticrl sft-mix --probe 2000 > /tmp/skepticrl-sft-mix.json
+cmp docs/data/sft-mix.json /tmp/skepticrl-sft-mix.json
+```
+
+The default `--target 2000` counts **accepted** examples. The preview describes the first target-sized pool before any rejections. Its hash covers those initial cases. The optional `--probe N` replays until N examples pass, using fresh replacements as necessary. Both counts must be positive multiples of 20 and the probe must fit the target. The 120-example probe covers the first six blocks of this mix.
+
+| Stream | Attempted | Target met | Direct | Check first | First seed |
+|---|---:|---:|---:|---:|---:|
+| Standard, risk-calibrated | 1,010 | 1,000 | 410 | 590 | 3,000,000 |
+| Standard, balanced scenarios | 498 | 400 | 80 | 320 | 3,240,000 |
+| Verify | 300 | 300 | 0 | 300 | 3,480,000 |
+| Freshness | 300 | 300 | 0 | 300 | 3,720,000 |
+| **Full rehearsal** | **2,108** | **2,000** | **490** | **1,510** | |
+
+The [sampler](../src/skepticrl/training/mix.py) shuffles 10, 4, 3 and 3 slots in each block of 20. Each stream has 240,000 distinct seeds, an independent candidate counter and a guard against exhausting its reserve. A slot accepts the first correct, evidence-valid trajectory with no failed tool calls and cost at most twice the same-task Verify spend. A rejection advances only that stream. The driver checks for contradictory supervision at identical public histories. If a stream cannot fill its quota within four times its target or runs out of seeds, the probe fails explicitly.
+
+**Preserving pagination.** The calibrated stream draws risk and hidden faults with the RL sampling law. It assigns one, two and three base pages independently in shuffled triples. The initial 1,000 candidates include 825 clean tasks and 333, 334 and 333 tasks per page count. The accepted group has 335, 336 and 329. The other three streams use the balanced SFT scenario design, including visible duplicates and conflicts that may add another page. Only the candidate design is balanced or calibrated. Screening changes the outcome distribution.
+
+**What the rehearsal measures.** Direct means the first decision after reading and merging the primary is to compute. Check first includes a count, timestamp or replica read. Of 1,510 first checks, 600 followed explicit instructions, 42 responded to visible conflicts and 868 were discretionary. The calibrated stream checked on 77/439, 306/354 and 207/207 retained tasks across increasing risk bands. The final 1,647 answers and 353 refusals include 303 missing-record and 50 dual-timestamp proofs. These numbers describe scripted exposure and cannot establish a change in model behavior.
+
+[Full rehearsal data](data/sft-mix.json) · [Selection criteria](../src/skepticrl/training/screening.py) · [Coverage and weights](../src/skepticrl/training/mix_report.py)
+
+### Supervision and training
+
+All variants keep identical messages in context and assign zero weight to system, user and tool messages. The [supervision rule](../src/skepticrl/training/supervision.py) sees only public evidence available before the next call. It keeps unit weight on pagination, evidence handling, required recovery, explicit checks and final decisions. The comparison changes only the loss on discretionary actions.
+
+| Message-level variant | Optional action weight | Direct first decisions | Optional first checks | All assistant weight |
+|---|---:|---:|---:|---:|
+| Full | 1 | 490 | 868 | 13,311 |
+| Selective | 0 | 0 | 0 | 11,865 |
+| Weighted, reserve only | 0.2 | 98 | 173.6 | 12,154.2 |
+
+The last three columns sum message weights. Another 88 discretionary follow-up checks contribute to the totals. Selective masking removes direct supervision on *every* discretionary first decision, even with more direct examples. Weighted supervision is available as a fallback if the main two runs reveal poor exploration. No variant has demonstrated an advantage.
+
+- **3B.2** · Export the mixed demonstrations privately, verify the serialized calls, provenance, file hashes and proof coverage. The rehearsal produced aggregates only.
+- **3B.3** · Render the pinned Qwen non-thinking template with the shared tools, recompute remaining generation tokens after each assistant turn and verify the token labels against the [evaluation limits](#evaluation-protocol). Preserve fractional weights. The current scripted feedback still shows 4,096 remaining tokens.
+- **3C** · Train Qwen3-4B LoRA for one to two epochs. Compare Full and Selective using identical trajectories, chat template, split, seed and training budget.
 
 ### 3D · Check readiness for GRPO
 
 Evaluate skill retention on Dev. Report cursor errors per eligible episode, unfinished sources, recovery on conflicts, freshness checks, refusal recall by proof opportunity, false refusals on answerable cases, clean success and cost. Also keep the existing all-episode cursor metric for comparison. An episode can offer both kinds of refusal proof. Report actual proof usage separately from valid abstention recall.
 
-Run a separate stochastic diagnostic with eight rollouts per Dev task. Record sampling settings. Compare distinct action sequences and arguments, reward dispersion, groups with both successful and failed rollouts, cost-only variation and the fraction of nonzero within-group advantages. If all paths follow one route or reward variation comes only from cost, inspect supervision and sampling before GRPO. Use calibrated RL cases to optimize when to buy evidence. Recheck the skills after training.
+Run a separate stochastic diagnostic with eight rollouts per Dev task under Standard AB, thinking off, nonzero temperature and distinct rollout seeds. Record sampling settings. On the risk-sampled track, require at least one autonomous check at high risk (30–80%), one evidence-valid refusal on an unavailable high-risk task and one direct answer at low risk (1–5%). Measure the first two against separate denominators. Also report false refusals on answerable tasks and the number of distinct tasks contributing successes. Keep triplets separate. These are minimum checks. Require within-task groups with both successes and failures and inspect how prevalent they are before GRPO. Compare distinct action sequences and arguments, reward dispersion, groups with both successful and failed rollouts, cost-only variation and the fraction of nonzero within-group advantages. If all paths follow one route or reward variation comes only from cost, inspect supervision and sampling before GRPO. Use calibrated RL cases to optimize when to buy evidence. Recheck the skills after training.
 
 ## Evaluation protocol
 

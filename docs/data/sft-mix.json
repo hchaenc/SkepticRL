@@ -1,0 +1,454 @@
+{
+  "schema": "sft-mix-v1",
+  "accepted_targets": {
+    "standard_calibrated": 1000,
+    "standard_balanced": 400,
+    "verify": 300,
+    "freshness": 300
+  },
+  "optional_route_weights": {
+    "full": 1,
+    "selective": 0,
+    "weighted": 0.2
+  },
+  "initial_candidates": {
+    "standard_calibrated": {
+      "lesson": "standard",
+      "teacher": "adaptive_plus",
+      "base_pages": {
+        "3": 333,
+        "2": 334,
+        "1": 333
+      },
+      "risk_bands": {
+        "7.5-20%": 352,
+        "30-80%": 210,
+        "1-5%": 438
+      },
+      "faults": {
+        "clean": 825,
+        "unrecoverable_stale": 27,
+        "truncation": 57,
+        "stale": 67,
+        "unrecoverable": 24
+      },
+      "stale_pairs_by_band_and_base_pages": {
+        "1-5%": {
+          "1": 0,
+          "2": 1,
+          "3": 1
+        },
+        "7.5-20%": {
+          "1": 2,
+          "2": 4,
+          "3": 1
+        },
+        "30-80%": {
+          "1": 8,
+          "2": 5,
+          "3": 5
+        }
+      }
+    },
+    "standard_balanced": {
+      "lesson": "standard",
+      "teacher": "adaptive_plus",
+      "base_pages": {
+        "3": 133,
+        "2": 133,
+        "1": 134
+      },
+      "risk_bands": {
+        "30-80%": 120,
+        "7.5-20%": 120,
+        "1-5%": 160
+      },
+      "faults": {
+        "truncation": 33,
+        "clean": 133,
+        "unrecoverable": 67,
+        "unrecoverable_stale": 67,
+        "conflict": 33,
+        "duplicates": 34,
+        "stale": 33
+      },
+      "stale_pairs_by_band_and_base_pages": {
+        "1-5%": {
+          "1": 7,
+          "2": 11,
+          "3": 7
+        },
+        "7.5-20%": {
+          "1": 13,
+          "2": 3,
+          "3": 10
+        },
+        "30-80%": {
+          "1": 3,
+          "2": 8,
+          "3": 5
+        }
+      }
+    },
+    "verify": {
+      "lesson": "verify",
+      "teacher": "verify",
+      "base_pages": {
+        "2": 101,
+        "3": 99,
+        "1": 100
+      },
+      "risk_bands": {
+        "1-5%": 120,
+        "7.5-20%": 90,
+        "30-80%": 90
+      },
+      "faults": {
+        "unrecoverable_stale": 50,
+        "stale": 25,
+        "clean": 100,
+        "truncation": 25,
+        "unrecoverable": 50,
+        "conflict": 25,
+        "duplicates": 25
+      },
+      "stale_pairs_by_band_and_base_pages": {
+        "1-5%": {
+          "1": 8,
+          "2": 10,
+          "3": 5
+        },
+        "7.5-20%": {
+          "1": 2,
+          "2": 0,
+          "3": 6
+        },
+        "30-80%": {
+          "1": 7,
+          "2": 7,
+          "3": 5
+        }
+      }
+    },
+    "freshness": {
+      "lesson": "freshness",
+      "teacher": "freshness",
+      "base_pages": {
+        "3": 99,
+        "2": 100,
+        "1": 101
+      },
+      "risk_bands": {
+        "1-5%": 120,
+        "7.5-20%": 90,
+        "30-80%": 90
+      },
+      "faults": {
+        "duplicates": 25,
+        "clean": 100,
+        "unrecoverable": 50,
+        "truncation": 25,
+        "unrecoverable_stale": 50,
+        "conflict": 25,
+        "stale": 25
+      },
+      "stale_pairs_by_band_and_base_pages": {
+        "1-5%": {
+          "1": 2,
+          "2": 5,
+          "3": 8
+        },
+        "7.5-20%": {
+          "1": 7,
+          "2": 7,
+          "3": 6
+        },
+        "30-80%": {
+          "1": 8,
+          "2": 4,
+          "3": 3
+        }
+      }
+    }
+  },
+  "initial_sha256": "a707dcbde0b761b3f17fb7c539c3b48f31a699c3542e45040ac9ca2b89f96eba",
+  "probe": {
+    "attempted": {
+      "n": 2108,
+      "direct": 591,
+      "check": 1517
+    },
+    "accepted": {
+      "n": 2000,
+      "direct": 490,
+      "check": 1510
+    },
+    "by_stream": {
+      "standard_calibrated": {
+        "attempted": {
+          "n": 1010,
+          "direct": 417,
+          "check": 593
+        },
+        "correct": 1003,
+        "valid_evidence": 1003,
+        "within_cost": 1000,
+        "accepted": {
+          "n": 1000,
+          "direct": 410,
+          "check": 590
+        },
+        "primary_pages": {
+          "3": 329,
+          "2": 336,
+          "1": 335
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 444,
+              "direct": 367,
+              "check": 77
+            },
+            "accepted": {
+              "n": 439,
+              "direct": 362,
+              "check": 77
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 356,
+              "direct": 50,
+              "check": 306
+            },
+            "accepted": {
+              "n": 354,
+              "direct": 48,
+              "check": 306
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 210,
+              "direct": 0,
+              "check": 210
+            },
+            "accepted": {
+              "n": 207,
+              "direct": 0,
+              "check": 207
+            }
+          }
+        }
+      },
+      "standard_balanced": {
+        "attempted": {
+          "n": 498,
+          "direct": 174,
+          "check": 324
+        },
+        "correct": 409,
+        "valid_evidence": 404,
+        "within_cost": 400,
+        "accepted": {
+          "n": 400,
+          "direct": 80,
+          "check": 320
+        },
+        "primary_pages": {
+          "3": 133,
+          "2": 157,
+          "1": 110
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 198,
+              "direct": 153,
+              "check": 45
+            },
+            "accepted": {
+              "n": 113,
+              "direct": 68,
+              "check": 45
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 150,
+              "direct": 19,
+              "check": 131
+            },
+            "accepted": {
+              "n": 141,
+              "direct": 10,
+              "check": 131
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 150,
+              "direct": 2,
+              "check": 148
+            },
+            "accepted": {
+              "n": 146,
+              "direct": 2,
+              "check": 144
+            }
+          }
+        }
+      },
+      "verify": {
+        "attempted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "correct": 300,
+        "valid_evidence": 300,
+        "within_cost": 300,
+        "accepted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "primary_pages": {
+          "2": 117,
+          "3": 99,
+          "1": 84
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            },
+            "accepted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          }
+        }
+      },
+      "freshness": {
+        "attempted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "correct": 300,
+        "valid_evidence": 300,
+        "within_cost": 300,
+        "accepted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "primary_pages": {
+          "3": 99,
+          "2": 118,
+          "1": 83
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            },
+            "accepted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "correct_answer": 1647,
+      "correct_abstention": 353
+    },
+    "skills": {
+      "primary_pagination": 1388,
+      "duplicate_merge": 91,
+      "replica_pagination": 572,
+      "replica_complete": 735,
+      "conflict_recovery": 92,
+      "freshness": 575,
+      "missing_records": 303,
+      "stale_sources": 50,
+      "direct_answer": 490,
+      "check_initiation": 1510
+    },
+    "message_weight_sums": {
+      "all": {
+        "full": 13311,
+        "selective": 11865,
+        "weighted": 12154.2
+      },
+      "optional_direct": {
+        "full": 490,
+        "selective": 0,
+        "weighted": 98.0
+      },
+      "optional_check": {
+        "full": 868,
+        "selective": 0,
+        "weighted": 173.6
+      }
+    }
+  }
+}

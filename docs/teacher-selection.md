@@ -49,7 +49,7 @@ The first 120 tasks contain 40 cases per class. Fallback raises initial checks f
 
 Verify checks only the primary timestamp. It can still prove a shortfall using an independent count and complete records from both sources. To teach the other proof, add a path triggered by an observed stale primary timestamp. Check the backup timestamp and read both sources to completion when affordable. Cite both receipts for stale timestamps and the complete record evidence. If the backup is current and complete, use it to recover the answer. Never expose the hidden fault label to decide the initial route.
 
-Use the [Week 3 plan](training.md#week-3-skill-demonstrations) to audit which actions receive supervision. The same risk and page count can conceal different prices, budgets or visible conflicts. Compare the entire public decision context.
+The subsequent [Week 3A pilot](skill-pilot.md) added this timestamp exercise and retained nine dual-timestamp refusals across three risk bands and three page counts. The [Week 3 plan](training.md#week-3-skill-demonstrations) describes the supervision comparison. The same risk and page count can conceal different prices, budgets or visible conflicts. Compare the entire public decision context.
 
 ## Reproduction
 

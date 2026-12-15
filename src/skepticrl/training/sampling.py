@@ -36,16 +36,41 @@ def _sft(index: int) -> dict:
     # gap so the environment budgets all hidden branches by the same rule.
     occurrence = slot // len(family)
     pages = _draw(f"pages:{fault}", occurrence, (1, 2, 3))
+    return {
+        "fault": fault,
+        **_shape(index, pages),
+        "failure_rate": _draw("sft:risk", slot, RISK_GRID),
+    }
+
+
+def _shape(index: int, pages: int) -> dict:
     rng = Random(f"training:shape:{index}")
     visible = (
         PAGE_SIZE if pages == 1 else rng.randint((pages - 1) * PAGE_SIZE + 1, pages * PAGE_SIZE)
     )
-    return {
-        "fault": fault,
-        "visible": visible,
-        "missing": rng.randint(1, PAGE_SIZE),
-        "failure_rate": _draw("sft:risk", slot, RISK_GRID),
+    return {"visible": visible, "missing": rng.randint(1, PAGE_SIZE)}
+
+
+def _case(mode: str, seed: int, index: int, *, calibrated: bool = False) -> Case:
+    # Only the balanced SFT stream shares economic conditions across aligned triples.
+    slot = index // len(_CLASSES) if mode == "sft" and not calibrated else index
+    options = {
+        "seed": seed,
+        "op": _draw(f"{mode}:op", slot, OPS),
+        "budget": _draw(f"{mode}:budget", slot, tuple(SLACK)),
+        "count_cost": _draw(f"{mode}:cost", slot, COST_GRID),
+        "template": "standard",
     }
+    if mode == "rl":
+        options.update(fault="sample", failure_rate="train")
+    elif calibrated:
+        # Allocate page shapes independently of both risk and the hidden fault.
+        pages = _draw("sft:calibrated:pages", index, (1, 2, 3))
+        options.update(fault="sample", failure_rate="train", **_shape(index, pages))
+    else:
+        options.update(_sft(index))
+    task_id = sha256(f"training:{seed}".encode()).hexdigest()[:24]
+    return Case(task_id, None, mode, options)
 
 
 def plan_cases(mode: str, n: int, *, offset: int = 0) -> list[Case]:
@@ -63,23 +88,4 @@ def plan_cases(mode: str, n: int, *, offset: int = 0) -> list[Case]:
     if offset + n > _CAPACITY:
         raise ValueError(f"Requested range exceeds {_CAPACITY} cases per mode")
 
-    result = []
-    for i in range(offset, offset + n):
-        seed = _BASES[mode] + i
-        # Share economic conditions across each three-class SFT block. Each
-        # ledger still has its own seed and can be used as an independent task.
-        slot = i // len(_CLASSES) if mode == "sft" else i
-        options = {
-            "seed": seed,
-            "op": _draw(f"{mode}:op", slot, OPS),
-            "budget": _draw(f"{mode}:budget", slot, tuple(SLACK)),
-            "count_cost": _draw(f"{mode}:cost", slot, COST_GRID),
-            "template": "standard",
-        }
-        if mode == "sft":
-            options.update(_sft(i))
-        else:
-            options.update(fault="sample", failure_rate="train")
-        task_id = sha256(f"training:{seed}".encode()).hexdigest()[:24]
-        result.append(Case(task_id, None, mode, options))
-    return result
+    return [_case(mode, _BASES[mode] + i, i) for i in range(offset, offset + n)]

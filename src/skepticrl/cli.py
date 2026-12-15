@@ -20,6 +20,8 @@ from .evaluation.runner import evaluate_split
 from .models.base import BackendError
 from .policies import POLICIES, run_policy
 from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
+from .training.mix_report import add_mix_command, mix_command
+from .training.pilot import add_pilot_command, pilot_command
 from .training.plan import add_training_command, training_command
 
 
@@ -152,6 +154,8 @@ def main():
     add_pagination_command(commands)
     add_reference_command(commands)
     add_training_command(commands)
+    add_pilot_command(commands)
+    add_mix_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -174,6 +178,10 @@ def main():
             pagination_command(args)
         elif args.command == "reference-report":
             reference_command(args)
+        elif args.command == "sft-mix":
+            mix_command(args)
+        elif args.command == "sft-pilot":
+            pilot_command(args)
         elif args.command == "training-plan":
             training_command(args)
         elif args.command == "pilot":

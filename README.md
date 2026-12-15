@@ -5,7 +5,7 @@ An orders API returns 100 rows and no next page. All 100 rows are real. What if 
 
 [Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
 
-**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. SFT and GRPO are planned.
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. A [120-example skill pilot](docs/skill-pilot.md) is available to regenerate locally. SFT and GRPO are planned.
 
 ## Key findings
 
@@ -109,9 +109,11 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 
 ## Training roadmap
 
-1. **Teacher selection** · [Audit four rule-based teachers](docs/teacher-selection.md) on 2,000 independent Train tasks. Filtering successful trajectories changes which decisions a student sees. The first 120 candidates expose a missing refusal skill.
-2. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
-3. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
+1. **Teacher selection** · [Audit four rule-based teachers](docs/teacher-selection.md) on 2,000 independent Train tasks. Filtering successful trajectories changes which decisions a student sees. All 40 refusals in the first 120 tasks used the same proof.
+2. **Skill demonstrations** · Run `skepticrl sft-pilot` to reproduce [120 replayed Train examples](docs/skill-pilot.md) with both refusal proofs. The pilot includes 10 direct answers. Selective masking keeps their final submissions and removes supervision on all 10 decisions to compute directly.
+3. **Mixed SFT sampling** · Run `skepticrl sft-mix --probe 120` to check the sampler on CPU. The [2,000-example rehearsal](docs/training.md#mixed-sft-sampling) retained 490 direct answers and 353 justified refusals.
+4. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
+5. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 
 ## Skeptic-Bench v0.1
 
@@ -223,7 +225,7 @@ print([step["action"]["name"] for step in env.trace])
 | [benchmark/](src/skepticrl/benchmark/) | Seeded task generation, disjoint splits, snapshot hashes and audits |
 | [agents/](src/skepticrl/agents/) · [models/](src/skepticrl/models/) | Tool schemas, prompts, agent loop, offline and HTTP backends, resumable runs |
 | [evaluation/](src/skepticrl/evaluation/) | Matched runs, trace diagnostics, bootstrap intervals and reports |
-| [training/](src/skepticrl/training/) | Independent SFT and RL task planning, private case export and reference audit |
+| [training/](src/skepticrl/training/) | Train plans, scripted demonstrations, replay, supervision masks and skill coverage |
 | [tests](tests/) | Reproducibility, data integrity, evidence, budgets, CLI and analytical cases |
 
 [Apache License 2.0](LICENSE)
