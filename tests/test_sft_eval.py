@@ -11,11 +11,11 @@ from pathlib import Path
 
 import pytest
 
-from skepticrl.agents import audit, batch, sft_eval, sft_service
+from skepticrl.agents import adapter_probe, audit, batch, sft_eval, sft_explore, sft_service
 from skepticrl.agents.study import REVISION
 from skepticrl.benchmark.store import digest, encode, load_split, prepare, split_path
 from skepticrl.models.mock import MockBackend
-from skepticrl.training import eval_adapters, sft
+from skepticrl.training import eval_adapters, probe_reference, sft
 
 
 def _args(*args):
@@ -240,9 +240,27 @@ def launch(service_plan, pair, tmp_path, monkeypatch):
     return record
 
 
-def test_three_arms_use_paired_deltas_on_matching_cases(cohort, pair, launch, monkeypatch):
+@pytest.fixture
+def proof(pair, launch, tmp_path, monkeypatch):
+    configs, _ = sft_eval.evaluation_plan(checkpoints=pair[0], launch=launch)
+    scores = {"base": [-0.1], "full": [-1.1], "selective": [-2.1]}
+    probes = [{"name": "test", "token_ids": [1, 2], "positions": [1], "scores": scores}]
+    monkeypatch.setattr(probe_reference, "PROBES_SHA256", probe_reference._probe_hash(probes))
+    runtime = dict.fromkeys(("torch", "transformers", "peft", "gpu", "cuda"), "fixture")
+    ref = probe_reference._record(json.loads(launch.read_bytes())["plan"], probes, runtime)
+    expected = {name: {"test": value} for name, value in scores.items()}
+    report = adapter_probe._proof(
+        configs, ref, adapter_probe._endpoint(batch.RunConfig.base_url), expected
+    )
+    path = tmp_path / "proof.json"
+    path.write_bytes(encode(report))
+    return path
+
+
+def test_three_arms_use_paired_deltas_on_matching_cases(cohort, pair, launch, proof, monkeypatch):
     train, _ = pair
     configs, _ = sft_eval.evaluation_plan(checkpoints=train, launch=launch)
+    configs = sft_eval.checked_configs(configs, proof)
     # The in-process fixture deliberately solves more tasks in Full than Selective.
     monkeypatch.setattr(
         batch.RunConfig,
@@ -258,6 +276,8 @@ def test_three_arms_use_paired_deltas_on_matching_cases(cohort, pair, launch, mo
             train,
             "--launch",
             launch,
+            "--proof",
+            proof,
             "--base-url",
             batch.RunConfig.base_url,
         )
@@ -267,7 +287,8 @@ def test_three_arms_use_paired_deltas_on_matching_cases(cohort, pair, launch, mo
         assert json.loads((path / "config.json").read_bytes())["sft_launch"] == json.loads(
             launch.read_bytes()
         )
-    result = sft_eval.evaluate_skills(cohort, checkpoints=train, launch=launch)
+    result = sft_eval.evaluate_skills(cohort, checkpoints=train, launch=launch, proof=proof)
+    assert result["sources"]["service"]["proof_sha256"] == json.loads(proof.read_bytes())["sha256"]
     assert list(result["arms"]) == [
         "base",
         "full",
@@ -299,12 +320,15 @@ def test_three_arms_use_paired_deltas_on_matching_cases(cohort, pair, launch, mo
     assert "Backup receipt / all | Paginated backups | Unfinished / paginated" in md
 
 
-def test_no_fallback_if_one_trained_run_missing_or_mislabeled(cohort, pair, launch, monkeypatch):
+def test_no_fallback_if_one_trained_run_missing_or_mislabeled(
+    cohort, pair, launch, proof, monkeypatch
+):
     train, _ = pair
     configs, _ = sft_eval.evaluation_plan(checkpoints=train, launch=launch)
     monkeypatch.setattr(batch.RunConfig, "client", lambda *args: MockBackend("standard"))
+    configs = sft_eval.checked_configs(configs, proof)
     batch.evaluate_agents(cohort, configs["base"], resamples=0)
-    args = _args("--root", cohort, "--checkpoints", train, "--launch", launch)
+    args = _args("--root", cohort, "--checkpoints", train, "--launch", launch, "--proof", proof)
     with pytest.raises(ValueError, match="Missing completed AB"):
         sft_eval.sft_eval_command(args)
     wrong = replace(configs["full"], model=configs["selective"].model)
@@ -473,7 +497,7 @@ def test_modified_service_metadata_fails_before_replay(launch, pair, field):
 
 
 def test_old_base_and_missing_metadata_cannot_be_used_for_paired_results(
-    pair, cohort, launch, monkeypatch
+    pair, cohort, launch, proof, monkeypatch
 ):
     monkeypatch.setattr(batch.RunConfig, "client", lambda *a: MockBackend("standard"))
     base = sft_eval.evaluation_plan()[0]["base"]
@@ -481,8 +505,253 @@ def test_old_base_and_missing_metadata_cannot_be_used_for_paired_results(
     with pytest.raises(ValueError, match="needs --launch"):
         sft_eval.evaluate_skills(cohort, checkpoints=pair[0])
     with pytest.raises(ValueError, match="Missing completed AB"):
-        sft_eval.evaluate_skills(cohort, checkpoints=pair[0], launch=launch)
+        sft_eval.evaluate_skills(cohort, checkpoints=pair[0], launch=launch, proof=proof)
     with pytest.raises(ValueError, match="--base-url"):
         sft_eval.sft_eval_command(_args("--collect", "--checkpoints", pair[0], "--launch", launch))
     with pytest.raises(ValueError, match="--checkpoints"):
         sft_eval.evaluation_plan(launch=launch)
+
+
+def test_exploration_reuses_verified_launch_and_seeds_across_arms(
+    pair, launch, proof, tmp_path, monkeypatch
+):
+
+    parser = argparse.ArgumentParser()
+    sft_explore.add_explore_command(parser.add_subparsers())
+    out = tmp_path / "sampling"
+    options = [
+        "sft-explore",
+        "--backend",
+        "vllm",
+        "--checkpoints",
+        str(pair[0]),
+        "--launch",
+        str(launch),
+        "--proof",
+        str(proof),
+        "--root",
+        str(tmp_path),
+        "--out",
+        str(out),
+    ]
+    configs, _ = sft_eval.evaluation_plan(checkpoints=pair[0], launch=launch)
+    models = [configs[arm].model for arm in ("full", "selective")]
+    seeds = {model: [] for model in models}
+    checks = []
+    scripted = MockBackend("standard")
+
+    def request(self, method, path, payload=None):
+        if method == "GET":
+            assert path == "/models"
+            checks.append(self.model)
+            return 200, encode({"data": [{"id": model} for model in models]})
+        assert method == "POST" and path == "/chat/completions"
+        data = json.loads(payload)
+        assert data["model"] == self.model
+        assert data["temperature"] == 0.7 and data["top_p"] == 1.0
+        assert data["chat_template_kwargs"] == {"enable_thinking": False}
+        assert 0 < data["max_tokens"] <= 512
+        if len(data["messages"]) == 2:
+            seeds[self.model].append(data["seed"])
+        else:
+            assert data["seed"] == seeds[self.model][-1]
+        reply = scripted.generate(
+            data["messages"], data["tools"], max_tokens=data["max_tokens"], seed=data["seed"]
+        )
+        return 200, encode(
+            {
+                "model": self.model,
+                "choices": [{"message": reply.message, "finish_reason": reply.finish_reason}],
+                "usage": {
+                    "prompt_tokens": reply.prompt_tokens,
+                    "completion_tokens": reply.completion_tokens,
+                },
+            }
+        )
+
+    monkeypatch.setattr(batch.VLLMBackend, "_request", request)
+    with pytest.raises(ValueError, match="endpoint"):
+        sft_explore.explore_command(
+            parser.parse_args([*options, "--base-url", "http://127.0.0.1:8001/v1", "--collect"])
+        )
+    assert not checks
+    online = [*options, "--base-url", batch.RunConfig.base_url, "--workers", "1", "--collect"]
+    sft_explore.explore_command(parser.parse_args(online))
+    assert checks == models
+    schedule = seeds[models[0]]
+    assert schedule == seeds[models[1]] and len(schedule) == 176
+    assert all(len(set(schedule[i : i + 8])) == 8 for i in range(0, 176, 8))
+    raw = (out / "exploration.json").read_bytes()
+    result = json.loads(raw)
+    assert list(result["arms"]) == ["full", "selective"]
+    assert str(tmp_path).encode() not in raw and b"127.0.0.1" not in raw
+    for arm, report in result["arms"].items():
+        assert report["source"]["launch_sha256"] == json.loads(launch.read_bytes())["sha256"]
+        assert report["source"]["model"] == configs[arm].model
+        assert report["status"] == "diagnostic_only" and report["minimum_met"] is None
+    monkeypatch.setattr(batch.VLLMBackend, "_request", lambda *a: pytest.fail("unexpected request"))
+    sft_explore.explore_command(parser.parse_args(options))
+    assert (out / "exploration.json").read_bytes() == raw
+    with pytest.raises(ValueError, match="settings changed"):
+        sft_explore.explore_command(parser.parse_args([*online, "--workers", "2"]))
+    saved = json.loads(launch.read_bytes())
+    saved["sha256"] = "0" * 64
+    launch.write_bytes(encode(saved))
+    with pytest.raises(ValueError):
+        sft_explore.explore_command(parser.parse_args(online))
+
+
+def test_proof_mandatory_before_both_real_collections(pair, launch, tmp_path, monkeypatch):
+    monkeypatch.setattr(batch.RunConfig, "client", lambda *a, **kw: pytest.fail("contacted server"))
+    args = [
+        "--root",
+        str(tmp_path),
+        "--checkpoints",
+        str(pair[0]),
+        "--launch",
+        str(launch),
+        "--base-url",
+        batch.RunConfig.base_url,
+        "--collect",
+    ]
+    with pytest.raises(ValueError, match="--proof"):
+        sft_eval.sft_eval_command(_args(*args))
+    parser = argparse.ArgumentParser()
+    sft_explore.add_explore_command(parser.add_subparsers())
+    with pytest.raises(ValueError, match="--proof"):
+        sft_explore.explore_command(parser.parse_args(["sft-explore", "--backend", "vllm", *args]))
+    assert not (tmp_path / "exploration").exists()
+
+
+def test_study_compares_three_cells_and_replays_offline(pair, launch, proof, tmp_path, monkeypatch):
+    from collections import Counter
+
+    parser = argparse.ArgumentParser()
+    sft_explore.add_explore_command(parser.add_subparsers())
+    out = tmp_path / "measure"
+    args = [
+        "sft-explore",
+        "--backend",
+        "vllm",
+        "--root",
+        str(tmp_path),
+        "--checkpoints",
+        str(pair[0]),
+        "--launch",
+        str(launch),
+        "--proof",
+        str(proof),
+        "--smoke-study",
+        "--out",
+        str(out),
+        "--hourly-usd",
+        "2.0",
+    ]
+    configs, _ = sft_eval.evaluation_plan(checkpoints=pair[0], launch=launch)
+    starts = []
+    backend = MockBackend("standard")
+
+    def request(self, method, path, payload=None):
+        if method == "GET":
+            return 200, encode({"data": [{"id": self.model}]})
+        body = json.loads(payload)
+        if len(body["messages"]) == 2:
+            starts.append((self.model, body["temperature"], body["seed"]))
+        reply = backend.generate(
+            body["messages"], body["tools"], max_tokens=body["max_tokens"], seed=body["seed"]
+        )
+        return 200, encode(
+            {
+                "model": self.model,
+                "choices": [{"message": reply.message, "finish_reason": "tool_calls"}],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            }
+        )
+
+    monkeypatch.setattr(batch.VLLMBackend, "_request", request)
+    sft_explore.explore_command(
+        parser.parse_args([*args, "--collect", "--base-url", batch.RunConfig.base_url])
+    )
+    study = out / "smoke-study.json"
+    raw = study.read_bytes()
+    compare = json.loads(raw)
+    assert len(starts) == 1584
+    assert len(compare["cells"]) == 3
+    for arm, cfg in configs.items():
+        cool = Counter(seed for alias, temp, seed in starts if alias == cfg.model and temp == 0.7)
+        warm = Counter(seed for alias, temp, seed in starts if alias == cfg.model and temp == 1.0)
+        assert cool == warm + warm and warm.total() == 176
+        for section in compare["cells"].values():
+            m = section[arm]
+            assert m["attempts"] > 0 and m["failed_attempts"] == m["timeout_attempts"] == 0
+            assert m["gpu_sampled_peak_mib"] is None
+            assert m["episodes_per_hour"] > 0
+            assert compare["contrasts"][arm]["temperature_1_minus_0.7"]["mixed_rate"] == 0
+    assert compare["status"] == "diagnostic_only"
+    for projection in compare["matched_projection"].values():
+        assert projection["usd"] == 2 * projection["hours"] > 0
+    monkeypatch.setattr(batch.VLLMBackend, "_request", lambda *a, **kw: pytest.fail("new request"))
+    sft_explore.explore_command(parser.parse_args(args))
+    assert study.read_bytes() == raw
+    path = next((tmp_path / "exploration" / "vllm" / "smoke").glob("*/complete.json"))
+    saved = json.loads(path.read_bytes())
+    saved["timing"]["elapsed"] *= 0.5
+    path.write_bytes(encode(saved) + b"\n")
+    with pytest.raises(ValueError, match="matrix changed"):
+        sft_explore.explore_command(parser.parse_args(args))
+
+
+def test_matched_report_reuses_base_subset_and_both_complete_arms(
+    cohort, pair, launch, proof, monkeypatch
+):
+    parser = argparse.ArgumentParser()
+    sft_explore.add_explore_command(parser.add_subparsers())
+    opts = [
+        "sft-explore",
+        "--backend",
+        "vllm",
+        "--profile",
+        "remaining",
+        "--root",
+        str(cohort),
+        "--checkpoints",
+        str(pair[0]),
+        "--launch",
+        str(launch),
+        "--proof",
+        str(proof),
+    ]
+    collect = ["--collect", "--base-url", batch.RunConfig.base_url]
+    monkeypatch.setattr(sft_explore, "load_split", batch.load_split)
+    clients = []
+
+    def client(cfg, *args, **kwargs):
+        clients.append(cfg)
+        return MockBackend("standard")
+
+    monkeypatch.setattr(batch.RunConfig, "client", client)
+    for name in ("base-deployment", "both"):
+        sft_explore.explore_command(parser.parse_args([*opts, *collect, "--arm", name]))
+    assert len(clients) == 3 and all(c.workers == 4 for c in clients)
+
+    def fail(*args, **kwargs):
+        pytest.fail("Requested another rollout")
+
+    monkeypatch.setattr(batch.RunConfig, "client", fail)
+    out = cohort / "joined"
+    joined = [*opts, "--arm", "matched", "--out", str(out)]
+    sft_explore.explore_command(parser.parse_args([*joined, *collect]))
+    raw = (out / "exploration.json").read_bytes()
+    report = json.loads(raw)
+    assert report["design"]["tasks_per_arm"] == {"base": 10, "full": 22, "selective": 22}
+    assert report["arms"]["base"]["tracks"]["paired"]["n_tasks"] == 0
+    assert report["arms"]["base"]["status"] == "diagnostic_only"
+    assert report["arms"]["full"]["status"] == "blocked"
+    assert (
+        report["arms"]["base"]["source"]["seed_schedule_sha256"]
+        == report["design"]["deployment_seeds_sha256"]
+    )
+    md = (out / "exploration.md").read_text()
+    assert "| Event | base | full | selective |" in md and "| Event | full | selective |" in md
+    sft_explore.explore_command(parser.parse_args(joined))
+    assert (out / "exploration.json").read_bytes() == raw

@@ -39,6 +39,7 @@ def add_sft_eval_command(commands):
         "--checkpoints", type=Path, help="Include both final arms from the LoRA train directory"
     )
     p.add_argument("--launch", type=Path, help="Verified server launch JSON for all three runs")
+    p.add_argument("--proof", type=Path, help="Runtime adapter check from sft-probe")
     p.add_argument("--base-url", help="Explicit vLLM endpoint for preflight or collection")
     mode = p.add_mutually_exclusive_group()
     mode.add_argument(
@@ -90,6 +91,18 @@ def evaluation_plan(backend="vllm", checkpoints=None, launch=None):
             for arm, cfg in configs.items()
         }
     return configs, adapters
+
+
+def checked_configs(configs, proof, base_url=None):
+    """Bind every saved arm to the checked probability fingerprint for this launch."""
+    if not proof:
+        raise ValueError("Run sft-probe first and provide its report with --proof")
+    from .adapter_probe import read_proof
+
+    record = read_proof(proof, configs, base_url)
+    return {
+        label: replace(cfg, sft_proof_sha256=record["sha256"]) for label, cfg in configs.items()
+    }
 
 
 def _script_rows(cases):
@@ -158,10 +171,16 @@ def _summarize(arms, models):
     return stats
 
 
-def evaluate_skills(root: Path, *, backend="vllm", checkpoints=None, launch=None) -> dict:
+def evaluate_skills(
+    root: Path, *, backend="vllm", checkpoints=None, launch=None, proof=None
+) -> dict:
     if checkpoints is not None and launch is None:
         raise ValueError("A paired comparison needs --launch from the verified service")
     configs, adapters = evaluation_plan(backend, checkpoints, launch)
+    if adapters:
+        configs = checked_configs(configs, proof)
+    elif proof:
+        raise ValueError("A probe report requires a paired evaluation")
     manifest, records = load_split(root, "dev", small=False)
     cases = remaining_cases(records)
     selection = digest(encode([c["task_id"] for c in cases]))
@@ -169,6 +188,7 @@ def evaluate_skills(root: Path, *, backend="vllm", checkpoints=None, launch=None
     if record := configs["base"].sft_launch:
         sources["service"] = {
             "launch_sha256": record["sha256"],
+            "proof_sha256": configs["base"].sft_proof_sha256,
             "base_model": sft_service.BASE,
             "runtime": record["runtime"],
         }
@@ -205,6 +225,7 @@ def _online(args):
     if not (args.checkpoints and args.launch and args.base_url) or args.backend != "vllm":
         raise ValueError("Online evaluation requires vllm, --checkpoints, --launch and --base-url")
     configs, _ = evaluation_plan(args.backend, args.checkpoints, args.launch)
+    configs = checked_configs(configs, args.proof, args.base_url)
     key = os.environ.get("SKEPTICRL_API_KEY")
     for arm, cfg in configs.items():
         cfg = replace(cfg, base_url=args.base_url)
@@ -222,13 +243,17 @@ def sft_eval_command(args):
     if args.base_url:
         raise ValueError("Only --preflight and --collect accept --base-url")
     if args.plan:
-        if args.launch:
+        if args.launch or args.proof:
             raise ValueError("Generate the plan before the server is launched")
         configs, adapters = evaluation_plan(args.backend, args.checkpoints)
         print(json.dumps(_plan_json(configs, adapters), indent=2))
         return
     result = evaluate_skills(
-        args.root, backend=args.backend, checkpoints=args.checkpoints, launch=args.launch
+        args.root,
+        backend=args.backend,
+        checkpoints=args.checkpoints,
+        launch=args.launch,
+        proof=args.proof,
     )
     stage = "paired" if args.checkpoints else "baseline"
     out = args.out or args.root / "comparisons" / args.backend / "sft-eval" / stage

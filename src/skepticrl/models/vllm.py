@@ -69,6 +69,8 @@ class VLLMBackend:
         compatible: bool = False,
         verify_model: bool = False,
         enable_thinking: bool = ENABLE_THINKING,
+        temperature: float = TEMPERATURE,
+        top_p: float = 1.0,
     ):
         try:
             url = urlsplit(base_url)
@@ -92,6 +94,10 @@ class VLLMBackend:
             raise ValueError("timeout must be finite and positive")
         if type(retries) is not int or retries < 0:
             raise ValueError("retries must be a nonnegative integer")
+        if type(temperature) not in (float, int) or not isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be finite and nonnegative")
+        if type(top_p) not in (float, int) or not 0 < top_p <= 1:
+            raise ValueError("top_p must be in (0, 1]")
         if type(enable_thinking) is not bool:
             raise ValueError("enable_thinking must be a boolean")
         if compatible and enable_thinking:
@@ -115,6 +121,21 @@ class VLLMBackend:
         self.retries = retries
         self.compatible = compatible
         self.enable_thinking = enable_thinking
+        self.temperature = temperature
+        self.top_p = top_p
+        self._stats_lock = Lock()
+        self._attempts = {"attempts": 0, "failures": 0, "timeouts": 0}
+
+    def _record_attempt(self, *, failed=False, timeout=False):
+        with self._stats_lock:
+            self._attempts["attempts"] += 1
+            self._attempts["failures"] += int(failed)
+            self._attempts["timeouts"] += int(timeout)
+
+    def request_stats(self):
+        """Client attempts including retries. A failed model check also ends an attempt."""
+        with self._stats_lock:
+            return self._attempts.copy()
 
     def _request(self, method: str, path: str, payload: bytes | None = None) -> tuple[int, bytes]:
         # http.client never follows redirects. Use a fresh connection per
@@ -161,10 +182,12 @@ class VLLMBackend:
             "messages": messages,
             "tools": tools,
             "tool_choice": "auto",
-            "temperature": TEMPERATURE,
+            "temperature": self.temperature,
             "max_tokens": max_tokens,
             "stream": False,
         }
+        if self.temperature > 0:
+            request["top_p"] = self.top_p
         if not self.compatible:
             request.update(
                 seed=seed, chat_template_kwargs={"enable_thinking": self.enable_thinking}
@@ -173,23 +196,37 @@ class VLLMBackend:
 
         delay = 0.25
         for attempt in range(self.retries + 1):
+            timed_out = False
             try:
                 if self._verify_model:
                     self._check_model()
                 status, body = self._post(payload)
             except TimeoutError:
+                timed_out = True
                 failure = "vLLM request timed out"
             except (ConnectionError, IncompleteRead):
                 failure = "vLLM connection interrupted"
+            except BackendError:
+                self._record_attempt(failed=True)
+                raise
             except (HTTPException, OSError, ValueError, RecursionError):
+                self._record_attempt(failed=True)
                 # Server text and exception details can echo credentials or prompts.
                 raise BackendError("vLLM transport failed") from None
             else:
                 if status == 200:
-                    return _decode(body, self.model if self._verify_model else None)
+                    try:
+                        reply = _decode(body, self.model if self._verify_model else None)
+                    except BackendError:
+                        self._record_attempt(failed=True)
+                        raise
+                    self._record_attempt()
+                    return reply
                 failure = f"vLLM returned HTTP {status}"
                 if status != 429 and not 500 <= status < 600:
+                    self._record_attempt(failed=True)
                     raise BackendError(failure)
+            self._record_attempt(failed=True, timeout=timed_out)
             if attempt == self.retries:
                 raise BackendError(
                     f"{failure} after {attempt + 1} attempts" if attempt else failure

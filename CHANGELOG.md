@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Require independent [PEFT and vLLM probability checks](docs/sft-evaluation.md#run-the-paired-evaluation-after-training) for the paired skill and exploration runs. Add [pilot decision rules](docs/sft-exploration.md#frozen-pilot-criteria), a matched deployment control, a three-setting smoke study and per-source advantage counts by risk and fault.
+- Add `skepticrl sft-explore` for [eight rollouts per Dev task](docs/sft-exploration.md). Verify and resume individual samples, report evidence and refusals on separate populations, and measure within-task reward and decision variation before GRPO.
 - Add `skepticrl sft-eval` to [replay 800 Dev tasks](docs/sft-evaluation.md), separate proof use from refusal recall and verify both final adapters before paired comparison. Publish the unmodified 4B baseline and three scripted controls. Bind fresh Base, Full and Selective runs to one checked vLLM launch and report paired skill intervals with shared backup opportunities.
 - Audit [three Qwen3-4B LoRA pilots on one A40](docs/sft-gpu-pilot.md). Select one call per forward pass for the matched runs and publish step-level aggregate metrics.
 - Add `skepticrl sft-train` for [Qwen3 LoRA training](docs/sft-training.md), with an offline plan audit, a CPU rehearsal, a GPU pilot and resumable matched runs. Keep training dependencies optional.

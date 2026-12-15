@@ -59,6 +59,7 @@ class RunConfig:
     tool_version: str = "baseline"
     enable_thinking: bool = ENABLE_THINKING
     sft_launch: dict | None = None
+    sft_proof_sha256: str | None = None
 
     def __post_init__(self):
         validate_format_retries(self.format_retries)
@@ -83,7 +84,14 @@ class RunConfig:
         ):
             raise ValueError("Provide nonnegative input/output token prices for a real backend")
 
-    def client(self, prompt: str, api_key: str | None) -> Backend:
+    def client(
+        self,
+        prompt: str,
+        api_key: str | None,
+        *,
+        temperature: float = TEMPERATURE,
+        top_p: float = 1.0,
+    ) -> Backend:
         if self.backend == "mock":
             return MockBackend(prompt)
         return VLLMBackend(
@@ -93,6 +101,8 @@ class RunConfig:
             retries=self.retries,
             api_key=api_key,
             compatible=self.backend == "compatible",
+            temperature=temperature,
+            top_p=top_p,
             enable_thinking=self.enable_thinking,
             verify_model=self.backend == "vllm"
             and (
@@ -173,6 +183,7 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
     return {
         "protocol": PROTOCOL,
         **({"sft_launch": cfg.sft_launch} if cfg.sft_launch is not None else {}),
+        **({"sft_proof_sha256": cfg.sft_proof_sha256} if cfg.sft_proof_sha256 else {}),
         "format_retries": cfg.format_retries,
         "max_tool_calls": public["max_tool_calls"],
         "max_generation_tokens": public["max_generation_tokens"],
@@ -214,19 +225,21 @@ def _episode(
     *,
     env: OrdersEnv | None = None,
     split: str = "dev",
+    sampling_seed: int | None = None,
 ) -> dict:
     if env is None:
         env = open_case(record)
     task = env.reset()
     # All siblings and all prompts receive the same sampling seed. Never send a ledger seed.
-    unit = record["group_id"] or record["task_id"]
-    seed = int(digest(encode([cfg.seed, unit]))[:8], 16) % (2**31)
+    if sampling_seed is None:
+        unit = record["group_id"] or record["task_id"]
+        sampling_seed = int(digest(encode([cfg.seed, unit]))[:8], 16) % (2**31)
     start = perf_counter()
     result = run_agent(
         env,
         backend,
         prompt,
-        seed=seed,
+        seed=sampling_seed,
         max_tokens=cfg.max_tokens,
         format_retries=cfg.format_retries,
         guidance=cfg.guidance,

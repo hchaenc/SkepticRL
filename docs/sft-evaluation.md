@@ -89,9 +89,20 @@ skepticrl sft-eval --checkpoints "$TRAIN" --plan > artifacts/3d1/plan.json
 
 This checks the recipe, shared initialization, 238-step schedule, validation boundaries and checkpoint hashes. The plan contains individual SHA-256 values for `adapter_model.safetensors` and `adapter_config.json`, their combined digest, the pinned model revision and the run name prefixes. Keep the original local copy. Transfer the plan to the GPU host alongside the corresponding adapters. Keep the repository layout for [the launcher](../scripts/serve_qwen.sh) and [its Python helper](../src/skepticrl/agents/sft_service.py).
 
-### 2. Check and start one server on the GPU host
+### 2. Create the independent reference and start one server
 
-Use the [vLLM 0.33.0 environment](agents.md) with Python 3.12 and one visible BF16 GPU. Set `TRAIN` on the host to the directory containing `full/` and `selective/`. Only the two adapter files per arm are needed there. Assume the transferred plan is at `/workspace/plan.json`. Run from the repository root.
+After both final checkpoints are available, use the **training environment** on one available BF16 GPU. Run from the project root containing the frozen training exports described above and the [pinned tokenizer](sft-tokens.md). Use an updated checkout with the `train` extra. If the two tokenizer files are elsewhere, pass `--tokenizer PATH`. Keep these files and the reference off Git.
+
+```bash
+TRAIN=artifacts/training/v1/lora/train
+skepticrl sft-probe-reference --checkpoints "$TRAIN" --out /workspace/reference.json
+```
+
+[The reference generator](../src/skepticrl/training/probe_reference.py) loads the pinned Qwen3-4B base with Transformers before attaching the two unmerged LoRAs using PEFT. It checks the loaded parameters against the adapter files. Seven synthetic scenarios independent of Dev, Test and OOD supply 16 fixed tool-name continuations, including alternatives, with 33 scored token positions per model. The reference binds the exact token sequences, tokenizer hashes, runtime, model revision and both adapter hashes. Generate it once per checkpoint pair before allocating GPU memory to vLLM. If the server runs on a different machine, copy the reference from the training host to the local client.
+
+Switch to the **serving environment** after the reference process exits.
+
+Use the [vLLM 0.33.0 environment](agents.md) with Python 3.12 and one visible BF16 GPU. Set `TRAIN` on the host to the directory containing `full/` and `selective/`. For serving alone the two adapter files per arm suffice. Assume the transferred plan is at `/workspace/plan.json`. Run from the repository root.
 
 ```bash
 TRAIN=artifacts/training/v1/lora/train
@@ -110,26 +121,35 @@ The launcher stages read-only copies in a private directory next to the record a
 
 The launcher records the command arguments, plan, environment switches, GPU and software versions immediately before executing vLLM. All three served names and run IDs include a fresh launch ID. The client checks model availability and the name returned with each completion. These checks catch stale tunnels and incorrect paths. They establish file provenance under a trusted launcher. They cannot attest the contents of GPU memory. Keep the launch record private because it includes host paths. Wait for the server to be ready before collecting data.
 
-### 3. Preflight and collect from the local machine
+### 3. Check runtime scores and collect from the local machine
 
-Copy `/workspace/launch.json` back to `artifacts/3d1/launch.json`. Forward local port 8001 to the server's loopback port 8000 over SSH. In the same local shell as step 1, run one pagination fixture per model first.
+Copy `/workspace/launch.json` and `/workspace/reference.json` to `artifacts/3d1/` on the local client. Forward local port 8001 to the server's loopback port 8000 over SSH. From the same local shell as step 1, create a **fresh proof for each server launch**. Keep the same endpoint for collection.
 
 ```bash
 LAUNCH=artifacts/3d1/launch.json
+PROOF=artifacts/3d1/proof.json
 URL=http://127.0.0.1:8001/v1
-skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH" --base-url "$URL" --preflight
+skepticrl sft-probe --checkpoints "$TRAIN" --launch "$LAUNCH" --reference artifacts/3d1/reference.json --base-url "$URL" --out "$PROOF"
+```
+
+The [client](../src/skepticrl/agents/adapter_probe.py) sends the identical prompt token IDs in 48 non-streaming requests to `/v1/completions` with `prompt_logprobs=1` and `return_token_ids=true`. See the [pinned vLLM response fields](https://github.com/vllm-project/vllm/blob/v0.33.0/vllm/entrypoints/openai/completion/serving.py#L586-L598). For each served alias, it checks the returned token IDs and measures errors relative to **all three** reference profiles. The provisional limits, in natural log units, are RMSE ≤ 0.25 and maximum absolute error ≤ 1.0 relative to its own reference. RMSE must also beat the closest alternative by at least 0.01 and be at most 80% of that alternative's RMSE.
+
+If the result is ambiguous, check the token sequence, dtype, runtime versions, active weights and alias mapping before continuing. These engineering limits have CPU fixture coverage and still need validation with the real BF16 kernels. The probe tests functional agreement at selected positions and cannot certify every weight in memory. A missing, inconsistent or mismatched proof blocks the paired runs. The private record embeds the reference and service scores so offline replay can recompute every comparison.
+
+```bash
+skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH" --proof "$PROOF" --base-url "$URL" --preflight
 ```
 
 Review all three responses. The following explicit collection step runs 2,400 episodes, 800 per model. It keeps thinking off, temperature zero, seed 42, 512 tokens per turn, two format retries and one client worker. The private run config includes the full verified launch record. Resume interrupted collection by repeating this command against the same live process. A new process gets independent runs for all three arms.
 
 ```bash
-skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH" --base-url "$URL" --collect
+skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH" --proof "$PROOF" --base-url "$URL" --collect
 ```
 
 ### 4. Replay offline
 
 ```bash
-skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH"
+skepticrl sft-eval --checkpoints "$TRAIN" --launch "$LAUNCH" --proof "$PROOF"
 ```
 
-The paired report goes to `artifacts/bench/comparisons/vllm/sft-eval/paired/`. It retains digests and aggregate results. Incorrect launch metadata, a missing arm, mixed settings, a mismatched cohort or a failed replay stops the comparison. The [eight-rollout diagnostic](training.md) separately tests exploration before GRPO.
+The paired report goes to `artifacts/bench/comparisons/vllm/sft-eval/paired/`. It retains digests and aggregate results. Incorrect launch metadata, a missing arm, mixed settings, a mismatched cohort or a failed replay stops the comparison. The [eight-rollout diagnostic](sft-exploration.md) separately tests exploration before GRPO.

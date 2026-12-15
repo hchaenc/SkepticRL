@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from .agents.adapter_probe import add_probe_command, probe_command
 from .agents.audit import audit_command
 from .agents.cli import add_agent_command, agent_command
 from .agents.compare import add_compare_command, compare_command
@@ -11,6 +12,7 @@ from .agents.matched import add_matched_command, matched_command
 from .agents.pagination import add_pagination_command, pagination_command
 from .agents.reference import add_reference_command, reference_command
 from .agents.sft_eval import add_sft_eval_command, sft_eval_command
+from .agents.sft_explore import add_explore_command, explore_command
 from .agents.study import add_study_command, study_command
 from .benchmark.generator import SPLITS
 from .benchmark.store import prepare
@@ -26,6 +28,8 @@ from .training.freeze import add_freeze_command, freeze_command
 from .training.mix_report import add_mix_command, mix_command
 from .training.pilot import add_pilot_command, pilot_command
 from .training.plan import add_training_command, training_command
+from .training.probe_reference import add_reference_command as add_probe_reference_command
+from .training.probe_reference import reference_command as probe_reference_command
 from .training.sft import add_train_command, train_command
 from .training.token_export import add_tokenize_command, tokenize_command
 
@@ -166,6 +170,9 @@ def main():
     add_freeze_command(commands)
     add_train_command(commands)
     add_sft_eval_command(commands)
+    add_explore_command(commands)
+    add_probe_command(commands)
+    add_probe_reference_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -190,6 +197,12 @@ def main():
             reference_command(args)
         elif args.command == "sft-eval":
             sft_eval_command(args)
+        elif args.command == "sft-explore":
+            explore_command(args)
+        elif args.command == "sft-probe-reference":
+            probe_reference_command(args)
+        elif args.command == "sft-probe":
+            probe_command(args)
         elif args.command == "sft-train":
             train_command(args)
         elif args.command == "sft-freeze":

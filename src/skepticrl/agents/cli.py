@@ -24,7 +24,9 @@ def add_agent_command(commands):
         default="smoke",
         help="Dev smoke (22), Pilot (100), remaining outside Pilot (800), or full (900)",
     )
-    p.set_defaults(sft_launch=None)  # Only sft-eval binds the verified launch record.
+    p.set_defaults(
+        sft_launch=None, sft_proof_sha256=None
+    )  # Only sft-eval binds the verified launch record.
     p.add_argument("--backend", choices=BACKENDS, default="mock")
     p.add_argument("--prompt", choices=(*PROMPTS, "all"), default="all")
     p.add_argument(
