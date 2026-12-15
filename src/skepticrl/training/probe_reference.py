@@ -101,26 +101,26 @@ def _record(plan, probes, runtime):
     return {**record, "sha256": digest(encode(record))}
 
 
+def validate_reference_plan(reference, plan):
+    """Validate the frozen scores against an independently reconstructed adapter plan."""
+    try:
+        expected = _record(plan, reference["probes"], reference["runtime"])
+        if encode(reference) != encode(expected):
+            raise ValueError
+    except (AttributeError, KeyError, OverflowError, RecursionError, TypeError, ValueError):
+        raise ValueError("Invalid probe reference or mismatched adapter plan") from None
+    return expected
+
+
 def validate_reference(reference, configs):
     """Validate even embedded references against the independently checked launch plan."""
     try:
         plan = next(iter(configs.values())).sft_launch["plan"]
-        expected = _record(plan, reference["probes"], reference["runtime"])
         if any(encode(cfg.sft_launch["plan"]) != encode(plan) for cfg in configs.values()):
             raise ValueError
-        if encode(reference) != encode(expected):
-            raise ValueError
-    except (
-        AttributeError,
-        KeyError,
-        OverflowError,
-        RecursionError,
-        StopIteration,
-        TypeError,
-        ValueError,
-    ):
+    except (AttributeError, KeyError, RecursionError, StopIteration, TypeError, ValueError):
         raise ValueError("Invalid probe reference or mismatched adapter plan") from None
-    return expected
+    return validate_reference_plan(reference, plan)
 
 
 def read_reference(path, configs):

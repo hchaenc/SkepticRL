@@ -15,6 +15,7 @@ from ..benchmark.store import digest, encode, load_split, open_case, prepare, sp
 from ..evaluation.agent_report import _format_metrics
 from ..evaluation.exploration import ROLLOUTS, exploration_metrics, pilot_criteria
 from ..evaluation.exploration_report import exploration_markdown
+from ..evaluation.weighted import weighted_decision, weighted_protocol
 from ..training.grpo_protocol import GRPO
 from .audit import _verified_row
 from .batch import RunConfig, _episode, _parallel, _save, _settings, selected_cases
@@ -352,6 +353,8 @@ def _matrix(args, configs, cases, temperature):
     if len(set(totals.values())) > 1:
         design.pop("rollouts_per_arm")
     design.update(
+        weighted_fallback=weighted_protocol(),
+        weighted_fallback_sha256=digest(encode(weighted_protocol())),
         pilot_criteria=pilot_criteria(),
         pilot_criteria_sha256=digest(encode(pilot_criteria())),
         tasks_per_arm=counts,
@@ -435,7 +438,11 @@ def explore_command(args):
             if len(workers) != 1:
                 raise ValueError("Matched arms require identical collection workers")
             design["workers"] = workers.pop()
-        result = {"design": design, "arms": arms}
+        result = {
+            "design": design,
+            "arms": arms,
+            "weighted_fallback": weighted_decision(design, arms),
+        }
         runs[cell] = result
         _publish(
             out / cell if args.smoke_study else out,

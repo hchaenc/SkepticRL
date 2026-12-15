@@ -4,6 +4,8 @@ The local check covers the complete [frozen schedule](sft-protocol.md) and a sho
 
 [Plan and CLI](../src/skepticrl/training/sft.py) · [Model and loss](../src/skepticrl/training/lora.py) · [Training and checkpoints](../src/skepticrl/training/trainer.py)
 
+**Formal runs completed.** Both adapters reached step 238. The [training audit](sft-audit.md) verifies each epoch against the frozen schedule, reports actual compute and bounds required-token errors on the held-out histories.
+
 ## Check the inputs
 
 Run from the repository root. A fresh clone needs the private [corpus](sft-corpus.md#reproduce-locally), [token export](sft-tokens.md#reproduce-on-cpu) and [protocol](sft-protocol.md#reproduce-on-cpu). Rebuild them in that order or copy the verified directories to the new machine. Git excludes them. The training command needs only the last two directories and the existing project installation for plan mode.

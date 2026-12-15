@@ -61,6 +61,12 @@ Break down the results by risk (1–5%, 7.5–20%, 30–80%) and realized clean 
 - `checked_reward_advantage` counts tasks with a positive mean reward gap among tasks with both routes. Average each route within task first. A gap must exceed 10⁻¹². Also report the mean of the task gaps.
 - `verification_rescue_rate` counts tasks with a checked success and a failed direct submission over **all faulty tasks** in that stratum, including faults on which only one route appeared. This comparison is descriptive. Routes can also differ in pagination and computation.
 
+## Weighted SFT review
+
+`--plan` also prints a separately hashed [Weighted 0.2 rule](sft-audit.md#weighted-fallback). Verified paired runs add `weighted_fallback` to the JSON and report high-risk coverage, fault coverage and rescues side by side. If either arm meets both core thresholds, keep the primary comparison. When the pair falls short, first check whether an arm saw both routes on at least eight high-risk faults but rescued fewer than eight. That outcome warrants an execution review. Only a remaining shortage of route coverage in both arms leads to `review_weighted`. The original pilot gates, sample archive and seed schedule stay unchanged.
+
+Use the [paired risk intervention](sft-audit.md#paired-risk-intervention) to isolate the effect of the published risk on a single next decision. The [greedy and continuous risk measurements](sft-risk.md) use forced histories that never enter exploration metrics.
+
 ## Rehearse locally
 
 Run from the repository root. Planning can prepare missing Dev files and makes no model requests. It works before the adapters exist.

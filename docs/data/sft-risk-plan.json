@@ -1,0 +1,112 @@
+{
+  "schema": "paired-tool-preference-v1",
+  "arms": [
+    "base",
+    "full",
+    "selective"
+  ],
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "tokenizer_sha256": {
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "cohorts": {
+    "smoke": {
+      "tasks": 6,
+      "prompts_sha256": "bdbf4c17b61908d63f4f9b1553d2b92100ad80a0040219431bb9e585697b55c7"
+    },
+    "remaining": {
+      "tasks": 349,
+      "prompts_sha256": "647e3af93b6d7abdc1749cdf21950dadd48969aa90b3f99d3e60d498fdfeb866"
+    }
+  },
+  "greedy": {
+    "risks": [
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.075,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.8
+    ],
+    "prompt": "standard",
+    "guidance": "pagination",
+    "tools": "clarified",
+    "temperature": 0,
+    "enable_thinking": false,
+    "seed": 42,
+    "format_retries": 0,
+    "max_tokens": 512,
+    "endpoint": "first_unforced_count_primary_metadata_or_replica_receipt_over_all_tasks"
+  },
+  "auxiliary": {
+    "scopes": {
+      "grid": [
+        0.01,
+        0.02,
+        0.03,
+        0.05,
+        0.075,
+        0.1,
+        0.2,
+        0.3,
+        0.5,
+        0.8
+      ],
+      "endpoints": [
+        0.01,
+        0.8
+      ]
+    },
+    "request": {
+      "stream": false,
+      "prompt_logprobs": 1,
+      "return_token_ids": true,
+      "add_special_tokens": false,
+      "max_tokens": 1,
+      "temperature": 0
+    },
+    "opening": "<tool_call>\n{\"name\": \"",
+    "tools": [
+      "compute",
+      "count_orders",
+      "query_replica",
+      "get_metadata"
+    ],
+    "name_token_counts": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "score": "sum_logp_over_name_tokens",
+    "contrast": "logsumexp(count_orders,query_replica,get_metadata) - compute",
+    "diagnostic": "raw_four_name_mass"
+  },
+  "estimand": {
+    "high": 0.8,
+    "low": 0.01,
+    "statistic": "mean_of_within_task_differences",
+    "unit": "task",
+    "resamples": 1000,
+    "seed": 42,
+    "ci": "percentile_95"
+  },
+  "scope_rule": "grid by default, endpoints if predeclared or only these fit smoke projection",
+  "protocol_sha256": "daa2be7328970a41536b7bddec9875e71b9194765e2d34d31a4ea4a567efc979",
+  "backend": "vllm",
+  "profile": "remaining",
+  "scope": "grid",
+  "workers": 4,
+  "requests": {
+    "greedy": 10470,
+    "scores": 41880,
+    "total": 52350
+  },
+  "hourly_usd": null,
+  "budget_usd": null
+}

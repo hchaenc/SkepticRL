@@ -755,3 +755,40 @@ def test_matched_report_reuses_base_subset_and_both_complete_arms(
     assert "| Event | base | full | selective |" in md and "| Event | full | selective |" in md
     sft_explore.explore_command(parser.parse_args(joined))
     assert (out / "exploration.json").read_bytes() == raw
+
+
+def test_risk_plan_uses_the_same_three_verified_aliases(pair, launch, proof, tmp_path, monkeypatch):
+    from skepticrl.agents import risk_study
+
+    parser = argparse.ArgumentParser()
+    risk_study.add_risk_command(parser.add_subparsers())
+    args = parser.parse_args(
+        [
+            "sft-risk",
+            "--backend",
+            "vllm",
+            "--checkpoints",
+            str(pair[0]),
+            "--launch",
+            str(launch),
+            "--proof",
+            str(proof),
+            "--base-url",
+            batch.RunConfig.base_url,
+            "--collect",
+            "--root",
+            str(tmp_path),
+        ]
+    )
+    monkeypatch.setattr(batch.RunConfig, "client", lambda *a: pytest.fail("Unexpected inference"))
+    design, configs = risk_study._design(args)
+    assert set(configs) == {"base", "full", "selective"}
+    assert design["launch_sha256"] == json.loads(launch.read_bytes())["sha256"]
+    assert design["proof_sha256"] == json.loads(proof.read_bytes())["sha256"]
+    assert design["model_alias_sha256"] == {
+        arm: digest(cfg.model.encode()) for arm, cfg in configs.items()
+    }
+    args.base_url = "http://127.0.0.1:8889/v1"
+    with pytest.raises(ValueError, match="endpoint"):
+        risk_study.risk_command(args)
+    assert not (tmp_path / "risk-v1").exists()

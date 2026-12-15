@@ -39,6 +39,12 @@ def test_size_both_arms_offline_on_the_exact_dev_complement(tmp_path, monkeypatc
         plan["pilot_criteria_sha256"]
         == "3c93d51f267dd885384303038f81cf224605dc189725b5ba9a0f7b1c3225ed6e"
     )
+    assert plan["weighted_fallback"]["optional_weight"] == 0.2
+    assert (
+        plan["weighted_fallback_sha256"]
+        == digest(encode(plan["weighted_fallback"]))
+        == "ff4f1a8d4873bf31acab59e32d0fde08b365bfe18754132bb813ca72d5eb5295"
+    )
     assert plan["rollouts_per_arm"] == 6400 and plan["rollouts_total"] == 12800
     assert (
         plan["selection_sha256"]
@@ -118,6 +124,7 @@ def test_interrupt_mid_task_and_resume_then_replay_without_inference(tmp_path, m
     out = tmp_path / "report"
     aggregate = (out / "exploration.json").read_bytes()
     result = json.loads(aggregate)
+    assert result["weighted_fallback"] == {"status": "diagnostic_only", "eligible": None}
     fixture = result["arms"]["fixture"]
     assert fixture["status"] == "diagnostic_only" and fixture["minimum_met"] is None
     assert fixture["tracks"]["deployment"]["diversity"]["direct_and_checked"]["rate"] == 1.0

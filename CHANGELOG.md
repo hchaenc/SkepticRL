@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `skepticrl sft-risk` for [paired risk measurements](docs/sft-risk.md). Score four complete tool names alongside greedy decisions, resume by candidate, estimate cost from Smoke and render paired changes and risk curves offline.
+- Add `skepticrl sft-audit` to [verify both completed LoRA runs](docs/sft-audit.md), count train-only supervision and reproduce the paired risk intervention with a scripted control. Freeze a separate Weighted SFT review rule in the exploration plan and paired reports.
+
 - Require independent [PEFT and vLLM probability checks](docs/sft-evaluation.md#run-the-paired-evaluation-after-training) for the paired skill and exploration runs. Add [pilot decision rules](docs/sft-exploration.md#frozen-pilot-criteria), a matched deployment control, a three-setting smoke study and per-source advantage counts by risk and fault.
 - Add `skepticrl sft-explore` for [eight rollouts per Dev task](docs/sft-exploration.md). Verify and resume individual samples, report evidence and refusals on separate populations, and measure within-task reward and decision variation before GRPO.
 - Add `skepticrl sft-eval` to [replay 800 Dev tasks](docs/sft-evaluation.md), separate proof use from refusal recall and verify both final adapters before paired comparison. Publish the unmodified 4B baseline and three scripted controls. Bind fresh Base, Full and Selective runs to one checked vLLM launch and report paired skill intervals with shared backup opportunities.

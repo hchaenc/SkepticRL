@@ -201,6 +201,35 @@ def exploration_markdown(result):
             checks[label].append(value if metric["denominator"] else "—")
     _table(lines, arms, "Deployment minimum", checks)
     _feasibility_table(lines, arms)
+    fallback = result.get("weighted_fallback", {})
+    if "coverage" in fallback:
+        rule = design["weighted_fallback"]
+        rows = fallback["coverage"]
+        high, fault = rule["routes"]["eligible"], rule["rescue"]["eligible"]
+        lines.extend(["", f"## Weighted {rule['optional_weight']} · {fallback['status']}"])
+        _table(
+            lines,
+            rows,
+            "High-risk deployment tasks",
+            {
+                "Both routes": [f"{row['high_both']}/{high}" for row in rows.values()],
+                "Faults with both routes": [
+                    f"{row['high_fault_both']}/{fault}" for row in rows.values()
+                ],
+                "Faults rescued": [f"{row['high_fault_rescue']}/{fault}" for row in rows.values()],
+            },
+        )
+        lines.extend(
+            [
+                "",
+                (
+                    "Review skills, format failures and evidence handling before any follow-up. "
+                    "The fallback never launches training or changes a GRPO decision."
+                ),
+                "",
+                f"Fallback protocol SHA-256 `{design['weighted_fallback_sha256']}`.",
+            ]
+        )
     _signal_tables(lines, arms)
     lines.extend(
         [

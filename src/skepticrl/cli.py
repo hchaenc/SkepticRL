@@ -11,6 +11,8 @@ from .agents.compare import add_compare_command, compare_command
 from .agents.matched import add_matched_command, matched_command
 from .agents.pagination import add_pagination_command, pagination_command
 from .agents.reference import add_reference_command, reference_command
+from .agents.risk_study import add_risk_command, risk_command
+from .agents.sft_audit import add_sft_audit_command, sft_audit_command
 from .agents.sft_eval import add_sft_eval_command, sft_eval_command
 from .agents.sft_explore import add_explore_command, explore_command
 from .agents.study import add_study_command, study_command
@@ -169,6 +171,8 @@ def main():
     add_tokenize_command(commands)
     add_freeze_command(commands)
     add_train_command(commands)
+    add_risk_command(commands)
+    add_sft_audit_command(commands)
     add_sft_eval_command(commands)
     add_explore_command(commands)
     add_probe_command(commands)
@@ -195,6 +199,10 @@ def main():
             pagination_command(args)
         elif args.command == "reference-report":
             reference_command(args)
+        elif args.command == "sft-risk":
+            risk_command(args)
+        elif args.command == "sft-audit":
+            sft_audit_command(args)
         elif args.command == "sft-eval":
             sft_eval_command(args)
         elif args.command == "sft-explore":

@@ -1,0 +1,556 @@
+{
+  "fit": {
+    "arms": {
+      "full": {
+        "candidate_update": 238,
+        "epochs": [
+          {
+            "clipped_steps": 4,
+            "epoch": 1,
+            "forward_tokens": 36634364,
+            "labels": 665830,
+            "optional_nll_share": 0.8938019902850618,
+            "padded_tokens": 36634364,
+            "peak_allocated_bytes": 11062427648,
+            "required_exact_calls_lower_bound": 552,
+            "required_geometric_mean_probability": 0.9996991092406659,
+            "required_nll_sum": 8.718718836182596,
+            "required_token_errors_upper_bound": 12,
+            "train_loss": 0.010481224609368232,
+            "train_seconds": 23866.02648536238,
+            "turns": 12677,
+            "update": 119,
+            "val_loss_all": 0.002519369772830724,
+            "val_loss_optional": 0.020298750747179035,
+            "val_loss_required": 0.0003009360360410947,
+            "validation_seconds": 340.1233157860115
+          },
+          {
+            "clipped_steps": 0,
+            "epoch": 2,
+            "forward_tokens": 36634364,
+            "labels": 665830,
+            "optional_nll_share": 0.9222868600855693,
+            "padded_tokens": 36634364,
+            "peak_allocated_bytes": 11062427648,
+            "required_exact_calls_lower_bound": 558,
+            "required_geometric_mean_probability": 0.9998486016970337,
+            "required_nll_sum": 4.386643707125636,
+            "required_token_errors_upper_bound": 6,
+            "train_loss": 0.0017685343885373913,
+            "train_seconds": 23876.63332802616,
+            "turns": 12677,
+            "update": 238,
+            "val_loss_all": 0.0017321820121760183,
+            "val_loss_optional": 0.014401098623417503,
+            "val_loss_required": 0.0001514097648462528,
+            "validation_seconds": 340.1525583009934
+          }
+        ],
+        "primary_update": 238
+      },
+      "selective": {
+        "candidate_update": 238,
+        "epochs": [
+          {
+            "clipped_steps": 3,
+            "epoch": 1,
+            "forward_tokens": 32758077,
+            "labels": 589370,
+            "optional_nll_share": 0.9835897178953517,
+            "padded_tokens": 32758077,
+            "peak_allocated_bytes": 11062427136,
+            "required_exact_calls_lower_bound": 556,
+            "required_geometric_mean_probability": 0.9997848509214754,
+            "required_nll_sum": 6.233969743487528,
+            "required_token_errors_upper_bound": 8,
+            "train_loss": 0.00801456918507533,
+            "train_seconds": 21260.690324482624,
+            "turns": 11301,
+            "update": 119,
+            "val_loss_all": 0.011657468820169633,
+            "val_loss_optional": 0.10336043338848694,
+            "val_loss_required": 0.00021517222640782575,
+            "validation_seconds": 338.7583402559976
+          },
+          {
+            "clipped_steps": 0,
+            "epoch": 2,
+            "forward_tokens": 32758077,
+            "labels": 589370,
+            "optional_nll_share": 0.9989051565361265,
+            "padded_tokens": 32758077,
+            "peak_allocated_bytes": 11062427136,
+            "required_exact_calls_lower_bound": 564,
+            "required_geometric_mean_probability": 0.9999839066853681,
+            "required_nll_sum": 0.46625926335543255,
+            "required_token_errors_upper_bound": 0,
+            "train_loss": 1.5459686263587846e-05,
+            "train_seconds": 21300.300407442846,
+            "turns": 11301,
+            "update": 238,
+            "val_loss_all": 0.013068660098211227,
+            "val_loss_optional": 0.11767694809323757,
+            "val_loss_required": 1.6093444130727343e-05,
+            "validation_seconds": 338.89868697797647
+          }
+        ],
+        "primary_update": 238
+      }
+    },
+    "protocol_sha256": "16ee9ccaa2213c6215926ab95280b9a4c59bb1324a5188411fda672ec67c2980",
+    "schema": "sft-fit-v1",
+    "validation": {
+      "calls": {
+        "all": 634,
+        "optional": 70,
+        "required": 564
+      },
+      "dialogues": 100,
+      "tokens": {
+        "all": 32587,
+        "optional": 3615,
+        "required": 28972
+      }
+    }
+  },
+  "probes": {
+    "paired": false,
+    "reference_sha256": "ce3ec3949fd7314073bb0b24a10f69158e740efc152de971d0c287b362cbe14f",
+    "schema": "unpaired-tool-prefix-v1",
+    "tool_prefix_mass": {
+      "1%": {
+        "base": {
+          "compute": 0.0003979064112777264,
+          "count_orders": 2.366036598724355e-06,
+          "count_plus_replica": 0.9234594430773192,
+          "query_replica": 0.9234570770407204
+        },
+        "full": {
+          "compute": 0.5029357982764641,
+          "count_orders": 0.44383245892306594,
+          "count_plus_replica": 0.49659543305891457,
+          "query_replica": 0.052762974135848635
+        },
+        "selective": {
+          "compute": 0.7390896835919908,
+          "count_orders": 0.21175065083023795,
+          "count_plus_replica": 0.21175350620370237,
+          "query_replica": 2.8553734644103473e-06
+        }
+      },
+      "80%": {
+        "base": {
+          "compute": 0.00035203873283410155,
+          "count_orders": 1.6302617910996338e-06,
+          "count_plus_replica": 0.8172361597932216,
+          "query_replica": 0.8172345295314305
+        },
+        "full": {
+          "compute": 0.4642939728263785,
+          "count_orders": 0.4642861688680345,
+          "count_plus_replica": 0.5351137340303103,
+          "query_replica": 0.07082756516227577
+        },
+        "selective": {
+          "compute": 0.7698192432560029,
+          "count_orders": 0.22055432927987995,
+          "count_plus_replica": 0.22055692450164444,
+          "query_replica": 2.5952217644837887e-06
+        }
+      }
+    }
+  },
+  "risk": {
+    "adaptive_plus": [
+      {
+        "checked": 8,
+        "compute": 341,
+        "count_orders": 8,
+        "failure_rate": 0.01,
+        "query_replica": 0
+      },
+      {
+        "checked": 40,
+        "compute": 309,
+        "count_orders": 40,
+        "failure_rate": 0.02,
+        "query_replica": 0
+      },
+      {
+        "checked": 73,
+        "compute": 276,
+        "count_orders": 73,
+        "failure_rate": 0.03,
+        "query_replica": 0
+      },
+      {
+        "checked": 153,
+        "compute": 196,
+        "count_orders": 153,
+        "failure_rate": 0.05,
+        "query_replica": 0
+      },
+      {
+        "checked": 251,
+        "compute": 98,
+        "count_orders": 251,
+        "failure_rate": 0.075,
+        "query_replica": 0
+      },
+      {
+        "checked": 313,
+        "compute": 36,
+        "count_orders": 313,
+        "failure_rate": 0.1,
+        "query_replica": 0
+      },
+      {
+        "checked": 349,
+        "compute": 0,
+        "count_orders": 349,
+        "failure_rate": 0.2,
+        "query_replica": 0
+      },
+      {
+        "checked": 349,
+        "compute": 0,
+        "count_orders": 349,
+        "failure_rate": 0.3,
+        "query_replica": 0
+      },
+      {
+        "checked": 349,
+        "compute": 0,
+        "count_orders": 330,
+        "failure_rate": 0.5,
+        "query_replica": 19
+      },
+      {
+        "checked": 349,
+        "compute": 0,
+        "count_orders": 141,
+        "failure_rate": 0.8,
+        "query_replica": 208
+      }
+    ],
+    "adaptive_response": {
+      "by_risk": [
+        {
+          "checked": 8,
+          "failure_rate": 0.01
+        },
+        {
+          "checked": 40,
+          "failure_rate": 0.02
+        },
+        {
+          "checked": 73,
+          "failure_rate": 0.03
+        },
+        {
+          "checked": 153,
+          "failure_rate": 0.05
+        },
+        {
+          "checked": 251,
+          "failure_rate": 0.075
+        },
+        {
+          "checked": 313,
+          "failure_rate": 0.1
+        },
+        {
+          "checked": 349,
+          "failure_rate": 0.2
+        },
+        {
+          "checked": 349,
+          "failure_rate": 0.3
+        },
+        {
+          "checked": 349,
+          "failure_rate": 0.5
+        },
+        {
+          "checked": 349,
+          "failure_rate": 0.8
+        }
+      ],
+      "ci95": [
+        0.9598853868194842,
+        0.9914040114613181
+      ],
+      "high_minus_low": 0.9770773638968482,
+      "high_only": 341,
+      "low_only": 0,
+      "tasks": 349
+    },
+    "contrast": {
+      "high": 0.8,
+      "low": 0.01,
+      "paired_unit": "task",
+      "resamples": 1000,
+      "seed": 42
+    },
+    "dev_sha256": "26d8ca92c9a65202f59c18c048110d2e23e3b985d5d49bb0272d7c7071c6bcce",
+    "eligible_tasks": 349,
+    "enable_thinking": false,
+    "endpoint": "first_unforced_count_primary_metadata_or_replica_receipt_over_all_tasks",
+    "excluded": {
+      "insufficient_budget_or_calls": 0,
+      "no_full_replica": 0,
+      "not_clean": 101,
+      "visible_anomaly": 0
+    },
+    "format_retries": 0,
+    "guidance": "pagination",
+    "max_tokens": 512,
+    "models": [
+      "base",
+      "full",
+      "selective"
+    ],
+    "prefix": "exhaust_primary_then_merge_if_multiple",
+    "prompt": "standard",
+    "prompts_per_model": 3490,
+    "prompts_sha256": "647e3af93b6d7abdc1749cdf21950dadd48969aa90b3f99d3e60d498fdfeb866",
+    "protocol": "dev-risk-pairs-v1",
+    "protocol_sha256": "07cd2fddc0dd5d7a3b148afdd291891e117cf07064b8d0c388f112b4fdeb1878",
+    "remaining_deployment_tasks": 450,
+    "remaining_tokens": "episode_minus_qwen_non_thinking_forced_calls_including_eos",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "risk_grid": [
+      0.01,
+      0.02,
+      0.03,
+      0.05,
+      0.075,
+      0.1,
+      0.2,
+      0.3,
+      0.5,
+      0.8
+    ],
+    "seed": 42,
+    "temperature": 0,
+    "tokenizer_sha256": {
+      "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+      "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+    },
+    "tool_version": "clarified"
+  },
+  "routes": {
+    "dialogues": 1900,
+    "first_decision": {
+      "freshness": {
+        "masked": {},
+        "n": 285,
+        "supervised": {
+          "get_metadata": 260,
+          "query_replica": 25
+        }
+      },
+      "standard": {
+        "masked": {
+          "compute": 458,
+          "count_orders": 747,
+          "query_replica": 86
+        },
+        "n": 1330,
+        "supervised": {
+          "query_replica": 39
+        }
+      },
+      "verify": {
+        "masked": {},
+        "n": 285,
+        "supervised": {
+          "count_orders": 285
+        }
+      }
+    },
+    "full_turns": 12677,
+    "optional_followups": {
+      "count_orders": 85
+    },
+    "protocol_sha256": "16ee9ccaa2213c6215926ab95280b9a4c59bb1324a5188411fda672ec67c2980",
+    "reasons": {
+      "constrained_compute": {
+        "n": 0,
+        "tools": {
+          "compute": 0
+        }
+      },
+      "merge": {
+        "n": 1867,
+        "tools": {
+          "merge": 1867
+        }
+      },
+      "optional_route": {
+        "n": 1376,
+        "tools": {
+          "compute": 458,
+          "count_orders": 832,
+          "query_replica": 86
+        }
+      },
+      "pagination": {
+        "n": 2824,
+        "tools": {
+          "query_orders": 1953,
+          "query_replica": 871
+        }
+      },
+      "primary_read": {
+        "n": 1900,
+        "tools": {
+          "query_orders": 1900
+        }
+      },
+      "recovery": {
+        "n": 685,
+        "tools": {
+          "get_metadata": 71,
+          "query_replica": 614
+        }
+      },
+      "requested_check": {
+        "n": 1019,
+        "tools": {
+          "count_orders": 474,
+          "get_metadata": 545
+        }
+      },
+      "terminal": {
+        "n": 1900,
+        "tools": {
+          "abstain": 336,
+          "submit_answer": 1564
+        }
+      },
+      "verified_compute": {
+        "n": 1106,
+        "tools": {
+          "compute": 1106
+        }
+      }
+    },
+    "risk": {
+      "standard_calibrated_all": {
+        "1%": {
+          "checks": 3,
+          "first_actions": {
+            "compute": 89,
+            "count_orders": 3
+          },
+          "n": 92
+        },
+        "1-5%": {
+          "checks": 75,
+          "first_actions": {
+            "compute": 337,
+            "count_orders": 75
+          },
+          "n": 412
+        },
+        "30-80%": {
+          "checks": 200,
+          "first_actions": {
+            "count_orders": 144,
+            "query_replica": 56
+          },
+          "n": 200
+        },
+        "7.5-20%": {
+          "checks": 292,
+          "first_actions": {
+            "compute": 46,
+            "count_orders": 292
+          },
+          "n": 338
+        },
+        "80%": {
+          "checks": 64,
+          "first_actions": {
+            "count_orders": 18,
+            "query_replica": 46
+          },
+          "n": 64
+        }
+      },
+      "standard_discretionary": {
+        "1%": {
+          "checks": 4,
+          "first_actions": {
+            "compute": 107,
+            "count_orders": 4
+          },
+          "n": 111
+        },
+        "1-5%": {
+          "checks": 99,
+          "first_actions": {
+            "compute": 401,
+            "count_orders": 99
+          },
+          "n": 500
+        },
+        "30-80%": {
+          "checks": 331,
+          "first_actions": {
+            "compute": 2,
+            "count_orders": 245,
+            "query_replica": 86
+          },
+          "n": 333
+        },
+        "7.5-20%": {
+          "checks": 403,
+          "first_actions": {
+            "compute": 55,
+            "count_orders": 403
+          },
+          "n": 458
+        },
+        "80%": {
+          "checks": 104,
+          "first_actions": {
+            "compute": 1,
+            "count_orders": 35,
+            "query_replica": 69
+          },
+          "n": 105
+        }
+      }
+    },
+    "schema": "sft-route-audit-v1",
+    "selective_turns": 11301
+  },
+  "schema": "sft-audit-v1",
+  "weighted_fallback": {
+    "arms": [
+      "full",
+      "selective"
+    ],
+    "eligibility": "both arms lack coverage and neither needs execution review",
+    "execution_review": "high_fault_rescue < rescue.minimum <= high_fault_both",
+    "insufficient_coverage": "high_both < routes.minimum or high_fault_both < rescue.minimum",
+    "manual_skill_review_required": true,
+    "optional_weight": 0.2,
+    "population": "deployment",
+    "profile": "remaining",
+    "rescue": {
+      "eligible": 75,
+      "minimum": 8
+    },
+    "routes": {
+      "eligible": 135,
+      "minimum": 14
+    },
+    "schema": "weighted-sft-fallback-v1",
+    "tasks": 450
+  },
+  "weighted_fallback_sha256": "ff4f1a8d4873bf31acab59e32d0fde08b365bfe18754132bb813ca72d5eb5295"
+}
