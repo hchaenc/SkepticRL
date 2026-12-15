@@ -19,6 +19,13 @@ compare it with the independent count and investigate any shortfall on the repli
 For conflicting amounts go directly to the clean replica instead."""
 
 
+def json_line(value) -> bytes:
+    # Preserve the prompt, schema and tool argument field ordering used at inference.
+    return (
+        json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
+    ).encode()
+
+
 @dataclass
 class Demonstration:
     messages: list[dict]

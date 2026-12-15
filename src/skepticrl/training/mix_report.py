@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from collections.abc import Iterable
 from math import ceil
 
 from ..benchmark import store
@@ -47,19 +48,21 @@ def _routes(rows: list[dict]) -> dict:
     return {"n": len(rows), "direct": direct, "check": len(rows) - direct}
 
 
-def _probe(size: int) -> dict:
+def summarize_mix(size: int, records: Iterable[tuple[dict, dict | None]]) -> dict:
+    """Use the same statistics on in-memory probes and serialized training examples."""
     targets = quotas(size)
     attempts = []
     weight_sums = {
         key: Counter(full=0, selective=0, weighted=0)
         for key in ("all", "optional_direct", "optional_check")
     }
-    for row, demo in screened_mix(size):
+    for row, example in records:
         attempts.append(row)
         if not row["selected"]:
             continue
-        example = demo.example(include_weighted=True)
-        assistant = [i for i, m in enumerate(demo.messages) if m["role"] == "assistant"]
+        if example is None:
+            raise ValueError("Missing selected SFT example")
+        assistant = [i for i, m in enumerate(example["messages"]) if m["role"] == "assistant"]
         for arm, weights in example["loss"].items():
             weight_sums["all"][arm] += sum(weights)
             # Only measure discretionary FIRST actions here, leaving later checks
@@ -119,7 +122,11 @@ def mix_report(target: int = TARGET, *, probe: int | None = None) -> dict:
         **_plan(targets),
     }
     if probe is not None:
-        report["probe"] = _probe(probe)
+        examples = (
+            (row, demo.example(include_weighted=True) if row["selected"] else None)
+            for row, demo in screened_mix(probe)
+        )
+        report["probe"] = summarize_mix(probe, examples)
     return report
 
 

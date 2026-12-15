@@ -5,7 +5,7 @@ An orders API returns 100 rows and no next page. All 100 rows are real. What if 
 
 [Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
 
-**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. A [120-example skill pilot](docs/skill-pilot.md) is available to regenerate locally. SFT and GRPO are planned.
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. Results below use unmodified Qwen3 weights with thinking off. Regenerate [2,000 audited training dialogues](docs/sft-corpus.md) locally on CPU. SFT and GRPO are planned.
 
 ## Key findings
 
@@ -111,7 +111,7 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 
 1. **Teacher selection** · [Audit four rule-based teachers](docs/teacher-selection.md) on 2,000 independent Train tasks. Filtering successful trajectories changes which decisions a student sees. All 40 refusals in the first 120 tasks used the same proof.
 2. **Skill demonstrations** · Run `skepticrl sft-pilot` to reproduce [120 replayed Train examples](docs/skill-pilot.md) with both refusal proofs. The pilot includes 10 direct answers. Selective masking keeps their final submissions and removes supervision on all 10 decisions to compute directly.
-3. **Mixed SFT sampling** · Run `skepticrl sft-mix --probe 120` to check the sampler on CPU. The [2,000-example rehearsal](docs/training.md#mixed-sft-sampling) retained 490 direct answers and 353 justified refusals.
+3. **Mixed SFT export** · Run `skepticrl sft-export` after the [sampling preview](docs/training.md#mixed-sft-sampling) or directly. The [corpus audit](docs/sft-corpus.md) replayed 13,311 tool calls across 2,000 dialogues, including 490 direct answers and 353 justified refusals.
 4. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
 5. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 

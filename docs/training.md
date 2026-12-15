@@ -24,7 +24,7 @@ skepticrl training-plan --mode rl --episodes 1000 --out artifacts/training/v1/rl
 | SFT candidates | 667 | 666 | 667 | 2,000 |
 | RL candidates | 832 | 115 | 53 | 1,000 |
 
-The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. The [skill pilot](skill-pilot.md) exports 120 verified demonstrations. Model training is pending.
+The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. The [skill pilot](skill-pilot.md) exports 120 verified demonstrations. The [mixed corpus](sft-corpus.md) uses fresh Train cases for 2,000 dialogues. Model training is pending.
 
 ### Balanced SFT cases
 
@@ -119,7 +119,7 @@ All variants keep identical messages in context and assign zero weight to system
 
 The last three columns sum message weights. Another 88 discretionary follow-up checks contribute to the totals. Selective masking removes direct supervision on *every* discretionary first decision, even with more direct examples. Weighted supervision is available as a fallback if the main two runs reveal poor exploration. No variant has demonstrated an advantage.
 
-- **3B.2** · Export the mixed demonstrations privately, verify the serialized calls, provenance, file hashes and proof coverage. The rehearsal produced aggregates only.
+- **3B.2** · The [private export](sft-corpus.md) passed independent replay of 2,000 dialogues and all 13,311 calls. Run `skepticrl sft-export --check` on an existing copy to revalidate provenance, file hashes, proof coverage and message weights.
 - **3B.3** · Render the pinned Qwen non-thinking template with the shared tools, recompute remaining generation tokens after each assistant turn and verify the token labels against the [evaluation limits](#evaluation-protocol). Preserve fractional weights. The current scripted feedback still shows 4,096 remaining tokens.
 - **3C** · Train Qwen3-4B LoRA for one to two epochs. Compare Full and Selective using identical trajectories, chat template, split, seed and training budget.
 

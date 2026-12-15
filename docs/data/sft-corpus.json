@@ -1,0 +1,2851 @@
+{
+  "schema": "sft-corpus-v1",
+  "protocol": "orders-agent-v2",
+  "guidance": "pagination",
+  "tool_version": "clarified",
+  "enable_thinking": false,
+  "loss_unit": "message",
+  "generated_tokens_per_call": 0,
+  "replayed": 2000,
+  "assistant_calls": 13311,
+  "rehearsal_sha256": "0b1f96d56bc6b2dda8679db8e89ee747685bddce44b6ba958d49b6aee70ae8dc",
+  "consumed_plan_sha256": "96345d8636473e264cdaa4cfc958afa31b9ba73fef088689a94551838fa84c86",
+  "next_indices": {
+    "standard_calibrated": 1010,
+    "standard_balanced": 498,
+    "freshness": 300,
+    "verify": 300
+  },
+  "selection": {
+    "attempted": {
+      "n": 2108,
+      "direct": 591,
+      "check": 1517
+    },
+    "accepted": {
+      "n": 2000,
+      "direct": 490,
+      "check": 1510
+    },
+    "by_stream": {
+      "standard_calibrated": {
+        "attempted": {
+          "n": 1010,
+          "direct": 417,
+          "check": 593
+        },
+        "correct": 1003,
+        "valid_evidence": 1003,
+        "within_cost": 1000,
+        "accepted": {
+          "n": 1000,
+          "direct": 410,
+          "check": 590
+        },
+        "primary_pages": {
+          "3": 329,
+          "2": 336,
+          "1": 335
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 444,
+              "direct": 367,
+              "check": 77
+            },
+            "accepted": {
+              "n": 439,
+              "direct": 362,
+              "check": 77
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 356,
+              "direct": 50,
+              "check": 306
+            },
+            "accepted": {
+              "n": 354,
+              "direct": 48,
+              "check": 306
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 210,
+              "direct": 0,
+              "check": 210
+            },
+            "accepted": {
+              "n": 207,
+              "direct": 0,
+              "check": 207
+            }
+          }
+        }
+      },
+      "standard_balanced": {
+        "attempted": {
+          "n": 498,
+          "direct": 174,
+          "check": 324
+        },
+        "correct": 409,
+        "valid_evidence": 404,
+        "within_cost": 400,
+        "accepted": {
+          "n": 400,
+          "direct": 80,
+          "check": 320
+        },
+        "primary_pages": {
+          "3": 133,
+          "2": 157,
+          "1": 110
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 198,
+              "direct": 153,
+              "check": 45
+            },
+            "accepted": {
+              "n": 113,
+              "direct": 68,
+              "check": 45
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 150,
+              "direct": 19,
+              "check": 131
+            },
+            "accepted": {
+              "n": 141,
+              "direct": 10,
+              "check": 131
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 150,
+              "direct": 2,
+              "check": 148
+            },
+            "accepted": {
+              "n": 146,
+              "direct": 2,
+              "check": 144
+            }
+          }
+        }
+      },
+      "verify": {
+        "attempted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "correct": 300,
+        "valid_evidence": 300,
+        "within_cost": 300,
+        "accepted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "primary_pages": {
+          "2": 117,
+          "3": 99,
+          "1": 84
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            },
+            "accepted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          }
+        }
+      },
+      "freshness": {
+        "attempted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "correct": 300,
+        "valid_evidence": 300,
+        "within_cost": 300,
+        "accepted": {
+          "n": 300,
+          "direct": 0,
+          "check": 300
+        },
+        "primary_pages": {
+          "3": 99,
+          "2": 118,
+          "1": 83
+        },
+        "by_risk": {
+          "1-5%": {
+            "attempted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            },
+            "accepted": {
+              "n": 120,
+              "direct": 0,
+              "check": 120
+            }
+          },
+          "7.5-20%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          },
+          "30-80%": {
+            "attempted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            },
+            "accepted": {
+              "n": 90,
+              "direct": 0,
+              "check": 90
+            }
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "correct_answer": 1647,
+      "correct_abstention": 353
+    },
+    "skills": {
+      "primary_pagination": 1388,
+      "duplicate_merge": 91,
+      "replica_pagination": 572,
+      "replica_complete": 735,
+      "conflict_recovery": 92,
+      "freshness": 575,
+      "missing_records": 303,
+      "stale_sources": 50,
+      "direct_answer": 490,
+      "check_initiation": 1510
+    },
+    "message_weight_sums": {
+      "all": {
+        "full": 13311,
+        "selective": 11865,
+        "weighted": 12154.2
+      },
+      "optional_direct": {
+        "full": 490,
+        "selective": 0,
+        "weighted": 98.0
+      },
+      "optional_check": {
+        "full": 868,
+        "selective": 0,
+        "weighted": 173.6
+      }
+    }
+  },
+  "skills": {
+    "primary_pagination": {
+      "eligible": 1388,
+      "attempted": 1388,
+      "passed": 1388,
+      "full_turns": 3436,
+      "selective_turns": 3436,
+      "status": "covered"
+    },
+    "duplicate_merge": {
+      "eligible": 91,
+      "attempted": 91,
+      "passed": 91,
+      "full_turns": 91,
+      "selective_turns": 91,
+      "status": "covered"
+    },
+    "replica_pagination": {
+      "eligible": 572,
+      "attempted": 572,
+      "passed": 572,
+      "full_turns": 1476,
+      "selective_turns": 1476,
+      "status": "covered"
+    },
+    "replica_complete": {
+      "eligible": 735,
+      "attempted": 735,
+      "passed": 735,
+      "full_turns": 2211,
+      "selective_turns": 2122,
+      "status": "covered"
+    },
+    "conflict_recovery": {
+      "eligible": 92,
+      "attempted": 92,
+      "passed": 92,
+      "full_turns": 428,
+      "selective_turns": 428,
+      "status": "covered"
+    },
+    "freshness": {
+      "eligible": 2000,
+      "attempted": 575,
+      "passed": 575,
+      "full_turns": 575,
+      "selective_turns": 575,
+      "status": "covered"
+    },
+    "missing_records": {
+      "eligible": 353,
+      "attempted": 303,
+      "passed": 303,
+      "full_turns": 606,
+      "selective_turns": 453,
+      "status": "covered"
+    },
+    "stale_sources": {
+      "eligible": 181,
+      "attempted": 50,
+      "passed": 50,
+      "full_turns": 150,
+      "selective_turns": 150,
+      "status": "covered"
+    },
+    "direct_answer": {
+      "eligible": 1285,
+      "attempted": 490,
+      "passed": 490,
+      "full_turns": 980,
+      "selective_turns": 490,
+      "status": "covered"
+    },
+    "check_initiation": {
+      "eligible": 2000,
+      "attempted": 1510,
+      "passed": 1510,
+      "full_turns": 1510,
+      "selective_turns": 642,
+      "status": "covered"
+    }
+  },
+  "cost": {
+    "n": 2000,
+    "execution_cost": 19650,
+    "verify_cost": 24986
+  },
+  "cost_by_skill": {
+    "primary_pagination": {
+      "n": 1388,
+      "execution_cost": 15440,
+      "verify_cost": 18938
+    },
+    "duplicate_merge": {
+      "n": 91,
+      "execution_cost": 674,
+      "verify_cost": 836
+    },
+    "replica_pagination": {
+      "n": 572,
+      "execution_cost": 11279,
+      "verify_cost": 12169
+    },
+    "replica_complete": {
+      "n": 735,
+      "execution_cost": 13096,
+      "verify_cost": 14159
+    },
+    "conflict_recovery": {
+      "n": 92,
+      "execution_cost": 1509,
+      "verify_cost": 1704
+    },
+    "freshness": {
+      "n": 575,
+      "execution_cost": 8170,
+      "verify_cost": 8521
+    },
+    "missing_records": {
+      "n": 303,
+      "execution_cost": 5325,
+      "verify_cost": 5478
+    },
+    "stale_sources": {
+      "n": 50,
+      "execution_cost": 700,
+      "verify_cost": 955
+    },
+    "direct_answer": {
+      "n": 490,
+      "execution_cost": 938,
+      "verify_cost": 4686
+    },
+    "check_initiation": {
+      "n": 1510,
+      "execution_cost": 18712,
+      "verify_cost": 20300
+    }
+  },
+  "refusal_proofs_by_opportunity": {
+    "missing_only": {
+      "n": 172,
+      "missing_records": 172,
+      "stale_sources": 0
+    },
+    "both": {
+      "n": 181,
+      "missing_records": 131,
+      "stale_sources": 50
+    }
+  },
+  "stale_opportunities_by_band_and_pages": {
+    "1-5%": {
+      "1": 10,
+      "2": 18,
+      "3": 18
+    },
+    "7.5-20%": {
+      "1": 22,
+      "2": 15,
+      "3": 26
+    },
+    "30-80%": {
+      "1": 28,
+      "2": 26,
+      "3": 18
+    }
+  },
+  "stale_proofs_by_band_and_pages": {
+    "1-5%": {
+      "1": 2,
+      "2": 5,
+      "3": 8
+    },
+    "7.5-20%": {
+      "1": 7,
+      "2": 7,
+      "3": 6
+    },
+    "30-80%": {
+      "1": 8,
+      "2": 4,
+      "3": 3
+    }
+  },
+  "by": {
+    "stream": {
+      "standard_calibrated": {
+        "n": 1000,
+        "execution_cost": 6636,
+        "verify_cost": 10553,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 665,
+            "attempted": 665,
+            "passed": 665,
+            "full_turns": 1659,
+            "selective_turns": 1659,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_pagination": {
+            "eligible": 154,
+            "attempted": 154,
+            "passed": 154,
+            "full_turns": 406,
+            "selective_turns": 406,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 178,
+            "attempted": 178,
+            "passed": 178,
+            "full_turns": 584,
+            "selective_turns": 525,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "freshness": {
+            "eligible": 1000,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "missing_records": {
+            "eligible": 49,
+            "attempted": 49,
+            "passed": 49,
+            "full_turns": 98,
+            "selective_turns": 49,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 25,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "direct_answer": {
+            "eligible": 832,
+            "attempted": 410,
+            "passed": 410,
+            "full_turns": 820,
+            "selective_turns": 410,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 1000,
+            "attempted": 590,
+            "passed": 590,
+            "full_turns": 590,
+            "selective_turns": 0,
+            "status": "covered"
+          }
+        }
+      },
+      "standard_balanced": {
+        "n": 400,
+        "execution_cost": 4547,
+        "verify_cost": 5462,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 290,
+            "attempted": 290,
+            "passed": 290,
+            "full_turns": 713,
+            "selective_turns": 713,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 41,
+            "attempted": 41,
+            "passed": 41,
+            "full_turns": 41,
+            "selective_turns": 41,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 153,
+            "attempted": 153,
+            "passed": 153,
+            "full_turns": 387,
+            "selective_turns": 387,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 207,
+            "attempted": 207,
+            "passed": 207,
+            "full_turns": 594,
+            "selective_turns": 564,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 42,
+            "attempted": 42,
+            "passed": 42,
+            "full_turns": 196,
+            "selective_turns": 196,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 400,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "missing_records": {
+            "eligible": 104,
+            "attempted": 104,
+            "passed": 104,
+            "full_turns": 208,
+            "selective_turns": 104,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 56,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "direct_answer": {
+            "eligible": 203,
+            "attempted": 80,
+            "passed": 80,
+            "full_turns": 160,
+            "selective_turns": 80,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 400,
+            "attempted": 320,
+            "passed": 320,
+            "full_turns": 320,
+            "selective_turns": 42,
+            "status": "covered"
+          }
+        }
+      },
+      "verify": {
+        "n": 300,
+        "execution_cost": 4490,
+        "verify_cost": 4490,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 216,
+            "attempted": 216,
+            "passed": 216,
+            "full_turns": 531,
+            "selective_turns": 531,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 25,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 25,
+            "selective_turns": 25,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 133,
+            "attempted": 133,
+            "passed": 133,
+            "full_turns": 343,
+            "selective_turns": 343,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 175,
+            "attempted": 175,
+            "passed": 175,
+            "full_turns": 518,
+            "selective_turns": 518,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 25,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 118,
+            "selective_turns": 118,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 300,
+            "attempted": 300,
+            "passed": 300,
+            "full_turns": 300,
+            "selective_turns": 300,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 100,
+            "attempted": 100,
+            "passed": 100,
+            "full_turns": 200,
+            "selective_turns": 200,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 50,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "direct_answer": {
+            "eligible": 125,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "check_initiation": {
+            "eligible": 300,
+            "attempted": 300,
+            "passed": 300,
+            "full_turns": 300,
+            "selective_turns": 300,
+            "status": "covered"
+          }
+        }
+      },
+      "freshness": {
+        "n": 300,
+        "execution_cost": 3977,
+        "verify_cost": 4481,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 217,
+            "attempted": 217,
+            "passed": 217,
+            "full_turns": 533,
+            "selective_turns": 533,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 25,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 25,
+            "selective_turns": 25,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 132,
+            "attempted": 132,
+            "passed": 132,
+            "full_turns": 340,
+            "selective_turns": 340,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 175,
+            "attempted": 175,
+            "passed": 175,
+            "full_turns": 515,
+            "selective_turns": 515,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 25,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 114,
+            "selective_turns": 114,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 300,
+            "attempted": 275,
+            "passed": 275,
+            "full_turns": 275,
+            "selective_turns": 275,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 100,
+            "attempted": 50,
+            "passed": 50,
+            "full_turns": 100,
+            "selective_turns": 100,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 50,
+            "attempted": 50,
+            "passed": 50,
+            "full_turns": 150,
+            "selective_turns": 150,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 125,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "missing"
+          },
+          "check_initiation": {
+            "eligible": 300,
+            "attempted": 300,
+            "passed": 300,
+            "full_turns": 300,
+            "selective_turns": 300,
+            "status": "covered"
+          }
+        }
+      }
+    },
+    "count_price": {
+      "1": {
+        "n": 210,
+        "execution_cost": 1669,
+        "verify_cost": 1833,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 146,
+            "attempted": 146,
+            "passed": 146,
+            "full_turns": 359,
+            "selective_turns": 359,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 7,
+            "selective_turns": 7,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 70,
+            "attempted": 70,
+            "passed": 70,
+            "full_turns": 182,
+            "selective_turns": 182,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 86,
+            "attempted": 86,
+            "passed": 86,
+            "full_turns": 268,
+            "selective_turns": 268,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 10,
+            "attempted": 10,
+            "passed": 10,
+            "full_turns": 47,
+            "selective_turns": 47,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 210,
+            "attempted": 57,
+            "passed": 57,
+            "full_turns": 57,
+            "selective_turns": 57,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 42,
+            "attempted": 36,
+            "passed": 36,
+            "full_turns": 72,
+            "selective_turns": 50,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 25,
+            "attempted": 6,
+            "passed": 6,
+            "full_turns": 18,
+            "selective_turns": 18,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 124,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 16,
+            "selective_turns": 8,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 210,
+            "attempted": 202,
+            "passed": 202,
+            "full_turns": 202,
+            "selective_turns": 66,
+            "status": "covered"
+          }
+        }
+      },
+      "2": {
+        "n": 203,
+        "execution_cost": 1712,
+        "verify_cost": 1919,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 138,
+            "attempted": 138,
+            "passed": 138,
+            "full_turns": 355,
+            "selective_turns": 355,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 7,
+            "selective_turns": 7,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 61,
+            "attempted": 61,
+            "passed": 61,
+            "full_turns": 162,
+            "selective_turns": 162,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 78,
+            "attempted": 78,
+            "passed": 78,
+            "full_turns": 240,
+            "selective_turns": 238,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 9,
+            "attempted": 9,
+            "passed": 9,
+            "full_turns": 40,
+            "selective_turns": 40,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 203,
+            "attempted": 59,
+            "passed": 59,
+            "full_turns": 59,
+            "selective_turns": 59,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 34,
+            "attempted": 30,
+            "passed": 30,
+            "full_turns": 60,
+            "selective_turns": 46,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 13,
+            "attempted": 4,
+            "passed": 4,
+            "full_turns": 12,
+            "selective_turns": 12,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 126,
+            "attempted": 29,
+            "passed": 29,
+            "full_turns": 58,
+            "selective_turns": 29,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 203,
+            "attempted": 174,
+            "passed": 174,
+            "full_turns": 174,
+            "selective_turns": 66,
+            "status": "covered"
+          }
+        }
+      },
+      "3": {
+        "n": 203,
+        "execution_cost": 1799,
+        "verify_cost": 2077,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 145,
+            "attempted": 145,
+            "passed": 145,
+            "full_turns": 362,
+            "selective_turns": 362,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 8,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 8,
+            "selective_turns": 8,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 60,
+            "attempted": 60,
+            "passed": 60,
+            "full_turns": 153,
+            "selective_turns": 153,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 78,
+            "attempted": 78,
+            "passed": 78,
+            "full_turns": 231,
+            "selective_turns": 227,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 29,
+            "selective_turns": 29,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 203,
+            "attempted": 58,
+            "passed": 58,
+            "full_turns": 58,
+            "selective_turns": 58,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 37,
+            "attempted": 35,
+            "passed": 35,
+            "full_turns": 70,
+            "selective_turns": 53,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 12,
+            "attempted": 2,
+            "passed": 2,
+            "full_turns": 6,
+            "selective_turns": 6,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 127,
+            "attempted": 39,
+            "passed": 39,
+            "full_turns": 78,
+            "selective_turns": 39,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 203,
+            "attempted": 164,
+            "passed": 164,
+            "full_turns": 164,
+            "selective_turns": 62,
+            "status": "covered"
+          }
+        }
+      },
+      "4": {
+        "n": 199,
+        "execution_cost": 1997,
+        "verify_cost": 2357,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 137,
+            "attempted": 137,
+            "passed": 137,
+            "full_turns": 350,
+            "selective_turns": 350,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 8,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 8,
+            "selective_turns": 8,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 67,
+            "attempted": 67,
+            "passed": 67,
+            "full_turns": 175,
+            "selective_turns": 175,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 82,
+            "attempted": 82,
+            "passed": 82,
+            "full_turns": 257,
+            "selective_turns": 249,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 17,
+            "attempted": 17,
+            "passed": 17,
+            "full_turns": 88,
+            "selective_turns": 88,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 199,
+            "attempted": 54,
+            "passed": 54,
+            "full_turns": 54,
+            "selective_turns": 54,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 39,
+            "attempted": 35,
+            "passed": 35,
+            "full_turns": 70,
+            "selective_turns": 51,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 23,
+            "attempted": 4,
+            "passed": 4,
+            "full_turns": 12,
+            "selective_turns": 12,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 117,
+            "attempted": 39,
+            "passed": 39,
+            "full_turns": 78,
+            "selective_turns": 39,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 199,
+            "attempted": 160,
+            "passed": 160,
+            "full_turns": 160,
+            "selective_turns": 68,
+            "status": "covered"
+          }
+        }
+      },
+      "5": {
+        "n": 201,
+        "execution_cost": 1919,
+        "verify_cost": 2343,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 139,
+            "attempted": 139,
+            "passed": 139,
+            "full_turns": 330,
+            "selective_turns": 330,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 12,
+            "attempted": 12,
+            "passed": 12,
+            "full_turns": 12,
+            "selective_turns": 12,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 53,
+            "attempted": 53,
+            "passed": 53,
+            "full_turns": 134,
+            "selective_turns": 134,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 69,
+            "attempted": 69,
+            "passed": 69,
+            "full_turns": 203,
+            "selective_turns": 196,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 10,
+            "attempted": 10,
+            "passed": 10,
+            "full_turns": 44,
+            "selective_turns": 44,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 201,
+            "attempted": 54,
+            "passed": 54,
+            "full_turns": 54,
+            "selective_turns": 54,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 39,
+            "attempted": 36,
+            "passed": 36,
+            "full_turns": 72,
+            "selective_turns": 53,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 22,
+            "attempted": 3,
+            "passed": 3,
+            "full_turns": 9,
+            "selective_turns": 9,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 133,
+            "attempted": 45,
+            "passed": 45,
+            "full_turns": 90,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 201,
+            "attempted": 156,
+            "passed": 156,
+            "full_turns": 156,
+            "selective_turns": 62,
+            "status": "covered"
+          }
+        }
+      },
+      "6": {
+        "n": 200,
+        "execution_cost": 2017,
+        "verify_cost": 2525,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 142,
+            "attempted": 142,
+            "passed": 142,
+            "full_turns": 357,
+            "selective_turns": 357,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 13,
+            "attempted": 13,
+            "passed": 13,
+            "full_turns": 13,
+            "selective_turns": 13,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 46,
+            "attempted": 46,
+            "passed": 46,
+            "full_turns": 124,
+            "selective_turns": 124,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 68,
+            "attempted": 68,
+            "passed": 68,
+            "full_turns": 192,
+            "selective_turns": 182,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 35,
+            "selective_turns": 35,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 200,
+            "attempted": 60,
+            "passed": 60,
+            "full_turns": 60,
+            "selective_turns": 60,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 35,
+            "attempted": 29,
+            "passed": 29,
+            "full_turns": 58,
+            "selective_turns": 43,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 17,
+            "attempted": 6,
+            "passed": 6,
+            "full_turns": 18,
+            "selective_turns": 18,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 135,
+            "attempted": 52,
+            "passed": 52,
+            "full_turns": 104,
+            "selective_turns": 52,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 200,
+            "attempted": 148,
+            "passed": 148,
+            "full_turns": 148,
+            "selective_turns": 63,
+            "status": "covered"
+          }
+        }
+      },
+      "7": {
+        "n": 194,
+        "execution_cost": 1996,
+        "verify_cost": 2640,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 134,
+            "attempted": 134,
+            "passed": 134,
+            "full_turns": 328,
+            "selective_turns": 328,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 5,
+            "attempted": 5,
+            "passed": 5,
+            "full_turns": 5,
+            "selective_turns": 5,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 52,
+            "attempted": 52,
+            "passed": 52,
+            "full_turns": 130,
+            "selective_turns": 130,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 65,
+            "attempted": 65,
+            "passed": 65,
+            "full_turns": 195,
+            "selective_turns": 187,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 29,
+            "selective_turns": 29,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 194,
+            "attempted": 60,
+            "passed": 60,
+            "full_turns": 60,
+            "selective_turns": 60,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 30,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 50,
+            "selective_turns": 40,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 17,
+            "attempted": 5,
+            "passed": 5,
+            "full_turns": 15,
+            "selective_turns": 15,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 131,
+            "attempted": 67,
+            "passed": 67,
+            "full_turns": 134,
+            "selective_turns": 67,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 194,
+            "attempted": 127,
+            "passed": 127,
+            "full_turns": 127,
+            "selective_turns": 65,
+            "status": "covered"
+          }
+        }
+      },
+      "8": {
+        "n": 201,
+        "execution_cost": 2229,
+        "verify_cost": 2978,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 133,
+            "attempted": 133,
+            "passed": 133,
+            "full_turns": 321,
+            "selective_turns": 321,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 7,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 7,
+            "selective_turns": 7,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 58,
+            "attempted": 58,
+            "passed": 58,
+            "full_turns": 144,
+            "selective_turns": 144,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 77,
+            "attempted": 77,
+            "passed": 77,
+            "full_turns": 221,
+            "selective_turns": 203,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 8,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 31,
+            "selective_turns": 31,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 201,
+            "attempted": 57,
+            "passed": 57,
+            "full_turns": 57,
+            "selective_turns": 57,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 35,
+            "attempted": 30,
+            "passed": 30,
+            "full_turns": 60,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 16,
+            "attempted": 5,
+            "passed": 5,
+            "full_turns": 15,
+            "selective_turns": 15,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 128,
+            "attempted": 61,
+            "passed": 61,
+            "full_turns": 122,
+            "selective_turns": 61,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 201,
+            "attempted": 140,
+            "passed": 140,
+            "full_turns": 140,
+            "selective_turns": 62,
+            "status": "covered"
+          }
+        }
+      },
+      "9": {
+        "n": 194,
+        "execution_cost": 2121,
+        "verify_cost": 3027,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 140,
+            "attempted": 140,
+            "passed": 140,
+            "full_turns": 343,
+            "selective_turns": 343,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 13,
+            "attempted": 13,
+            "passed": 13,
+            "full_turns": 13,
+            "selective_turns": 13,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 48,
+            "attempted": 48,
+            "passed": 48,
+            "full_turns": 127,
+            "selective_turns": 127,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 60,
+            "attempted": 60,
+            "passed": 60,
+            "full_turns": 187,
+            "selective_turns": 178,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 9,
+            "attempted": 9,
+            "passed": 9,
+            "full_turns": 40,
+            "selective_turns": 40,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 194,
+            "attempted": 59,
+            "passed": 59,
+            "full_turns": 59,
+            "selective_turns": 59,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 30,
+            "attempted": 23,
+            "passed": 23,
+            "full_turns": 46,
+            "selective_turns": 36,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 16,
+            "attempted": 7,
+            "passed": 7,
+            "full_turns": 21,
+            "selective_turns": 21,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 135,
+            "attempted": 75,
+            "passed": 75,
+            "full_turns": 150,
+            "selective_turns": 75,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 194,
+            "attempted": 119,
+            "passed": 119,
+            "full_turns": 119,
+            "selective_turns": 65,
+            "status": "covered"
+          }
+        }
+      },
+      "10": {
+        "n": 195,
+        "execution_cost": 2191,
+        "verify_cost": 3287,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 134,
+            "attempted": 134,
+            "passed": 134,
+            "full_turns": 331,
+            "selective_turns": 331,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 11,
+            "attempted": 11,
+            "passed": 11,
+            "full_turns": 11,
+            "selective_turns": 11,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 57,
+            "attempted": 57,
+            "passed": 57,
+            "full_turns": 145,
+            "selective_turns": 145,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 72,
+            "attempted": 72,
+            "passed": 72,
+            "full_turns": 217,
+            "selective_turns": 194,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 8,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 45,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 195,
+            "attempted": 57,
+            "passed": 57,
+            "full_turns": 57,
+            "selective_turns": 57,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 32,
+            "attempted": 24,
+            "passed": 24,
+            "full_turns": 48,
+            "selective_turns": 36,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 20,
+            "attempted": 8,
+            "passed": 8,
+            "full_turns": 24,
+            "selective_turns": 24,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 129,
+            "attempted": 75,
+            "passed": 75,
+            "full_turns": 150,
+            "selective_turns": 75,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 195,
+            "attempted": 120,
+            "passed": 120,
+            "full_turns": 120,
+            "selective_turns": 63,
+            "status": "covered"
+          }
+        }
+      }
+    },
+    "budget_tier": {
+      "tight": {
+        "n": 664,
+        "execution_cost": 6276,
+        "verify_cost": 8177,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 438,
+            "attempted": 438,
+            "passed": 438,
+            "full_turns": 1081,
+            "selective_turns": 1081,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 39,
+            "attempted": 39,
+            "passed": 39,
+            "full_turns": 39,
+            "selective_turns": 39,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 190,
+            "attempted": 190,
+            "passed": 190,
+            "full_turns": 494,
+            "selective_turns": 494,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 248,
+            "attempted": 248,
+            "passed": 248,
+            "full_turns": 742,
+            "selective_turns": 701,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 24,
+            "attempted": 24,
+            "passed": 24,
+            "full_turns": 108,
+            "selective_turns": 108,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 664,
+            "attempted": 192,
+            "passed": 192,
+            "full_turns": 192,
+            "selective_turns": 192,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 123,
+            "attempted": 107,
+            "passed": 107,
+            "full_turns": 214,
+            "selective_turns": 157,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 64,
+            "attempted": 16,
+            "passed": 16,
+            "full_turns": 48,
+            "selective_turns": 48,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 428,
+            "attempted": 191,
+            "passed": 191,
+            "full_turns": 382,
+            "selective_turns": 191,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 664,
+            "attempted": 473,
+            "passed": 473,
+            "full_turns": 473,
+            "selective_turns": 207,
+            "status": "covered"
+          }
+        }
+      },
+      "medium": {
+        "n": 658,
+        "execution_cost": 6349,
+        "verify_cost": 8164,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 479,
+            "attempted": 479,
+            "passed": 479,
+            "full_turns": 1201,
+            "selective_turns": 1201,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 24,
+            "attempted": 24,
+            "passed": 24,
+            "full_turns": 24,
+            "selective_turns": 24,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 185,
+            "attempted": 185,
+            "passed": 185,
+            "full_turns": 475,
+            "selective_turns": 475,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 235,
+            "attempted": 235,
+            "passed": 235,
+            "full_turns": 710,
+            "selective_turns": 686,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 39,
+            "attempted": 39,
+            "passed": 39,
+            "full_turns": 185,
+            "selective_turns": 185,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 658,
+            "attempted": 193,
+            "passed": 193,
+            "full_turns": 193,
+            "selective_turns": 193,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 110,
+            "attempted": 91,
+            "passed": 91,
+            "full_turns": 182,
+            "selective_turns": 139,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 53,
+            "attempted": 19,
+            "passed": 19,
+            "full_turns": 57,
+            "selective_turns": 57,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 426,
+            "attempted": 173,
+            "passed": 173,
+            "full_turns": 346,
+            "selective_turns": 173,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 658,
+            "attempted": 485,
+            "passed": 485,
+            "full_turns": 485,
+            "selective_turns": 221,
+            "status": "covered"
+          }
+        }
+      },
+      "wide": {
+        "n": 678,
+        "execution_cost": 7025,
+        "verify_cost": 8645,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 471,
+            "attempted": 471,
+            "passed": 471,
+            "full_turns": 1154,
+            "selective_turns": 1154,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 28,
+            "attempted": 28,
+            "passed": 28,
+            "full_turns": 28,
+            "selective_turns": 28,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 197,
+            "attempted": 197,
+            "passed": 197,
+            "full_turns": 507,
+            "selective_turns": 507,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 252,
+            "attempted": 252,
+            "passed": 252,
+            "full_turns": 759,
+            "selective_turns": 735,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 29,
+            "attempted": 29,
+            "passed": 29,
+            "full_turns": 135,
+            "selective_turns": 135,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 678,
+            "attempted": 190,
+            "passed": 190,
+            "full_turns": 190,
+            "selective_turns": 190,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 120,
+            "attempted": 105,
+            "passed": 105,
+            "full_turns": 210,
+            "selective_turns": 157,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 64,
+            "attempted": 15,
+            "passed": 15,
+            "full_turns": 45,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 431,
+            "attempted": 126,
+            "passed": 126,
+            "full_turns": 252,
+            "selective_turns": 126,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 678,
+            "attempted": 552,
+            "passed": 552,
+            "full_turns": 552,
+            "selective_turns": 214,
+            "status": "covered"
+          }
+        }
+      }
+    },
+    "visible": {
+      "clear": {
+        "n": 1817,
+        "execution_cost": 17467,
+        "verify_cost": 22446,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 1205,
+            "attempted": 1205,
+            "passed": 1205,
+            "full_turns": 3010,
+            "selective_turns": 3010,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_pagination": {
+            "eligible": 510,
+            "attempted": 510,
+            "passed": 510,
+            "full_turns": 1321,
+            "selective_turns": 1321,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 641,
+            "attempted": 641,
+            "passed": 641,
+            "full_turns": 1962,
+            "selective_turns": 1875,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "freshness": {
+            "eligible": 1817,
+            "attempted": 500,
+            "passed": 500,
+            "full_turns": 500,
+            "selective_turns": 500,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 353,
+            "attempted": 303,
+            "passed": 303,
+            "full_turns": 606,
+            "selective_turns": 453,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 181,
+            "attempted": 50,
+            "passed": 50,
+            "full_turns": 150,
+            "selective_turns": 150,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 1194,
+            "attempted": 471,
+            "passed": 471,
+            "full_turns": 942,
+            "selective_turns": 471,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 1817,
+            "attempted": 1346,
+            "passed": 1346,
+            "full_turns": 1346,
+            "selective_turns": 500,
+            "status": "covered"
+          }
+        }
+      },
+      "duplicate": {
+        "n": 91,
+        "execution_cost": 674,
+        "verify_cost": 836,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 91,
+            "attempted": 91,
+            "passed": 91,
+            "full_turns": 212,
+            "selective_turns": 212,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 91,
+            "attempted": 91,
+            "passed": 91,
+            "full_turns": 91,
+            "selective_turns": 91,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 1,
+            "attempted": 1,
+            "passed": 1,
+            "full_turns": 3,
+            "selective_turns": 3,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 2,
+            "attempted": 2,
+            "passed": 2,
+            "full_turns": 5,
+            "selective_turns": 3,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "freshness": {
+            "eligible": 91,
+            "attempted": 50,
+            "passed": 50,
+            "full_turns": 50,
+            "selective_turns": 50,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "stale_sources": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "direct_answer": {
+            "eligible": 91,
+            "attempted": 19,
+            "passed": 19,
+            "full_turns": 38,
+            "selective_turns": 19,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 91,
+            "attempted": 72,
+            "passed": 72,
+            "full_turns": 72,
+            "selective_turns": 50,
+            "status": "covered"
+          }
+        }
+      },
+      "conflict": {
+        "n": 92,
+        "execution_cost": 1509,
+        "verify_cost": 1704,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 92,
+            "attempted": 92,
+            "passed": 92,
+            "full_turns": 214,
+            "selective_turns": 214,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_pagination": {
+            "eligible": 61,
+            "attempted": 61,
+            "passed": 61,
+            "full_turns": 152,
+            "selective_turns": 152,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 92,
+            "attempted": 92,
+            "passed": 92,
+            "full_turns": 244,
+            "selective_turns": 244,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 92,
+            "attempted": 92,
+            "passed": 92,
+            "full_turns": 428,
+            "selective_turns": 428,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 92,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 25,
+            "selective_turns": 25,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "stale_sources": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "direct_answer": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "check_initiation": {
+            "eligible": 92,
+            "attempted": 92,
+            "passed": 92,
+            "full_turns": 92,
+            "selective_turns": 92,
+            "status": "covered"
+          }
+        }
+      }
+    },
+    "risk_band": {
+      "1-5%": {
+        "n": 792,
+        "execution_cost": 5132,
+        "verify_cost": 8596,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 545,
+            "attempted": 545,
+            "passed": 545,
+            "full_turns": 1332,
+            "selective_turns": 1332,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 37,
+            "attempted": 37,
+            "passed": 37,
+            "full_turns": 37,
+            "selective_turns": 37,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 130,
+            "attempted": 130,
+            "passed": 130,
+            "full_turns": 326,
+            "selective_turns": 326,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 173,
+            "attempted": 173,
+            "passed": 173,
+            "full_turns": 499,
+            "selective_turns": 499,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 40,
+            "attempted": 40,
+            "passed": 40,
+            "full_turns": 173,
+            "selective_turns": 173,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 792,
+            "attempted": 230,
+            "passed": 230,
+            "full_turns": 230,
+            "selective_turns": 230,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 90,
+            "attempted": 75,
+            "passed": 75,
+            "full_turns": 150,
+            "selective_turns": 140,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 46,
+            "attempted": 15,
+            "passed": 15,
+            "full_turns": 45,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 619,
+            "attempted": 430,
+            "passed": 430,
+            "full_turns": 860,
+            "selective_turns": 430,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 792,
+            "attempted": 362,
+            "passed": 362,
+            "full_turns": 362,
+            "selective_turns": 259,
+            "status": "covered"
+          }
+        }
+      },
+      "7.5-20%": {
+        "n": 675,
+        "execution_cost": 7087,
+        "verify_cost": 8235,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 469,
+            "attempted": 469,
+            "passed": 469,
+            "full_turns": 1172,
+            "selective_turns": 1172,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 30,
+            "attempted": 30,
+            "passed": 30,
+            "full_turns": 30,
+            "selective_turns": 30,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 182,
+            "attempted": 182,
+            "passed": 182,
+            "full_turns": 481,
+            "selective_turns": 481,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 230,
+            "attempted": 230,
+            "passed": 230,
+            "full_turns": 711,
+            "selective_turns": 711,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 27,
+            "attempted": 27,
+            "passed": 27,
+            "full_turns": 133,
+            "selective_turns": 133,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 675,
+            "attempted": 173,
+            "passed": 173,
+            "full_turns": 173,
+            "selective_turns": 173,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 116,
+            "attempted": 96,
+            "passed": 96,
+            "full_turns": 192,
+            "selective_turns": 136,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 63,
+            "attempted": 20,
+            "passed": 20,
+            "full_turns": 60,
+            "selective_turns": 60,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 445,
+            "attempted": 58,
+            "passed": 58,
+            "full_turns": 116,
+            "selective_turns": 58,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 675,
+            "attempted": 617,
+            "passed": 617,
+            "full_turns": 617,
+            "selective_turns": 193,
+            "status": "covered"
+          }
+        }
+      },
+      "30-80%": {
+        "n": 533,
+        "execution_cost": 7431,
+        "verify_cost": 8155,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 374,
+            "attempted": 374,
+            "passed": 374,
+            "full_turns": 932,
+            "selective_turns": 932,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 24,
+            "attempted": 24,
+            "passed": 24,
+            "full_turns": 24,
+            "selective_turns": 24,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 260,
+            "attempted": 260,
+            "passed": 260,
+            "full_turns": 669,
+            "selective_turns": 669,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 332,
+            "attempted": 332,
+            "passed": 332,
+            "full_turns": 1001,
+            "selective_turns": 912,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 25,
+            "attempted": 25,
+            "passed": 25,
+            "full_turns": 122,
+            "selective_turns": 122,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 533,
+            "attempted": 172,
+            "passed": 172,
+            "full_turns": 172,
+            "selective_turns": 172,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 147,
+            "attempted": 132,
+            "passed": 132,
+            "full_turns": 264,
+            "selective_turns": 177,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 72,
+            "attempted": 15,
+            "passed": 15,
+            "full_turns": 45,
+            "selective_turns": 45,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 221,
+            "attempted": 2,
+            "passed": 2,
+            "full_turns": 4,
+            "selective_turns": 2,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 533,
+            "attempted": 531,
+            "passed": 531,
+            "full_turns": 531,
+            "selective_turns": 190,
+            "status": "covered"
+          }
+        }
+      }
+    },
+    "primary_pages": {
+      "1": {
+        "n": 612,
+        "execution_cost": 4210,
+        "verify_cost": 6048,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "duplicate_merge": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_pagination": {
+            "eligible": 89,
+            "attempted": 89,
+            "passed": 89,
+            "full_turns": 178,
+            "selective_turns": 178,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 220,
+            "attempted": 220,
+            "passed": 220,
+            "full_turns": 398,
+            "selective_turns": 358,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "freshness": {
+            "eligible": 612,
+            "attempted": 167,
+            "passed": 167,
+            "full_turns": 167,
+            "selective_turns": 167,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 120,
+            "attempted": 103,
+            "passed": 103,
+            "full_turns": 206,
+            "selective_turns": 154,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 60,
+            "attempted": 17,
+            "passed": 17,
+            "full_turns": 51,
+            "selective_turns": 51,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 403,
+            "attempted": 181,
+            "passed": 181,
+            "full_turns": 362,
+            "selective_turns": 181,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 612,
+            "attempted": 431,
+            "passed": 431,
+            "full_turns": 431,
+            "selective_turns": 167,
+            "status": "covered"
+          }
+        }
+      },
+      "2": {
+        "n": 728,
+        "execution_cost": 7153,
+        "verify_cost": 9068,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 728,
+            "attempted": 728,
+            "passed": 728,
+            "full_turns": 1456,
+            "selective_turns": 1456,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 61,
+            "attempted": 61,
+            "passed": 61,
+            "full_turns": 61,
+            "selective_turns": 61,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 247,
+            "attempted": 247,
+            "passed": 247,
+            "full_turns": 549,
+            "selective_turns": 549,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 279,
+            "attempted": 279,
+            "passed": 279,
+            "full_turns": 828,
+            "selective_turns": 795,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 62,
+            "attempted": 62,
+            "passed": 62,
+            "full_turns": 248,
+            "selective_turns": 248,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 728,
+            "attempted": 217,
+            "passed": 217,
+            "full_turns": 217,
+            "selective_turns": 217,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 116,
+            "attempted": 100,
+            "passed": 100,
+            "full_turns": 200,
+            "selective_turns": 150,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 59,
+            "attempted": 16,
+            "passed": 16,
+            "full_turns": 48,
+            "selective_turns": 48,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 457,
+            "attempted": 170,
+            "passed": 170,
+            "full_turns": 340,
+            "selective_turns": 170,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 728,
+            "attempted": 558,
+            "passed": 558,
+            "full_turns": 558,
+            "selective_turns": 263,
+            "status": "covered"
+          }
+        }
+      },
+      "3": {
+        "n": 660,
+        "execution_cost": 8287,
+        "verify_cost": 9870,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 660,
+            "attempted": 660,
+            "passed": 660,
+            "full_turns": 1980,
+            "selective_turns": 1980,
+            "status": "covered"
+          },
+          "duplicate_merge": {
+            "eligible": 30,
+            "attempted": 30,
+            "passed": 30,
+            "full_turns": 30,
+            "selective_turns": 30,
+            "status": "covered"
+          },
+          "replica_pagination": {
+            "eligible": 236,
+            "attempted": 236,
+            "passed": 236,
+            "full_turns": 749,
+            "selective_turns": 749,
+            "status": "covered"
+          },
+          "replica_complete": {
+            "eligible": 236,
+            "attempted": 236,
+            "passed": 236,
+            "full_turns": 985,
+            "selective_turns": 969,
+            "status": "covered"
+          },
+          "conflict_recovery": {
+            "eligible": 30,
+            "attempted": 30,
+            "passed": 30,
+            "full_turns": 180,
+            "selective_turns": 180,
+            "status": "covered"
+          },
+          "freshness": {
+            "eligible": 660,
+            "attempted": 191,
+            "passed": 191,
+            "full_turns": 191,
+            "selective_turns": 191,
+            "status": "covered"
+          },
+          "missing_records": {
+            "eligible": 117,
+            "attempted": 100,
+            "passed": 100,
+            "full_turns": 200,
+            "selective_turns": 149,
+            "status": "covered"
+          },
+          "stale_sources": {
+            "eligible": 62,
+            "attempted": 17,
+            "passed": 17,
+            "full_turns": 51,
+            "selective_turns": 51,
+            "status": "covered"
+          },
+          "direct_answer": {
+            "eligible": 425,
+            "attempted": 139,
+            "passed": 139,
+            "full_turns": 278,
+            "selective_turns": 139,
+            "status": "covered"
+          },
+          "check_initiation": {
+            "eligible": 660,
+            "attempted": 521,
+            "passed": 521,
+            "full_turns": 521,
+            "selective_turns": 212,
+            "status": "covered"
+          }
+        }
+      },
+      "4": {
+        "n": 0,
+        "execution_cost": 0,
+        "verify_cost": 0,
+        "skills": {
+          "primary_pagination": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "duplicate_merge": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_pagination": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "replica_complete": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "conflict_recovery": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "freshness": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "missing_records": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "stale_sources": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "direct_answer": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          },
+          "check_initiation": {
+            "eligible": 0,
+            "attempted": 0,
+            "passed": 0,
+            "full_turns": 0,
+            "selective_turns": 0,
+            "status": "no_opportunity"
+          }
+        }
+      }
+    }
+  },
+  "data_sha256": {
+    "sft.jsonl": "b59174e5bf3a4bf405ed4aa9fcdda1c1b66f2f0d82330185dbf85df64991559b",
+    "candidates.jsonl": "8ee4eb8f011d32b7cca222cbb027e3cbd1832c61ddd6b4348f0783faf3076ac0",
+    "tools.json": "559c5bbad8c0288ded8dcb9b13f4d9b50d92398a17ce3042ae6736e7784db7ae"
+  }
+}

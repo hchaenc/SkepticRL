@@ -11,6 +11,7 @@ from ..agents.schemas import tools_for
 from ..benchmark import store
 from ..scenario import RISK_GRID
 from .coverage import BANDS, register_prefixes, summarize
+from .dialogue import json_line
 from .sampling import plan_cases
 from .screening import screen
 
@@ -31,13 +32,6 @@ def _cases():
         store.check_isolation({"sft": plan})
         for line in store._audit(plan).splitlines():
             yield json.loads(line)
-
-
-def _line(value) -> bytes:
-    # Preserve the prompt, schema and tool argument field ordering used at inference.
-    return (
-        json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
-    ).encode()
 
 
 def _slots(initial):
@@ -77,7 +71,7 @@ def _collect():
             if any("error" in s["observation"] for s in demo.trace):
                 raise ValueError("Selected demonstration contains a failed call")
             register_prefixes(prefixes, demo)
-            line = _line(demo.example())
+            line = json_line(demo.example())
             row.update(example_index=len(examples), example_sha256=store.digest(line))
             quota[bucket] -= 1
             examples.append(line)
@@ -109,8 +103,8 @@ def _collect():
     }
     return {
         "sft.jsonl": b"".join(examples),
-        "candidates.jsonl": b"".join(_line(r) for r in rows),
-        "tools.json": _line(tools_for("clarified")),
+        "candidates.jsonl": b"".join(json_line(r) for r in rows),
+        "tools.json": json_line(tools_for("clarified")),
         "report.json": (json.dumps(report, indent=2, allow_nan=False) + "\n").encode(),
     }, report["protocol"].copy()
 
