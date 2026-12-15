@@ -120,8 +120,8 @@ All variants keep identical messages in context and assign zero weight to system
 The last three columns sum message weights. Another 88 discretionary follow-up checks contribute to the totals. Selective masking removes direct supervision on *every* discretionary first decision, even with more direct examples. Weighted supervision is available as a fallback if the main two runs reveal poor exploration. No variant has demonstrated an advantage.
 
 - **3B.2** · The [private export](sft-corpus.md) passed independent replay of 2,000 dialogues and all 13,311 calls. Run `skepticrl sft-export --check` on an existing copy to revalidate provenance, file hashes, proof coverage and message weights.
-- **3B.3** · Render the pinned Qwen non-thinking template with the shared tools, recompute remaining generation tokens after each assistant turn and verify the token labels against the [evaluation limits](#evaluation-protocol). Preserve fractional weights. The current scripted feedback still shows 4,096 remaining tokens.
-- **3C** · Train Qwen3-4B LoRA for one to two epochs. Compare Full and Selective using identical trajectories, chat template, split, seed and training budget.
+- **3B.3** · [Qwen3-4B tokenization](sft-tokens.md) verified 13,311 generation prefixes and all three loss masks. The separate export updates 11,311 tool replies. Run `skepticrl sft-tokenize --check` to reproduce it offline.
+- **3C** · Train Qwen3-4B LoRA for one to two epochs. Allow 5,120 positions with dynamic padding to cover the longest 5,015-token input and target. Compare Full and Selective using identical trajectories, chat template, split, seed and training budget.
 
 ### 3D · Check readiness for GRPO
 

@@ -112,8 +112,9 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 1. **Teacher selection** · [Audit four rule-based teachers](docs/teacher-selection.md) on 2,000 independent Train tasks. Filtering successful trajectories changes which decisions a student sees. All 40 refusals in the first 120 tasks used the same proof.
 2. **Skill demonstrations** · Run `skepticrl sft-pilot` to reproduce [120 replayed Train examples](docs/skill-pilot.md) with both refusal proofs. The pilot includes 10 direct answers. Selective masking keeps their final submissions and removes supervision on all 10 decisions to compute directly.
 3. **Mixed SFT export** · Run `skepticrl sft-export` after the [sampling preview](docs/training.md#mixed-sft-sampling) or directly. The [corpus audit](docs/sft-corpus.md) replayed 13,311 tool calls across 2,000 dialogues, including 490 direct answers and 353 justified refusals.
-4. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
-5. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
+4. **Training inputs** · [Tokenize with Qwen3-4B](docs/sft-tokens.md) on CPU. All 13,311 targets fit the serving limits. The longest training sequence spans 5,015 tokens. The exporter verifies dynamic token budgets and three loss masks.
+5. **Supervised fine-tuning (SFT)** · Teach pagination, evidence use, conflict recovery and abstention. Compare full action supervision with selective loss masking. Check eight rollouts per task for diversity before RL.
+6. **Group Relative Policy Optimization (GRPO)** · Learn when extra evidence is worth its price on risk-calibrated tasks. Measure the gain over the same SFT checkpoint and the remaining utility gap to Adaptive+. [Evaluation plan and limitations](docs/training.md#evaluation-protocol).
 
 ## Skeptic-Bench v0.1
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `skepticrl sft-tokenize` for [offline Qwen3-4B training inputs](docs/sft-tokens.md). Recalculate remaining tokens after every action and verify Full, Selective and Weighted targets.
 - Add `skepticrl sft-export` to build and independently replay [2,000 mixed Train demonstrations](docs/sft-corpus.md). Keep dialogues and per-task audit records local.
 - Add `skepticrl sft-mix` for [mixed SFT sampling](docs/training.md#mixed-sft-sampling), quota checks and an offline comparison of message weights. Preserve the original pilot export.
 - Add `skepticrl sft-pilot` and `--check` to generate and replay [120 Train demonstrations](docs/skill-pilot.md). Report skill coverage, selection effects and both message-level loss masks. Only aggregates ship with the source.

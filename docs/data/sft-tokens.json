@@ -1,0 +1,78 @@
+{
+  "schema": "sft-tokens-v1",
+  "source_manifest_sha256": "25b689259b2868bc86076c707f90504e7e98a043851fa2b8fe3be0c943e9291c",
+  "model": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "enable_thinking": false,
+  "tokenizer_sha256": {
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "libraries": {
+    "transformers": "4.57.3",
+    "tokenizers": "0.22.1",
+    "jinja2": "3.1.6"
+  },
+  "eos_token_id": 151645,
+  "limits": {
+    "turn": 512,
+    "episode": 4096,
+    "calls": 20,
+    "context": 16384
+  },
+  "dialogues": 2000,
+  "assistant_calls": 13311,
+  "updated_tool_replies": 11311,
+  "optional_calls": 1446,
+  "optional_tokens": 80075,
+  "prompt_tokens_per_call": {
+    "min": 1973,
+    "p50": 2748,
+    "p95": 4153,
+    "max": 4948,
+    "total": 37715040
+  },
+  "generated_tokens_per_call": {
+    "min": 20,
+    "p50": 66,
+    "p95": 77,
+    "max": 78,
+    "total": 698417
+  },
+  "generated_tokens_per_episode": {
+    "min": 130,
+    "p50": 318,
+    "p95": 629,
+    "max": 774,
+    "total": 698417
+  },
+  "sequence_tokens": {
+    "min": 2039,
+    "p50": 2809,
+    "p95": 4201,
+    "max": 5015,
+    "total": 38413457
+  },
+  "max_prompt_plus_allowance": 5460,
+  "arms": {
+    "full": {
+      "supervised_turns": 13311,
+      "labeled_tokens": 698417,
+      "token_weight_sum": 698417
+    },
+    "selective": {
+      "supervised_turns": 11865,
+      "labeled_tokens": 618342,
+      "token_weight_sum": 618342
+    },
+    "weighted": {
+      "supervised_turns": 13311,
+      "labeled_tokens": 698417,
+      "token_weight_sum": 634357.0
+    }
+  },
+  "data_sha256": {
+    "messages.jsonl": "45ca7da06dfad6524f984a9f4ee50a193440f78511a923cb889ca95a270467bb",
+    "tokens.jsonl": "43dca428fa2b742d3c777cba7c276c8c357f55353d9906134dd2978bb52934e0"
+  }
+}
