@@ -21,6 +21,7 @@ from .models.base import BackendError
 from .policies import POLICIES, run_policy
 from .scenario import DEFAULT_PENALTY, FAULTS, OPS, SLACK
 from .training.corpus import add_export_command, export_command
+from .training.freeze import add_freeze_command, freeze_command
 from .training.mix_report import add_mix_command, mix_command
 from .training.pilot import add_pilot_command, pilot_command
 from .training.plan import add_training_command, training_command
@@ -160,6 +161,7 @@ def main():
     add_mix_command(commands)
     add_export_command(commands)
     add_tokenize_command(commands)
+    add_freeze_command(commands)
     args = parser.parse_args()
     try:
         if args.command == "demo":
@@ -182,6 +184,8 @@ def main():
             pagination_command(args)
         elif args.command == "reference-report":
             reference_command(args)
+        elif args.command == "sft-freeze":
+            freeze_command(args)
         elif args.command == "sft-tokenize":
             tokenize_command(args)
         elif args.command == "sft-export":

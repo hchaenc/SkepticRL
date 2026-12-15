@@ -65,6 +65,8 @@ All three keep the 1,647 submissions and 353 refusals. The 1,446 discretionary c
 
 ## Private files and trainer contract
 
+The example below inspects the entire export, including holdout dialogues. **For training**, use the [frozen split and aligned update loader](sft-protocol.md#matched-updates) to keep validation examples out of optimizer updates.
+
 The ignored directory `artifacts/training/v1/qwen3-4b-tokens/` contains four files.
 
 | File | Contents |

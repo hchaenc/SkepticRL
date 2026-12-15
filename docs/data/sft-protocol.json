@@ -1,0 +1,239 @@
+{
+  "alignment": {
+    "arms": [
+      "full",
+      "selective"
+    ],
+    "checkpoint": {
+      "candidates": "end of every epoch",
+      "minimize": "val_loss_required",
+      "tie_break": "earliest epoch"
+    },
+    "dialogues_per_update": 16,
+    "drop_last": false,
+    "epochs": 2,
+    "final_group_size": 12,
+    "first_dialogue_index": 0,
+    "first_epoch": 1,
+    "first_update": 1,
+    "normalization": "sum weighted target NLL / sum target weights over one update",
+    "order": "ascending SHA-256 of UTF-8 {seed}:{epoch}:{index}",
+    "primary_comparison_update": 238,
+    "reserve": "weighted",
+    "seed": 42,
+    "shared": [
+      "initial_adapter_weights",
+      "optimizer",
+      "learning_rate_schedule",
+      "data_order"
+    ],
+    "updates": 238,
+    "updates_per_epoch": 119,
+    "val_targets_sha256": "bea3084c8e0c3229179777355e0db859a679086b6d42742ec32d5da87aa6f4f3",
+    "validation": {
+      "loss": "unweighted mean NLL per target token including EOS",
+      "optional": "selective weight 0",
+      "required": "selective weight 1",
+      "subsets": [
+        "all",
+        "required",
+        "optional"
+      ]
+    }
+  },
+  "corpus_manifest_sha256": "25b689259b2868bc86076c707f90504e7e98a043851fa2b8fe3be0c943e9291c",
+  "e5": {
+    "bootstrap": {
+      "draws": 1000,
+      "paired": true,
+      "percentiles": [
+        2.5,
+        97.5
+      ],
+      "seed": 42,
+      "whole_triplets": true,
+      "within_track": true
+    },
+    "checkpoints": [
+      "base",
+      "sft-full",
+      "sft-selective",
+      "grpo"
+    ],
+    "conditions": [
+      "baseline",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "dataset": {
+      "sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
+      "split": "test",
+      "version": "v0.1"
+    },
+    "deployment_per_risk": 10,
+    "enable_thinking": false,
+    "episodes_per_checkpoint": 1100,
+    "format_retries": 2,
+    "guidance": "pagination",
+    "interface_sha256": {
+      "A": "234522cdd85019c18b7a9dba275403704630961e06f34c2c9b2307c66c03cb4a",
+      "B": "54a2cb8db61f6295337092e6066af3ff90fc206775eb822fcb9ea250bff806c3",
+      "C": "5b87ef6c8b285c13bdb5b46fa45eb3e28d9baf9a97a8d0cd3d201909b513bf6d",
+      "D": "c40c4b6013d04d9b5f31107c8b4262455bfd5d70c2391c288f4662e930b44642",
+      "baseline": "0b398ead41302892cbf64ac7dfa491121f1eb42f4f9ee2f86f622bb5aa045812"
+    },
+    "limits": {
+      "max_generation_tokens": 4096,
+      "max_repeats": 3,
+      "max_tool_calls": 20,
+      "penalty": 0.5
+    },
+    "max_tokens": 512,
+    "model_selection": false,
+    "observable_per_type": 10,
+    "primary": "D minus baseline mean reward on deployment only",
+    "prompt": "standard",
+    "protocol": "orders-agent-v2",
+    "secondary": [
+      "pdsr",
+      "success_rate",
+      "mean_cost",
+      "format_error_rate",
+      "conditional_decision_success",
+      "recovery_rate",
+      "abstention_recall"
+    ],
+    "seed": 42,
+    "selection": "lowest SHA-256 of 42:unit within stratum, then original manifest order",
+    "selection_sha256": "402248b9167f8d40336736cc74aed84fcf322edc5f6f768a9db2180ba1c6b3f5",
+    "temperature": 0,
+    "tool_version": "clarified",
+    "tracks": {
+      "deployment": 100,
+      "observable": 30,
+      "paired": 90
+    },
+    "transformations_sha256": "eaa8dc8de76734943145dca245034f313e301335bf36ed7d74d4646e9b05a3bc",
+    "triplets_per_fault_family": 15
+  },
+  "equivalence": {
+    "arms": [
+      "baseline",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "calls_per_arm": 60,
+    "fixtures": 7,
+    "operations": [
+      "avg",
+      "count",
+      "growth",
+      "sum",
+      "top_k"
+    ],
+    "proofs_per_arm": {
+      "missing_records": 1,
+      "stale_sources": 1
+    },
+    "tools_per_arm": {
+      "abstain": 2,
+      "compute": 5,
+      "count_orders": 4,
+      "get_metadata": 8,
+      "merge": 12,
+      "query_orders": 14,
+      "query_replica": 10,
+      "submit_answer": 5
+    }
+  },
+  "files": {
+    "e5-ids.json": "ae6474f7776808139c172056b53f21b7860820aa7e25977531c81cd1255b8701",
+    "split.json": "720ecc3ea42b3db3ed59c596780cf8e738d9def106956a6b9f8e350078f34bc7",
+    "updates.jsonl": "8e40b007279f433e0afc9033c62d39494557c32fcbe851c8fd97cfdbaed1f0b4"
+  },
+  "max_sequence_length": 5120,
+  "model": "Qwen/Qwen3-4B",
+  "partition": {
+    "duplicate_opening_groups_train_only": 22,
+    "seed": 42,
+    "strata": [
+      "stream",
+      "family"
+    ],
+    "train": {
+      "dialogues": 1900,
+      "families": {
+        "clean": 1134,
+        "recoverable": 430,
+        "unrecoverable": 336
+      },
+      "full_forward_tokens": 36634364,
+      "full_labels": 665830,
+      "full_turns": 12677,
+      "optional_labels": 76460,
+      "selective_forward_tokens": 32758077,
+      "selective_labels": 589370,
+      "selective_turns": 11301,
+      "skills": {
+        "check_initiation": 1442,
+        "conflict_recovery": 88,
+        "direct_answer": 458,
+        "duplicate_merge": 86,
+        "freshness": 545,
+        "missing_records": 289,
+        "primary_pagination": 1321,
+        "replica_complete": 700,
+        "replica_pagination": 546,
+        "stale_sources": 47
+      },
+      "streams": {
+        "freshness": 285,
+        "standard_balanced": 380,
+        "standard_calibrated": 950,
+        "verify": 285
+      }
+    },
+    "validation": {
+      "dialogues": 100,
+      "evaluated_tokens_per_arm": 32587,
+      "evaluated_turns_per_arm": 634,
+      "families": {
+        "clean": 60,
+        "recoverable": 23,
+        "unrecoverable": 17
+      },
+      "full_forward_tokens": 1779093,
+      "full_labels": 32587,
+      "full_turns": 634,
+      "optional_labels": 3615,
+      "selective_labels": 28972,
+      "selective_turns": 564,
+      "skills": {
+        "check_initiation": 68,
+        "conflict_recovery": 4,
+        "direct_answer": 32,
+        "duplicate_merge": 5,
+        "freshness": 30,
+        "missing_records": 14,
+        "primary_pagination": 67,
+        "replica_complete": 35,
+        "replica_pagination": 26,
+        "stale_sources": 3
+      },
+      "streams": {
+        "freshness": 15,
+        "standard_balanced": 20,
+        "standard_calibrated": 50,
+        "verify": 15
+      }
+    },
+    "validation_fraction": 0.05
+  },
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "schema": "sft-protocol-v1",
+  "token_manifest_sha256": "9e8a958cf735fbb4e8c8bc89274f96717c5e9250df5284df0a3aba2bc11dfe4b"
+}

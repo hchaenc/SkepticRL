@@ -197,7 +197,13 @@ def _settings(cfg: RunConfig, manifest: dict, records: list[dict]) -> dict:
 
 
 def _episode(
-    record: dict, prompt: str, cfg: RunConfig, backend: Backend, *, env: OrdersEnv | None = None
+    record: dict,
+    prompt: str,
+    cfg: RunConfig,
+    backend: Backend,
+    *,
+    env: OrdersEnv | None = None,
+    split: str = "dev",
 ) -> dict:
     if env is None:
         env = open_case(record)
@@ -218,7 +224,7 @@ def _episode(
     )
     latency = (perf_counter() - start) * 1000
     row = {
-        "split": "dev",
+        "split": split,
         **{key: record[key] for key in ("task_id", "track", "group_id")},
         **episode_row(env, task, prompt, result["final"], latency),
         "behavior": episode_behavior(env),

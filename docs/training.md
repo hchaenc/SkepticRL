@@ -121,7 +121,8 @@ The last three columns sum message weights. Another 88 discretionary follow-up c
 
 - **3B.2** · The [private export](sft-corpus.md) passed independent replay of 2,000 dialogues and all 13,311 calls. Run `skepticrl sft-export --check` on an existing copy to revalidate provenance, file hashes, proof coverage and message weights.
 - **3B.3** · [Qwen3-4B tokenization](sft-tokens.md) verified 13,311 generation prefixes and all three loss masks. The separate export updates 11,311 tool replies. Run `skepticrl sft-tokenize --check` to reproduce it offline.
-- **3C** · Train Qwen3-4B LoRA for one to two epochs. Allow 5,120 positions with dynamic padding to cover the longest 5,015-token input and target. Compare Full and Selective using identical trajectories, chat template, split, seed and training budget.
+- **3B.4** · [Freeze the SFT and E5 protocols](sft-protocol.md) with `skepticrl sft-freeze`. The 1,900 training and 100 validation dialogues have disjoint initial inputs. Both arms use the same two epochs of dialogue groups. E5 uses a pinned subset of ID Test after checkpoint selection.
+- **3C** · Train Qwen3-4B LoRA with 5,120 positions and dynamic padding. Compare Full and Selective at update 238. Report actual compute for both arms. Rank separate follow-up candidates by required-action validation loss at updates 119 and 238, breaking ties in favor of the earlier epoch.
 
 ### 3D · Check readiness for GRPO
 
