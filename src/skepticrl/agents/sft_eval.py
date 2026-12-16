@@ -105,9 +105,9 @@ def checked_configs(configs, proof, base_url=None):
     }
 
 
-def _script_rows(cases):
+def _script_rows(cases, policies=_RULES):
     """Re-execute public-interface controls to measure receipts absent from old score files."""
-    arms = {policy: [] for policy in _RULES}
+    arms = {policy: [] for policy in policies}
     for case in cases:
         env = open_case(case)
         task = env.reset()

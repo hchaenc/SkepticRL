@@ -1,0 +1,94 @@
+{
+  "arms": [
+    "base",
+    "full",
+    "selective"
+  ],
+  "bootstrap_seed": 42,
+  "cohorts": {
+    "dev": {
+      "deployment_faults": {
+        "clean": 94,
+        "stale": 7,
+        "truncation": 11,
+        "unrecoverable": 4,
+        "unrecoverable_stale": 4
+      },
+      "deployment_per_risk": 12,
+      "observable_by_type": {
+        "clean": 6,
+        "conflict": 7,
+        "duplicates": 7
+      },
+      "selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
+      "tasks": 200,
+      "tasks_by_track": {
+        "deployment": 120,
+        "observable": 20,
+        "paired": 60
+      },
+      "triplets_by_family": {
+        "stale": 10,
+        "truncation": 10
+      },
+      "utility_track": "deployment"
+    },
+    "dev_sha256": "26d8ca92c9a65202f59c18c048110d2e23e3b985d5d49bb0272d7c7071c6bcce",
+    "plan_sha256": "3b669bc8a1ec35c1ca80b3b5c3f872c897242e3d873f9322b57cd728c271ce31",
+    "risk": {
+      "levels": [
+        0.01,
+        0.1,
+        0.8
+      ],
+      "overlap_with_dev200": 94,
+      "prompts_per_model": 1047,
+      "prompts_sha256": "543a448ebfe58f7cd747dab1fbcc31717a3b4914c4896fdca221644791a7a79b",
+      "selection_sha256": "abc3fe6133b13ff3176cf3ff7863f4c72c11d7d8873e147fef95ded0564a9578",
+      "tasks": 349
+    },
+    "schema": "compact-dev-v1"
+  },
+  "dev_episodes_per_arm": 200,
+  "enable_thinking": false,
+  "format_retries": 2,
+  "guidance": "pagination",
+  "levels": [
+    0.01,
+    0.1,
+    0.8
+  ],
+  "max_generation_tokens": 4096,
+  "max_repeats": 3,
+  "max_tokens": 512,
+  "max_tool_calls": 20,
+  "model": "Qwen/Qwen3-4B",
+  "model_plan_sha256": "369db2eabe365c69ce148328ec601dcd479dff6b68a4e218458c5dcbb23f44d8",
+  "penalty": 0.5,
+  "profile": "dev",
+  "prompt": "standard",
+  "prompts_sha256": "4d64082f4e8600669c422275b33c9b74d088dede1c1826f8aa9d97011413d3d9",
+  "protocol": "orders-agent-v2",
+  "resamples": 1000,
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "risk_decisions_per_arm": 1047,
+  "risk_format_retries": 0,
+  "risk_sha256": "abc3fe6133b13ff3176cf3ff7863f4c72c11d7d8873e147fef95ded0564a9578",
+  "runtime": {
+    "cuda": "12.8",
+    "peft": "0.17.1",
+    "torch": "2.8.0",
+    "transformers": "4.57.3"
+  },
+  "schema": "sft-compact-v1",
+  "seed": 42,
+  "selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
+  "sha256": "a87382a8c5054321b82803b790d2ca6badd6fea8cd942092e5b36b2aab246394",
+  "temperature": 0,
+  "tokenizer": {
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "tool_version": "clarified",
+  "tools_sha256": "085a61f2d084074939ea048d033f4f6bfa3efc1a3df8347ea11376a6366a28f4"
+}
