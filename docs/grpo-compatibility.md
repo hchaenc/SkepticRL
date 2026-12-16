@@ -44,16 +44,9 @@ evidence about learned tool use, risk sensitivity or Qwen3-4B performance.
 
 ## Week 4 integration decision
 
-Start with a custom collector around the [existing loop](../src/skepticrl/agents/loop.py).
-The native tool loop needs changes before it can preserve the project's stopping rules,
-per-turn budget, generation-only episode budget and two format retries. Its tool schema
-also comes from Python methods, whereas evaluation sends frozen JSON schemas.
-
-For each real action retain the exact sampled prefix, response token IDs, sampling log
-probabilities and role mask. Compare the tokens used for training with each actual
-generation prefix. A single concatenated sequence with `env_mask` can mask external
-tokens, but cannot recreate a past prefix that changed during history rendering or
-format repair. If this check fails, score each turn with its own original prefix before
-applying the group advantage. Validate that path with the Full adapter on training
-fixtures before scaling up. The CPU probe leaves multi-turn policy optimization,
-reference-policy KL, checkpoint reload, vLLM synchronization and the GPU pilot open.
+[Week 4A](grpo-local.md) uses the shared order loop with batched HF sampling.
+Each assistant turn is scored against its actual prefix. This also covers
+malformed generations omitted from the next chat history. All turns in an
+episode share its terminal group advantage. The isolated CPU checks include
+a frozen starting adapter, sampled KL and adapter reload. The 4B preflight
+and GPU pilot remain separate.

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add [turn-wise GRPO training on CPU fixtures](docs/grpo-local.md), batched HF sampling, a TRL training step with a frozen LoRA reference and a separate Full adapter preflight. Center rewards within each task, use a fixed token divisor, report advantage magnitudes by source and accumulate eight tasks per update by default.
+
 - Add [HF Dev-200 and three-level risk evaluation](docs/sft-compact.md) with `skepticrl sft-compact`, resumable per-decision archives and offline replay. Test [TRL integration on CPU](docs/grpo-compatibility.md) in a separate environment.
 
 - Add an independent [HF and vLLM behavior check](docs/sft-behavior.md) with `skepticrl sft-behavior`. Separate adapter identity from numerical agreement, replay paired tool use and retain the original Dev proof requirements.

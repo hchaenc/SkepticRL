@@ -142,6 +142,17 @@ The last three columns sum message weights. Another 88 discretionary follow-up c
 
 **3D.4 · Compact HF evaluation.** After the synthetic check returned `deployment_only_review`, we chose [a separate development comparison](sft-compact.md) for the project. Use a common greedy HF backend for Base and both final adapters on 200 non-Pilot Dev tasks. Replay Adaptive+ on identical tasks. Use 120 naturally sampled tasks for utility. Run a separate three-level greedy intervention on 349 histories. These results cannot pass the original exploration thresholds or trigger Weighted SFT. The [TRL CPU probe](grpo-compatibility.md) tests the integration path for a future training pilot.
 
+## Week 4A · Local GRPO development
+
+The [local checks and GPU preflight](grpo-local.md) use independent calibrated
+RL indices. Sample eight attempts on each task and subtract their mean reward
+to obtain each attempt's advantage. Keep the original prefix of every turn.
+Sum token losses within a task and divide by `4096 × 8`. Average over the actual
+number of tasks per optimizer update (eight by default, fewer in a short final
+window). Tied tasks contribute zero. Report mean absolute advantages separately
+for mixed outcomes, cost-only variation, variable failures and ties. The compact
+Dev results do not enter the optimizer.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.

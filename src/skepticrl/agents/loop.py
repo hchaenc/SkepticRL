@@ -78,6 +78,30 @@ def run_agent(
     tool_version: str = "baseline",
 ) -> dict:
     """Run one episode with a shared repair allowance. Transport errors propagate."""
+    steps = agent_turns(
+        env,
+        prompt,
+        max_tokens=max_tokens,
+        format_retries=format_retries,
+        guidance=guidance,
+        tool_version=tool_version,
+    )
+    messages, tools, allowance = next(steps)
+    while True:
+        start = perf_counter()
+        reply = backend.generate(messages, tools, max_tokens=allowance, seed=seed)
+        try:
+            messages, tools, allowance = steps.send((reply, (perf_counter() - start) * 1000))
+        except StopIteration as end:
+            return end.value
+
+
+def agent_turns(env, prompt, *, max_tokens, format_retries, guidance, tool_version):
+    """Yield each public request and accept (completion, latency_ms) until terminal.
+
+    Both individual inference and the training scheduler drive this state machine.
+    Each instance owns its environment, generated-token budget and repair history.
+    """
     if prompt not in PROMPTS:
         raise ValueError(f"Unknown prompt: {prompt}")
     if type(max_tokens) is not int or max_tokens < 1:
@@ -91,9 +115,7 @@ def run_agent(
     passes = 1
     while True:
         allowance = min(max_tokens, task["max_generation_tokens"] - completion_tokens)
-        start = perf_counter()
-        reply = backend.generate(messages, tools, max_tokens=allowance, seed=seed)
-        latency = (perf_counter() - start) * 1000
+        reply, latency = yield messages, tools, allowance
         if any(type(n) is not int or n < 0 for n in (reply.prompt_tokens, reply.completion_tokens)):
             raise BackendError("Invalid backend token usage")
         prompt_tokens += reply.prompt_tokens
