@@ -112,7 +112,7 @@ class _Probe(OrdersGRPOTrainer):
         return error
 
 
-def main():
+def tiny_policy():
     torch.manual_seed(42)
     torch.set_num_threads(1)
     vocab = {str(i): i for i in range(64)}
@@ -148,6 +148,11 @@ def main():
         for name, p in model.named_parameters():
             if "lora_B" in name:
                 p.normal_(0, 0.05)
+    return model, tok, clean
+
+
+def main():
+    model, tok, clean = tiny_policy()
     init = _params(model, "default")
     with TemporaryDirectory() as tmp:
         frozen = deepcopy(model).eval().requires_grad_(False)

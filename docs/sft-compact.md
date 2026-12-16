@@ -4,6 +4,17 @@
 
 The earlier [synthetic check](sft-behavior.md) returned `deployment_only_review`. The original vLLM numerical check failed for Base and Selective. Under sampling, Selective started with a count on 9/96 high-risk cases in HF and 1/96 in vLLM. This motivated an HF comparison. The original probe thresholds, failures and 800-task protocol remain unchanged. The compact run issues no vLLM proof and makes no GRPO admission decision.
 
+## Observed Dev results
+
+Full succeeded on 193/200 tasks, Selective on 148 and Base on 138. The respective
+utilities on 120 deployment tasks were 0.802, 0.533 and 0.529. Adaptive+ earned
+0.824 on the same draws. The paired 95% interval for Adaptive+ minus Full
+was [−0.017, +0.061]. Full obtained check receipts on 195, 284 and 345 of the
+349 shared histories at 1%, 10% and 80%. The 80% minus 1% difference was
++43.0 percentage points [37.8, 48.1]. The low endpoint leaves room to reduce
+unnecessary checks. We chose Full for the [Train-only GRPO pilot](grpo-pilot.md).
+The Dev diagnostics alone do not establish within-task reward diversity.
+
 ## What goes into each estimate
 
 Remove all 100 prompt-selection Pilot tasks from the frozen Dev manifest. Take the first eligible members of each stratum in the original shuffled order, keeping all siblings together. This is a development set. Earlier Base evaluations already covered the remaining Dev tasks. Test and OOD stay untouched.

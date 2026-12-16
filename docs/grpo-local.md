@@ -144,8 +144,8 @@ The existing limits remain RMSE ≤ 0.25, maximum absolute error ≤ 1.0, gap to
 the closest alternative ≥ 0.01 and own RMSE ≤ 0.8 times that alternative.
 The reported forced tool-name probabilities help diagnose drift. They cannot
 be interpreted as actual route frequencies. A failure exits nonzero without
-issuing a proof or changing thresholds. Full is the current compatibility
-candidate. Selection of a starting policy remains open.
+issuing a proof or changing thresholds. The [Week 4B runner](grpo-pilot.md) starts both rehearsals from Full and
+repeats the live probe in each training process.
 
 Before scaling up, check sampled versus rescored log probabilities, wall time
 per task and per update, peak memory, gradient norms and KL. The fixed divisor

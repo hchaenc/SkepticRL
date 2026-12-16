@@ -10,6 +10,7 @@ from trl import GRPOConfig, GRPOTrainer
 from trl.trainer.utils import use_adapter
 
 from .grpo_loss import logprobs, turn_loss
+from .grpo_metrics import enrich
 from .grpo_protocol import GRPO, ROLLOUTS
 from .grpo_rollout import advantage_by_source, collect_group, group_metrics
 from .grpo_sampler import HFSampler
@@ -120,13 +121,20 @@ class OrdersGRPOTrainer(GRPOTrainer):
         model.train()
         started = perf_counter()
         group = self.sample_group(policy, indices[0])
-        metrics = group_metrics(group)
+        metrics = {**group_metrics(group), **enrich(group), "rl_index": indices[0]}
         metrics["rollout_seconds"] = perf_counter() - started
         # A tied task contributes exactly zero, including no KL-only update.
         # Do not zero gradients accumulated by earlier tasks in the same window.
         if metrics["source"] == "constant":
             total = torch.zeros((), device=self.accelerator.device)
-            metrics.update(max_logprob_drift=None, max_reference_shift=None)
+            metrics.update(
+                max_logprob_drift=None,
+                max_reference_shift=None,
+                scored_tokens=0,
+                sampled_kl=None,
+                drift_rmse=None,
+                outside_clip=0,
+            )
         else:
             total = self._backward_group(model, policy, group, window, metrics)
         metrics.update(
@@ -183,6 +191,10 @@ class OrdersGRPOTrainer(GRPOTrainer):
         total = torch.zeros((), device=self.accelerator.device)
         drift = torch.zeros_like(total)
         reference_shift = torch.zeros_like(total)
+        scored = 0
+        squares = torch.zeros_like(total)
+        kl_sum = torch.zeros_like(total)
+        outside = torch.zeros((), dtype=torch.long, device=total.device)
         # Switch once per task. Only detached, selected reference scores survive.
         references = {}
         if self.beta:
@@ -210,7 +222,13 @@ class OrdersGRPOTrainer(GRPOTrainer):
                 with torch.no_grad():
                     old = current.new_tensor(sample.logprobs)
                     drift = torch.maximum(drift, (current - old).abs().max())
+                    delta = current - old
+                    scored += delta.numel()
+                    squares += delta.square().sum()
+                    outside += ((delta.exp() - 1).abs() > self.args.epsilon).sum()
                     if ref is not None:
+                        diff = ref - current
+                        kl_sum += (torch.expm1(diff) - diff).sum()
                         reference_shift = torch.maximum(
                             reference_shift, (current - ref).abs().max()
                         )
@@ -220,6 +238,10 @@ class OrdersGRPOTrainer(GRPOTrainer):
                 self.accelerator.backward(loss)
                 total += loss.detach()
         metrics.update(
+            scored_tokens=scored,
+            outside_clip=outside.item(),
+            sampled_kl=kl_sum.item() / scored if self.beta else None,
+            drift_rmse=(squares.item() / scored) ** 0.5,
             max_logprob_drift=drift.item(),
             max_reference_shift=reference_shift.item() if self.beta else None,
         )

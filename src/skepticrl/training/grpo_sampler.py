@@ -19,7 +19,7 @@ class HFSampler:
         if GRPO.top_p != 1.0 or GRPO.temperature <= 0:
             raise ValueError("Expected unfiltered GRPO sampling with positive temperature")
 
-    def __call__(self, requests: list[Request]) -> list[Sample]:
+    def __call__(self, requests: list[Request], *, greedy=False) -> list[Sample]:
         if not requests:
             return []
         for req in requests:
@@ -39,11 +39,11 @@ class HFSampler:
         try:
             self.model.eval()
             with torch.inference_mode():
-                return self._decode(requests)
+                return self._decode(requests, greedy)
         finally:
             self.model.train(training)
 
-    def _decode(self, requests):
+    def _decode(self, requests, greedy):
         import torch
 
         device = next(self.model.parameters()).device
@@ -80,12 +80,16 @@ class HFSampler:
             cache_args = {name: cache}
             logp = (out.logits[:, -1].float() / GRPO.temperature).log_softmax(-1)
 
-            # Gumbel-max: -log(Exp(1)) is standard Gumbel. A generator per row
-            # preserves streams across reordering and early exits of other rows.
-            noise = torch.empty_like(logp)
-            for row, slot in enumerate(active):
-                noise[row].exponential_(generator=generators[slot])
-            ids = (logp - noise.log_()).argmax(-1, keepdim=True)
+            if greedy:
+                # Greedy diagnostic actions never enter the policy loss.
+                ids = out.logits[:, -1].argmax(-1, keepdim=True)
+            else:
+                # Gumbel-max: -log(Exp(1)) is standard Gumbel. A generator per row
+                # preserves streams across reordering and early exits of other rows.
+                noise = torch.empty_like(logp)
+                for row, slot in enumerate(active):
+                    noise[row].exponential_(generator=generators[slot])
+                ids = (logp - noise.log_()).argmax(-1, keepdim=True)
             scores[slots, step] = logp.gather(1, ids).squeeze(1)
 
             # One token transfer for the whole live batch. Scores stay on-device

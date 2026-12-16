@@ -153,18 +153,31 @@ window). Tied tasks contribute zero. Report mean absolute advantages separately
 for mixed outcomes, cost-only variation, variable failures and ties. The compact
 Dev results do not enter the optimizer.
 
+## Week 4B · Single-GPU GRPO checks
+
+Run the [two-update smoke test](grpo-pilot.md) with 16 calibrated Train tasks.
+Verify the starting policy, gradients, sampled scores, fixed KL reference and
+exported tensors. After review, restart from Full step 238 for up to 50 new
+tasks and 400 attempts. Keep the 24 original paired controls. The additional
+[4B.0 checks](grpo-pilot.md#week-4b0--behavior-checks) use 64 paired Train
+histories and 32 fault episodes before training, after four updates and on
+reload. A midpoint regression stops training at 32 tasks. Report observed
+denominators in either case. This small pilot checks feasibility.
+The [frozen plan](data/grpo-pilot-plan.json) separates these engineering
+alarms from the later Dev targets and the locked ID Test comparison.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.
 
 | Measure | Comparison and interpretation |
 |---|---|
-| Primary utility U | Mean terminal reward including failures over **only** the risk-sampled tasks. Use 450 on remaining Dev for development and 1,000 on ID Test for final evaluation. Report actual fault counts. |
+| Primary utility U | Mean terminal reward including failures over **only** the risk-sampled tasks. Use 120 for compact Dev-200, 450 for the original remaining-Dev study and 1,000 for final ID Test. Report actual fault counts. |
 | Adaptive+ utility gap | U(Adaptive+) − U(model) on identical tasks. Smaller is better. Negative means the model wins. Adaptive+ is a rule, so reserve theoretical regret for [E0](e0.md). |
 | GRPO increment | U(GRPO) − U(its starting SFT checkpoint) on identical tasks. Positive indicates an improvement over SFT. |
 | Complete triplet success (PDSR) | Fraction of groups where all three tasks succeed. Keep normal, recovery and evidence-backed refusal results visible. |
 | Refusal quality | Valid refusal recall over unavailable cases and any refusal over answerable cases. Report both numerators and denominators. |
-| Risk sensitivity, planned | On matched, anomaly-free prefixes where a choice is affordable, vary only displayed risk. Compare the fraction obtaining extra evidence at 80% minus 1% and report the full curve. Hold records, page shape, prices, operation and budget fixed. |
+| Primary GRPO behavior | On matched, anomaly-free prefixes where a choice is affordable, vary only displayed risk. Compare the fraction obtaining extra evidence at 80% minus 1% and report the full curve. Hold records, page shape, prices, operation and budget fixed. |
 | Pagination sensitivity | For matched billing, report backup receipt rate at 50 minus 100 rows per page, its magnitude and the 150-row control. Report normal success, recovery, PDSR and cost alongside the rate. |
 
 Extra evidence means a successful independent count, primary freshness receipt or backup page. Report attempts and the three receipt categories separately. The existing `verification_rate` requires both count and primary freshness. A flat curve can indicate always checking or never checking. Varying the displayed risk on fixed records is a diagnostic, excluded from calibrated utility.
@@ -173,7 +186,7 @@ Compare checkpoint differences with paired 95% percentile intervals using 1,000 
 
 ### Limits
 
-The behavioral results cover simulated retail orders and two unmodified checkpoints. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Improvements from SFT, masking or GRPO remain open questions.
+These results cover a single simulated retail domain. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Full increased its check rate by 43.0 percentage points on the compact Dev risk intervention. Whether GRPO improves that trade-off on independent histories remains open.
 
 ## Reproduce the public figures
 

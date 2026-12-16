@@ -134,3 +134,19 @@ def test_empty_and_invalid_requests_do_not_call_model():
     for prefix, limit, seed in [([], 1, 1), ([1], 0, 1), ([1] * CONTEXT, 1, 1), ([1], 1, -2)]:
         with pytest.raises(ValueError):
             sample([_request(prefix, limit, seed)])
+
+
+def test_greedy_control_uses_exact_argmax_without_sampling_noise(model):
+    import torch
+
+    sampler = HFSampler(model, TOKENIZER)
+    a, b = sampler([_request([4, 5, 6], 4, 0), _request([4, 5, 6], 4, 99)], greedy=True)
+    assert a == b
+    assert model.training
+    model.eval()
+    ids = [4, 5, 6]
+    with torch.no_grad():
+        for token in a.token_ids:
+            logits = model(input_ids=torch.tensor([ids]), use_cache=False).logits[0, -1]
+            assert token == int(logits.argmax())
+            ids.append(token)
