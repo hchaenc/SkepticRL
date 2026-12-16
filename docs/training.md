@@ -138,6 +138,8 @@ The last three columns sum message weights. Another 88 discretionary follow-up c
 
 **3D.2.7 · Measure the continuous response.** In the [paired study](sft-risk.md), keep the greedy receipt indicator primary. Compute the change in the combined log odds of three check names relative to `compute` between 1% and 80% on the same task. Report the four-name probability mass, endpoint effects and task-level intervals. Freeze the auxiliary grid before the formal run. Both measures remain separate from the GRPO and Weighted decisions.
 
+**3D.3B.1 · Check backend drift before Dev.** The [independent behavior protocol](sft-behavior.md) compares instrumented HF and vLLM on 24 synthetic ledgers at two disclosed risks. Keep the original numerical limits and use the frozen disagreement criteria for diagnosis. Real Dev and GRPO decisions remain separate.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .agents.adapter_probe import add_probe_command, probe_command
 from .agents.audit import audit_command
+from .agents.behavior_study import add_behavior_command, behavior_command
 from .agents.cli import add_agent_command, agent_command
 from .agents.compare import add_compare_command, compare_command
 from .agents.matched import add_matched_command, matched_command
@@ -175,6 +176,7 @@ def main():
     add_sft_audit_command(commands)
     add_sft_eval_command(commands)
     add_explore_command(commands)
+    add_behavior_command(commands)
     add_probe_command(commands)
     add_probe_reference_command(commands)
     args = parser.parse_args()
@@ -209,6 +211,8 @@ def main():
             explore_command(args)
         elif args.command == "sft-probe-reference":
             probe_reference_command(args)
+        elif args.command == "sft-behavior":
+            behavior_command(args)
         elif args.command == "sft-probe":
             probe_command(args)
         elif args.command == "sft-train":

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add an independent [HF and vLLM behavior check](docs/sft-behavior.md) with `skepticrl sft-behavior`. Separate adapter identity from numerical agreement, replay paired tool use and retain the original Dev proof requirements.
 - Add `skepticrl sft-risk` for [paired risk measurements](docs/sft-risk.md). Score four complete tool names alongside greedy decisions, resume by candidate, estimate cost from Smoke and render paired changes and risk curves offline.
 - Add `skepticrl sft-audit` to [verify both completed LoRA runs](docs/sft-audit.md), count train-only supervision and reproduce the paired risk intervention with a scripted control. Freeze a separate Weighted SFT review rule in the exploration plan and paired reports.
 
