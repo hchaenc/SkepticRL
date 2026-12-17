@@ -135,7 +135,7 @@ def _task_stats(group):
         source = "constant"
     elif not successes:
         source = "failure_only_variation"
-    elif successes < ROLLOUTS:
+    elif successes < len(group):
         source = "mixed_success_failure"
     elif len({r["outcome"] for r in group}) == 1 and len({r["cost"] for r in group}) > 1:
         source = "cost_only"
@@ -160,7 +160,7 @@ def _task_stats(group):
         "multiple_sequences": len(sequences) > 1,
         "multiple_argument_paths": len(paths) > 1,
         "reward_variation": varying,
-        "mixed_success_failure": 0 < successes < ROLLOUTS,
+        "mixed_success_failure": 0 < successes < len(group),
         "direct_and_checked": gap is not None,
         "cost_only": source == "cost_only",
         "failure_only_variation": source == "failure_only_variation",

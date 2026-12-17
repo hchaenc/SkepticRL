@@ -3,8 +3,8 @@
 **Status** · Qwen3-4B completed Smoke and a seven-update Pilot on one RTX 5090.
 The [Train audit](#week-4b4a--audit-the-first-pilot) found a sharp increase
 in low-risk greedy checks by update four. Keep Full step 238 as the starting
-point. There is no measured GRPO gain on Dev or Test. The [two short runs](grpo-short.md)
-have a separate schedule and thresholds.
+point. There is no measured GRPO gain on Dev or Test. Both [short runs](grpo-short.md#week-4b4d-results) stopped early under their own protocol.
+The [next pilot](grpo-paired.md) will pair hidden worlds for each task.
 
 ## Fixed plan
 

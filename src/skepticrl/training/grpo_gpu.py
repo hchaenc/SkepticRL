@@ -17,6 +17,8 @@ from ..models.hf_behavior import decode_completion, prompt_ids
 from . import grpo_alarms as alarms
 from . import grpo_continuous as continuous
 from . import grpo_monitor as monitor
+from . import grpo_paired as paired
+from . import grpo_paired_metrics as paired_metrics
 from . import grpo_pilot as spec
 from .grpo_adapter import attach_starting_adapter
 from .grpo_metrics import summarize
@@ -179,13 +181,14 @@ class _Observer(TrainerCallback):
             policy_sha256=current,
             reference_sha256=reference,
             adapter_changed=current != self.previous,
-            **spec.score_metrics(rows),
+            **({} if trainer.paired else spec.score_metrics(rows)),
         )
         self.previous = current
+        reward = (step["weighted"] if trainer.paired else step)["mean_reward"]
         _log(self.root, "step", step)
         print(
             f"Update {state.global_step}/{state.max_steps} · active {step['active_groups']}/{step['groups']} · "
-            f"reward {step['mean_reward']:.4f} · grad {step['grad_norm']:.5g} · changed {step['adapter_changed']} · "
+            f"reward {reward:.4f} · grad {step['grad_norm']:.5g} · changed {step['adapter_changed']} · "
             f"KL {step['sampled_kl']} · outside clip {step['outside_clip_fraction']} · {step['elapsed_seconds']:.1f}s",
             flush=True,
         )
@@ -201,12 +204,12 @@ class _Observer(TrainerCallback):
             )
             issues = []
             if trainer.fixed_task_streams:
-                signal = alarms.summarize(rows)
+                signal = step["by_band"] if trainer.paired else alarms.summarize(rows)
                 before = continuous.summarize(self.curves["before"]["rows"])
                 issues = alarms.reasons(before, stats, signal)
                 _log(
                     self.root,
-                    "short_review",
+                    "paired_review" if trainer.paired else "short_review",
                     {"step": state.global_step, "signal": signal, "reasons": issues},
                 )
                 low = signal["low"]
@@ -243,9 +246,18 @@ class PilotTrainer(OrdersGRPOTrainer):
         if self.fixed_task_streams:
             row["rollout_seed"] = self.rollout_seed()
         _log(self.root, "group", row)
+        if self.paired:
+            description = " · ".join(
+                f"{key} {b['source']} · successes {b['successes']}/4 · checks {b['receipts']}/4"
+                for key, b in row["branches"].items()
+            )
+        else:
+            description = (
+                f"{row['source']} · successes {row['successes']}/8 · checks {row['receipts']}/8"
+            )
         print(
             f"Task {len(self.group_reports)}/{len(self.train_dataset)} · RL {row['rl_index']} · "
-            f"{row['source']} · successes {row['successes']}/8 · checks {row['receipts']}/8 · "
+            f"{description} · "
             f"{row['rollout_and_backward_seconds']:.1f}s",
             flush=True,
         )
@@ -271,7 +283,8 @@ def _train(model, tokenizer, plan, root, panels, curves):
         learning_rate=plan["learning_rate"],
         optim=plan["optimizer"],
         lr_scheduler_type=plan["schedule"],
-        weight_decay=0.0,
+        weight_decay=plan.get("weight_decay", 0.0),
+        warmup_steps=plan.get("warmup_steps", 0),
         max_grad_norm=plan["max_grad_norm"],
         beta=plan["beta"],
         epsilon=plan["epsilon"],
@@ -294,7 +307,8 @@ def _train(model, tokenizer, plan, root, panels, curves):
         train_dataset=Dataset.from_dict({"rl_index": plan["indices"]}),
     )
     trainer.root = root
-    trainer.fixed_task_streams = plan["mode"] == "short"
+    trainer.paired = plan["mode"] == "paired"
+    trainer.fixed_task_streams = plan["mode"] in ("short", "paired")
     if next(model.parameters()).device.type == "cuda":
         from . import probe_reference
 
@@ -332,7 +346,7 @@ def _reload(model, path):
 def run(mode: str, bundle: Path, root: Path, smoke: Path | None, *, arm=None):
     plan = spec.plan(mode, arm=arm)
     spec.require(not root.exists(), "Choose a fresh output directory")
-    if mode in ("pilot", "short"):
+    if mode in ("pilot", "short", "paired"):
         spec.require(smoke is not None, "Pilot requires --smoke")
         spec.verify_smoke(smoke)
     else:
@@ -365,7 +379,9 @@ def run(mode: str, bundle: Path, root: Path, smoke: Path | None, *, arm=None):
     if plan["monitor"]:
         _probe(model, tokenizer, curves, "after", weights(model), root)
         _measure(model, tokenizer, panels, "after", root)
-    if mode == "short":
+    if mode == "paired":
+        review = paired.review(panels, curves, rows, steps, weights(model))
+    elif mode == "short":
         review = spec.short_review(panels, curves, rows, steps, weights(model))
     elif indices:
         review = monitor.review(
@@ -388,7 +404,7 @@ def run(mode: str, bundle: Path, root: Path, smoke: Path | None, *, arm=None):
         "panels": panels,
         "monitor": review,
         "paired": spec.paired_controls(controls),
-        "summary": summarize(rows),
+        "summary": paired_metrics.summarize(rows) if mode == "paired" else summarize(rows),
         "reloaded_sha256": weights(model),
         "elapsed_seconds": perf_counter() - started,
         "training_seconds": seconds,

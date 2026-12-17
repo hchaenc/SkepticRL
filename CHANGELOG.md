@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Implement the [paired GRPO pilot](docs/grpo-paired.md) with risk-weighted losses, independent branch baselines, per-update stops and offline verification. Publish the [512-fixture CPU comparison](docs/data/grpo-paired-cpu.json) and exercise the TRL optimizer on a tiny CPU model.
+
+- Reproduce the [two early stops](docs/grpo-short.md#week-4b4d-results) from sealed Train archives. Compare first-step check preferences and replay fixed routes across hidden worlds. Freeze a [paired pilot](docs/grpo-paired.md) from Full 238 with a three-update limit.
+
 - Prepare [two short GRPO runs](docs/grpo-short.md) from Full with 16 tasks per update. Monitor check preferences and direct submissions at each step, replay early stops and compare only the steps both arms reached.
 
 - Add a [forward-only comparison of Full and Pilot](docs/grpo-pilot.md#week-4b4b--compare-full-and-pilot-on-the-same-histories) with verified adapter switching, paired probability and log odds intervals, and offline report checks.

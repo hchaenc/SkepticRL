@@ -97,18 +97,29 @@ class OrdersGRPOTrainer(GRPOTrainer):
 
     @property
     def advantage_summary(self):
+        if self.paired:
+            from .grpo_paired_metrics import summarize
+
+            return summarize(self.group_reports)["by_band"]
         return advantage_by_source(self.group_reports)
 
     fixed_task_streams = False
+    paired = False
 
     def rollout_seed(self):
         # collect_group also keys the stream by task id, attempt and turn.
         return (
-            self.args.seed if self.fixed_task_streams else self.args.seed + self.state.global_step
+            self.args.seed
+            if self.fixed_task_streams or self.paired
+            else self.args.seed + self.state.global_step
         )
 
     def sample_group(self, model, index):
         sampler = HFSampler(model, self.processing_class)
+        if self.paired:
+            from .grpo_paired_rollout import collect_paired
+
+            return collect_paired(index, self.processing_class, sampler, seed=self.rollout_seed())
         return collect_group(index, self.processing_class, sampler, seed=self.rollout_seed())
 
     def training_step(self, model, inputs, num_items_in_batch=None):
@@ -127,9 +138,38 @@ class OrdersGRPOTrainer(GRPOTrainer):
         model.train()
         started = perf_counter()
         group = self.sample_group(policy, indices[0])
-        metrics = {**group_metrics(group), **enrich(group), "rl_index": indices[0]}
-        metrics["rollout_seconds"] = perf_counter() - started
-        # A tied task contributes exactly zero, including no KL-only update.
+        elapsed = perf_counter() - started
+        if self.paired:
+            from .grpo_paired_metrics import BRANCHES, record
+
+            metrics = record(group, indices[0])
+            total = torch.zeros((), device=self.accelerator.device)
+            for episodes, name in zip(group, BRANCHES, strict=True):
+                branch = metrics["branches"][name]
+                term = self._accumulate(model, policy, episodes, window, branch, branch["weight"])
+                branch["loss_contribution"] = term.item()
+                total += term
+        else:
+            metrics = {**group_metrics(group), **enrich(group), "rl_index": indices[0]}
+            total = self._accumulate(model, policy, group, window, metrics, 1.0)
+        metrics.update(
+            step=self.state.global_step + 1,
+            loss_contribution=sum(b["loss_contribution"] for b in metrics["branches"].values())
+            if self.paired
+            else total.item(),
+            rollout_seconds=elapsed,
+            rollout_and_backward_seconds=perf_counter() - started,
+        )
+        self.group_reports.append(metrics)
+        self._window_indices.add(indices[0])
+        if len(self._window_indices) == window:
+            self._report_window(window)
+            self._window_indices.clear()
+        self._step += 1
+        return total
+
+    def _accumulate(self, model, policy, group, window, metrics, weight):
+        # A tied branch contributes exactly zero, including no KL-only update.
         # Do not zero gradients accumulated by earlier tasks in the same window.
         if metrics["source"] == "constant":
             total = torch.zeros((), device=self.accelerator.device)
@@ -141,23 +181,16 @@ class OrdersGRPOTrainer(GRPOTrainer):
                 drift_rmse=None,
                 outside_clip=0,
             )
-        else:
-            total = self._backward_group(model, policy, group, window, metrics)
-        metrics.update(
-            step=self.state.global_step + 1,
-            loss_contribution=total.item(),
-            rollout_and_backward_seconds=perf_counter() - started,
-        )
-        self.group_reports.append(metrics)
-        self._window_indices.add(indices[0])
-        if len(self._window_indices) == window:
-            self._report_window(window)
-            self._window_indices.clear()
-        self._step += 1
-        return total
+            return total
+        return self._backward_group(model, policy, group, window, metrics, weight=weight)
 
     def _report_window(self, count):
         rows = self.group_reports[-count:]
+        if self.paired:
+            from .grpo_paired_metrics import window_summary
+
+            self.step_reports.append(window_summary(rows))
+            return
         active = [r for r in rows if r["source"] != "constant"]
         self.step_reports.append(
             {
@@ -193,7 +226,7 @@ class OrdersGRPOTrainer(GRPOTrainer):
             }
         )
 
-    def _backward_group(self, model, policy, group, window, metrics):
+    def _backward_group(self, model, policy, group, window, metrics, *, weight=1.0):
         total = torch.zeros((), device=self.accelerator.device)
         drift = torch.zeros_like(total)
         reference_shift = torch.zeros_like(total)
@@ -220,7 +253,7 @@ class OrdersGRPOTrainer(GRPOTrainer):
                     sample,
                     episode.advantage,
                     episode_tokens=episode.generated,
-                    group_size=ROLLOUTS,
+                    group_size=len(group),
                     reference=ref,
                     beta=self.beta,
                     epsilon=self.args.epsilon,
@@ -240,7 +273,7 @@ class OrdersGRPOTrainer(GRPOTrainer):
                         )
                 # This overridden training_step bypasses Trainer's usual division.
                 # Average over all scheduled tasks once, including zero-signal tasks.
-                loss = loss / window
+                loss = loss * weight / window
                 self.accelerator.backward(loss)
                 total += loss.detach()
         metrics.update(

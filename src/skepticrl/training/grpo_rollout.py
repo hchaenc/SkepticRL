@@ -57,13 +57,19 @@ class Episode:
         return sum(len(turn.sample.token_ids) for turn in self.turns)
 
 
-def advantages(rewards):
+def _check_size(size):
+    if type(size) is not int or size not in (ROLLOUTS, ROLLOUTS // 2):
+        raise ValueError("Expected a full task group or one paired branch")
+
+
+def advantages(rewards, *, size=ROLLOUTS):
     """Center within one task. Preserve reward units across tasks, including small cost gaps."""
-    if len(rewards) != ROLLOUTS or any(not math.isfinite(r) for r in rewards):
-        raise ValueError("Expected eight finite terminal rewards for one task")
+    _check_size(size)
+    if len(rewards) != size or any(not math.isfinite(r) for r in rewards):
+        raise ValueError(f"Expected {size} finite terminal rewards")
     mean, std = fmean(rewards), pstdev(rewards)
     if std <= 1e-12:
-        return (0.0,) * ROLLOUTS
+        return (0.0,) * size
     return tuple(value - mean for value in rewards)
 
 
@@ -92,7 +98,18 @@ def collect_group(index, tokenizer, sampler, *, seed=42):
         raise ValueError("Expected a nonnegative sampling seed")
     case = plan_cases("rl", 1, offset=index)[0]
     envs = [make(**case.options) for _ in range(ROLLOUTS)]
+    streams = [("grpo-train-v1", seed, case.task_id, i) for i in range(ROLLOUTS)]
+    return _collect_batch(envs, streams, tokenizer, sampler, size=ROLLOUTS)[0]
+
+
+def _collect_batch(envs, streams, tokenizer, sampler, *, size):
+    """Share the agent loop across eight slots, then center in contiguous groups."""
+    _check_size(size)
+    if len(envs) != ROLLOUTS or len(streams) != ROLLOUTS or len(set(streams)) != ROLLOUTS:
+        raise ValueError("Expected eight independent GRPO streams")
     public = envs[0].reset()
+    if any(env.reset() != public for env in envs[1:]):
+        raise ValueError("Different public tasks in one GRPO batch")
     for key in ("max_tool_calls", "max_generation_tokens", "max_repeats", "penalty"):
         if public[key] != getattr(GRPO, key):
             raise ValueError(f"Unexpected environment setting {key}")
@@ -117,7 +134,7 @@ def collect_group(index, tokenizer, sampler, *, seed=42):
             if not prefix or limit <= 0 or len(prefix) + limit > CONTEXT:
                 raise ValueError("Invalid GRPO context or budget")
             # Derive streams by stable slot and turn, never by the current batch size.
-            key = ["grpo-train-v1", seed, case.task_id, i, len(histories[i])]
+            key = [*streams[i], len(histories[i])]
             requests.append(Request(prefix, limit, int(digest(encode(key))[:16], 16)))
         samples = sampler(requests)
         if len(samples) != len(requests):
@@ -139,14 +156,21 @@ def collect_group(index, tokenizer, sampler, *, seed=42):
             except StopIteration as finished:
                 rows[i] = _row(envs[i], public, finished.value)
         live = pending
-    adv = advantages([rows[i]["reward"] for i in range(ROLLOUTS)])
-    return tuple(Episode(tuple(turns), rows[i], adv[i]) for i, turns in enumerate(histories))
+    groups = []
+    for start in range(0, ROLLOUTS, size):
+        slots = range(start, start + size)
+        adv = advantages([rows[i]["reward"] for i in slots], size=size)
+        groups.append(
+            tuple(Episode(tuple(histories[i]), rows[i], a) for i, a in zip(slots, adv, strict=True))
+        )
+    return tuple(groups)
 
 
-def group_metrics(group):
+def group_metrics(group, *, size=ROLLOUTS):
     """Keep cheap failures and cost-only variation visible alongside the reward."""
     rows = [episode.row for episode in group]
-    if len(rows) != ROLLOUTS:
+    _check_size(size)
+    if len(rows) != size:
         raise ValueError("Missing rollouts")
     stats = _task_stats(rows)
     return {
@@ -169,14 +193,15 @@ def group_metrics(group):
     }
 
 
-def advantage_by_source(reports):
-    """Each task has eight draws, so equal task and equal rollout means agree."""
+def advantage_by_source(reports, *, size=ROLLOUTS):
+    """Each group has the same draw count, so group and rollout means agree."""
+    _check_size(size)
     result = {}
     for source in _SOURCES:
         means = [r["mean_abs_advantage"] for r in reports if r["source"] == source]
         result[source] = {
             "groups": len(means),
-            "rollouts": len(means) * ROLLOUTS,
+            "rollouts": len(means) * size,
             "mean_abs_advantage": fmean(means) if means else None,
         }
     return result

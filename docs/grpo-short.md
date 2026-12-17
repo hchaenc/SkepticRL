@@ -1,7 +1,10 @@
-# Week 4B.4C.1 · Two short GRPO runs
+# Week 4B.4C and 4B.4D · Two short GRPO runs
 
-**Local protocol and CPU tests only.** Both arms restart from the original
-Full step 238. Each one gets at most three updates of 16 Train tasks, eight
+**Both GPU runs ended on HOLD.** [Results and CPU replay](#week-4b4d-results) · [Paired pilot design](grpo-paired.md)
+
+## Frozen Week 4B.4C.1 protocol
+
+Both arms restart from the original Full step 238. Each one gets at most three updates of 16 Train tasks, eight
 fresh attempts per task. The maximum is 384 attempts per arm. The runner
 starts only the requested arm. No result here authorizes longer training.
 
@@ -100,7 +103,7 @@ From the checkout, print the public plan without loading weights.
 PYTHONPATH=src python scripts/run_grpo.py --mode short-plan
 ```
 
-For a future GPU run, use the [pinned TRL environment](grpo-pilot.md#reproduce),
+To reproduce the GPU runs, use the [pinned TRL environment](grpo-pilot.md#reproduce),
 the original private Full bundle and the sealed two-update Smoke from the
 same runtime. Run one arm at a time into a fresh directory. Review A before
 submitting B. Each invocation verifies Full again.
@@ -127,3 +130,131 @@ both arms. Compare log odds changes relative to each arm's own baseline.
 
 Keep raw histories, scores and adapters private. Offline checks recompute
 the decisions from recorded observations. They cannot regenerate rollouts.
+
+## Week 4B.4D results
+
+**Both runs stopped early. Keep Full 238.** Increasing the batch to 16
+tasks still left A checking too often at low risk. Increasing the number
+of low-risk tasks in B reduced checks at both endpoints and hurt fault
+handling. Neither run qualified for longer training. All observations
+below are from Train. [Public aggregates](data/grpo-short-audit.json)
+
+### Compare the first update
+
+This was the only update both runs reached. Both passed the same Full
+preflight and started with identical probe scores and greedy observations.
+Ten of the 16 slots contained the same task at the same position. All
+recorded group fields except timings matched on those slots. Six tasks
+changed, so this comparison cannot isolate the effect of risk quotas.
+
+| On 32 matched histories | Full 238 | A after step 1 | B after step 1 |
+|---|---:|---:|---:|
+| Conditional check probability at 1% | 46.92% | 56.31% | 34.63% |
+| Conditional check probability at 80% | 66.61% | 73.29% | 54.65% |
+| High minus low mean check log odds | 0.839 | 0.770 | 0.854 |
+| Change in midpoint from Full | — | +0.359 | −0.527 |
+| Change in gap from Full | — | −0.068 | +0.015 |
+
+![Mean check log odds rose at both risks in A and fell at both risks in B. Both gap change intervals include zero.](images/grpo_short.png)
+
+For each history, take the midpoint and difference of the two log odds
+before averaging. A moved upward on 30/32 low-risk histories and 31/32
+high-risk histories. B moved downward on all 32 at each level. The 95%
+intervals for the midpoint changes were [+0.317, +0.400] and
+[−0.573, −0.479]. The gap changed by −0.068 [−0.174, +0.034] in A
+and +0.015 [−0.091, +0.118] in B. B minus A was +0.083 [−0.009, +0.165]
+for the gap. The evidence is stronger for a change in overall preference
+than for a difference in risk discrimination.
+
+These retrospective percentile intervals resample whole histories together
+across risks and policies (1,000 draws, seed 42). They hold learned weights
+fixed. Each arm ran once. The intervals do not quantify variation across
+training seeds. The probes condition on four tool names at temperature 1.
+The greedy panel and the [349-history Dev intervention](sft-compact.md)
+use different measurements.
+
+### What the optimizer saw
+
+| First window, before any update | A | B |
+|---|---:|---:|
+| Tasks at low / middle / high risk | 5 / 10 / 1 | 10 / 4 / 2 |
+| Expected faults given these risks | 1.63 | 1.50 |
+| Probability of zero faults on independent redraw | 16.76% | 16.73% |
+| Actual faulty tasks | 2 | 0 |
+| Mixed success and failure / cost variation only | 2 / 14 | 0 / 16 |
+| Share of total absolute advantage from mixed groups | 69.2% | 0% |
+| Successful attempts | 121/128 | 128/128 |
+| Mean sampled reward | 0.7705 | 0.9140 |
+
+All eight attempts on a task shared one hidden world. There were only 16
+fault draws. Under independent redraws the probability of a fault-free
+window is the product of the 16 clean probabilities. Replaying the original
+seeds keeps their outcomes fixed. Both mixed groups in A were absent from
+B. B received only cost differences, even on its two high-risk tasks.
+Both reward averages describe the starting policy on different tasks.
+Absolute advantage measures reward variation. Gradient directions and
+optimizer effects cannot be recovered from those magnitudes.
+
+### Replay the same decisions in different worlds
+
+On each distinct first-window task, the simulator replayed direct compute
+and a scripted count followed by recovery or refusal when needed. Reset,
+primary pages and merges matched through the decision on **22/22** tasks
+across the clean world and all four forced fault types. The hidden ledger
+can differ. We used the original grader, prices and budgets. For each task
+with risk p, the expected reward difference is p times the conditional fault
+gain minus (1−p) times the extra cost in reward units when clean.
+The conditional average uses the task's recoverability and a 50/50 split
+between truncation and staleness within each recoverability class.
+
+| Count-first reward minus direct reward | Tasks | Actual worlds | Expected under advertised risk |
+|---|---:|---:|---:|
+| A, all | 16 | +0.0983 | +0.0707 |
+| B, all | 16 | −0.0928 | +0.0592 |
+| B, low | 10 | −0.0909 | −0.0504 |
+| B, middle | 4 | −0.1032 | +0.0753 |
+| B, high | 2 | −0.0812 | +0.5746 |
+
+For both high-risk B tasks, extra evidence was costly on the observed
+world and valuable in expectation. This reversal motivates giving each
+task a clean and a faulty branch. Both arms still favor checking on
+average under the scripted expectation. Pairing may leave a shared upward
+shift. These are two fixed routes. Model behavior, gradients and the
+cause of each update remain uncertain.
+
+### Check each reloaded endpoint against Full
+
+| Greedy Train panel | Full | A after step 2 | B after step 1 |
+|---|---:|---:|---:|
+| Checked at 1% | 30/64 | 56/64 | 5/64 |
+| Checked at 80% | 62/64 | 64/64 | 35/64 |
+| Recovered | 16/16 | 16/16 | 12/16 |
+| Valid refusals | 16/16 | 16/16 | 11/16 |
+| Format errors / truncations | 0 / 0 | 0 / 0 | 0 / 0 |
+
+A hit the 1% log odds limit at +0.549 on step 2. B hit the 80% limit
+at −0.519 on step 1. Each reload reproduced its final probe scores.
+There is no step-1 greedy panel for A. In B, all 23 fault episodes with
+an independent receipt succeeded. The other nine yielded eight wrong
+answers and one invalid evidence submission. Missing receipts cannot
+tell us whether a check was attempted or what forced checking would
+have achieved. Keep both stops and evaluate the [paired design](grpo-paired.md)
+on CPU before further GPU work.
+
+### Reproduce the audit
+
+Use the original sealed archives and an environment with the training
+dependencies. The command verifies both runs against Smoke, reconstructs
+every observed Train draw by its original index, recomputes paired
+intervals and runs the scripted comparisons on CPU. No model rollout
+is regenerated. Only aggregates and report digests leave the process.
+
+```bash
+PYTHONPATH=src python scripts/run_grpo.py --mode short-audit \
+  --smoke artifacts/4b/smoke --runs artifacts/4b/short-a artifacts/4b/short-b
+```
+
+Without private archives, reproduce the scripted table from the frozen
+schedules with `python -m pytest -q tests/test_grpo_short_audit.py`.
+Rebuild the plot from the public JSON with `python scripts/plot_grpo_short.py`
+and the plot extra installed.

@@ -19,7 +19,7 @@ def protocol():
     return spec
 
 
-def review(panels, curves, rows, n, *, initial, final):
+def review(panels, curves, rows, n, *, initial, final, summarize_window=alarms.summarize):
     """A stop must end the run at the first alarm, even if reload looks better."""
     if not 1 <= n <= STEPS or len(rows) != n * WINDOW:
         raise ValueError("Incomplete short optimizer windows")
@@ -33,7 +33,7 @@ def review(panels, curves, rows, n, *, initial, final):
     issues, signals = {}, []
     for i in range(n):
         phase = f"step_{i + 1}"
-        signal = alarms.summarize(rows[i * WINDOW : (i + 1) * WINDOW])
+        signal = summarize_window(rows[i * WINDOW : (i + 1) * WINDOW])
         signals.append(signal)
         current = continuous.summarize(curves[phase]["rows"])
         issues[phase] = alarms.reasons(before, current, signal)
@@ -128,8 +128,7 @@ def markdown(review):
     )
 
 
-def compare(a, b):
-    """Descriptive comparison of two verified archives at equal training budgets."""
+def validate_pair(a, b):
     if (
         any(
             run["mode"] != "short" or run["plan"]["arm"] != arm for run, arm in ((a, "a"), (b, "b"))
@@ -137,6 +136,11 @@ def compare(a, b):
         or a["smoke_sha256"] != b["smoke_sha256"]
     ):
         raise ValueError("Expected verified short runs A then B from the same Smoke")
+
+
+def compare(a, b):
+    """Descriptive comparison of two verified archives at equal training budgets."""
+    validate_pair(a, b)
     common = min(len(a["steps"]), len(b["steps"]))
     rows = []
     for i in range(1, common + 1):

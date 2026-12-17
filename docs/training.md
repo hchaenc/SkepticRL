@@ -178,6 +178,21 @@ update. A preserves the original order. B gives extra weight to low risk.
 A run ends at the first alarm or after three updates. The [short-run plan](data/grpo-short-plan.json)
 reserves RL indices through 109. No short run selects a final checkpoint.
 
+The [4B.4D audit](grpo-short.md#week-4b4d-results) confirmed both stops.
+At the only common update the two arms shifted in opposite directions.
+Within each arm both risk levels moved together. Six of 16 tasks differed.
+
+## Week 4C · Paired pilot design
+
+The [frozen design](grpo-paired.md) reserves RL 110–157 for a maximum
+of three updates from Full 238. Each task contributes four clean and
+four faulty attempts. Center within each world and weight its loss by
+its probability. Use a constant learning rate of 2e-6. The [CPU checks](grpo-paired.md#week-4c1-cpu-comparison) cover the
+weighted gradient, per-update stops, adapter reload and offline replay.
+They also show that four draws per branch can miss the direct route
+when checking is frequent. The single GPU pilot is pending. Dev targets
+and Test selection rules stay fixed.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.
@@ -206,6 +221,7 @@ With the [plot extra installed](../README.md#try-it-locally), run from the repos
 
 ```bash
 python scripts/plot_results.py
+python scripts/plot_grpo_short.py
 ```
 
-The [plotting script](../scripts/plot_results.py) reads the [remaining Dev](data/matched-remaining.json), [model comparison](data/strong-reference.json) and [teacher selection](data/teacher-selection.json) reports. Use `--out artifacts/figures` for a separate copy. The [teacher audit](teacher-selection.md#reproduction) can regenerate both Train reports from scratch. Regenerating the model aggregates requires the saved local inference archives or new model runs.
+The [GRPO figure](../scripts/plot_grpo_short.py) reads only the [public short-run audit](data/grpo-short-audit.json). The [baseline plotting script](../scripts/plot_results.py) reads the [remaining Dev](data/matched-remaining.json), [model comparison](data/strong-reference.json) and [teacher selection](data/teacher-selection.json) reports. Use `--out artifacts/figures` for a separate copy. The [teacher audit](teacher-selection.md#reproduction) can regenerate both Train reports from scratch. Regenerating the model aggregates requires the saved local inference archives or new model runs.

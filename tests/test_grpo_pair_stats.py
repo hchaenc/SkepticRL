@@ -81,3 +81,15 @@ def test_both_arms_require_the_same_complete_panel(arm, bad):
         rows[0]["scores"]["compute"] = math.nan
     with pytest.raises(ValueError):
         paired.summarize(inputs["full"], inputs["pilot"])
+
+
+def test_midpoint_is_paired_before_resampling_and_opt_in():
+    initial = _rows([(0.5, 0.5)] * 32)
+    # Opposite shifts have zero midpoint change for every paired history.
+    current = _rows([(0.1, 0.9), (0.8, 0.2)] * 16)
+    original = paired.summarize(initial, current)
+    result = paired.summarize(initial, current, include_midpoint=True)
+    midpoint = result["change"].pop("midpoint")
+    assert result == original
+    assert midpoint["log_odds"]["ci95"] == pytest.approx([0, 0], abs=1e-14)
+    assert result["change"]["low"]["log_odds"]["ci95"][0] < -0.1

@@ -17,6 +17,10 @@ def main(argv=None):
             "plan",
             "short-plan",
             "short-compare",
+            "short-audit",
+            "paired-plan",
+            "paired-cpu",
+            "paired",
             "smoke",
             "pilot",
             "short",
@@ -30,13 +34,24 @@ def main(argv=None):
     parser.add_argument("--arm", choices=("a", "b"))
     parser.add_argument("--runs", nargs=2, type=Path, metavar=("RUN_A", "RUN_B"))
     args = parser.parse_args(argv)
-    if (args.mode == "short-compare") != (args.runs is not None):
-        parser.error("Use --runs RUN_A RUN_B only with --mode short-compare")
+    two_runs = args.mode in ("short-compare", "short-audit")
+    if two_runs != (args.runs is not None):
+        parser.error("Use --runs RUN_A RUN_B with short-compare or short-audit only")
     if (args.mode == "short") != (args.arm is not None):
         parser.error("Pass --arm a or --arm b only for --mode short")
-    if args.mode in ("plan", "short-plan"):
+    if args.mode in ("plan", "short-plan", "paired-plan", "paired-cpu"):
         if args.out or args.smoke:
             parser.error("Planning has no outputs or prerequisites")
+        if args.mode == "paired-cpu":
+            from skepticrl.training.grpo_paired_cpu import compare
+
+            print(json.dumps(compare(), indent=2, allow_nan=False))
+            return 0
+        if args.mode == "paired-plan":
+            from skepticrl.training.grpo_paired_plan import plan
+
+            print(json.dumps(plan(), indent=2, allow_nan=False))
+            return 0
         plans = (
             {arm: pilot.plan("short", arm=arm) for arm in ("a", "b")}
             if args.mode == "short-plan"
@@ -44,15 +59,21 @@ def main(argv=None):
         )
         print(json.dumps(plans, indent=2))
         return 0
-    if args.mode == "short-compare" and args.out:
+    if two_runs and args.out:
         parser.error("Short comparison writes to stdout")
     if not args.runs and not args.out:
         parser.error("Pass --out")
-    if args.mode in ("pilot", "short", "audit", "short-compare") and not args.smoke:
+    if (two_runs or args.mode in ("pilot", "short", "paired", "audit")) and not args.smoke:
         parser.error("Pass --smoke for the verified two-update run")
     if args.mode == "smoke" and args.smoke:
         parser.error("Smoke always starts from Full")
     try:
+        if args.mode == "short-audit":
+            from skepticrl.training.grpo_short_audit import audit
+
+            result = audit(*args.runs, smoke=args.smoke)
+            print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
+            return 0
         if args.mode == "short-compare":
             from skepticrl.training.grpo_short import compare
 
@@ -83,7 +104,7 @@ def main(argv=None):
         print(f"CHECK OK · {report['mode']} · {args.out / 'report.md'}")
         if report["mode"] == "smoke" and not pilot.smoke_ready(report):
             print("PILOT BLOCKED · inspect the two optimizer windows")
-        if report["mode"] in ("pilot", "short"):
+        if report["mode"] in ("pilot", "short", "paired"):
             print(pilot.decision_line(report))
         return 0
     except (OSError, ImportError, KeyError, ValueError, TypeError, RuntimeError) as exc:

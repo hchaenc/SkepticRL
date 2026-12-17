@@ -29,7 +29,7 @@ def _values(stats, metric):
     return {"low": low, "high": high, "gap": _subtract(high, low)}
 
 
-def summarize(full_rows, pilot_rows):
+def summarize(full_rows, pilot_rows, *, include_midpoint=False):
     """Pilot minus Full, resampling whole histories jointly across levels and arms.
 
     Intervals describe case variation on this panel, conditional on the two
@@ -46,11 +46,19 @@ def summarize(full_rows, pilot_rows):
         return _interval([fmean(values[i] for i in draw) for draw in draws])
 
     change = {level: {} for level in ("low", "high", "gap")}
+    if include_midpoint:
+        change["midpoint"] = {}
     gap_ci95 = {arm: {} for arm in arms}
     for metric in ("p_check", "log_odds"):
         values = {arm: _values(rows, metric) for arm, rows in stats.items()}
         for arm in arms:
             gap_ci95[arm][metric] = interval(values[arm]["gap"])
+            if include_midpoint:
+                # Pair before resampling. Averaging two marginal intervals loses covariance.
+                v = values[arm]
+                v["midpoint"] = [
+                    (low + high) / 2 for low, high in zip(v["low"], v["high"], strict=True)
+                ]
         for level, effects in change.items():
             delta = _subtract(values["pilot"][level], values["full"][level])
             effects[metric] = {"mean": fmean(delta), "ci95": interval(delta)}

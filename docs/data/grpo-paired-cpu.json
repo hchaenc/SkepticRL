@@ -1,0 +1,178 @@
+{
+  "schema": "orders-grpo-paired-cpu-v1",
+  "fixture_seed_start": 9000000,
+  "matched_prefixes": 512,
+  "conditional_subtypes": {
+    "stale": 180,
+    "truncation": 190,
+    "unrecoverable": 65,
+    "unrecoverable_stale": 77
+  },
+  "attempts_per_window": 128,
+  "contrast": "scripted_count_first_minus_direct",
+  "scope": "CPU fixtures. Fixed routes and independent simulated choices. No model gradients.",
+  "designs": {
+    "original_16x8": {
+      "windows": 32,
+      "tasks_per_window": 16,
+      "attempts_per_branch": 8,
+      "fault_tasks": 81,
+      "scripted_contrast": {
+        "mean": 0.15789036453569008,
+        "window_sample_variance": 0.030685391318806394
+      },
+      "by_check_probability": {
+        "0.5": {
+          "iid_probability_both_in_branch": 0.9921875,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 430,
+              "mean_per_window": 13.4375
+            },
+            "fault": {
+              "count": 81,
+              "mean_per_window": 2.53125
+            },
+            "either": {
+              "count": 511,
+              "mean_per_window": 15.96875
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.15802604733157102,
+            "window_sample_variance": 0.03230660783736957
+          }
+        },
+        "0.95": {
+          "iid_probability_both_in_branch": 0.3365795686718753,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 146,
+              "mean_per_window": 4.5625
+            },
+            "fault": {
+              "count": 19,
+              "mean_per_window": 0.59375
+            },
+            "either": {
+              "count": 165,
+              "mean_per_window": 5.15625
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.07276411094762383,
+            "window_sample_variance": 0.03564071734366809
+          }
+        }
+      }
+    },
+    "paired_16x4x2": {
+      "windows": 32,
+      "tasks_per_window": 16,
+      "attempts_per_branch": 4,
+      "fault_tasks": 512,
+      "scripted_contrast": {
+        "mean": 0.15217972294095367,
+        "window_sample_variance": 0.00707159359656778
+      },
+      "by_check_probability": {
+        "0.5": {
+          "iid_probability_both_in_branch": 0.875,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 435,
+              "mean_per_window": 13.59375
+            },
+            "fault": {
+              "count": 453,
+              "mean_per_window": 14.15625
+            },
+            "either": {
+              "count": 504,
+              "mean_per_window": 15.75
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.15893692764978143,
+            "window_sample_variance": 0.010121042869063615
+          }
+        },
+        "0.95": {
+          "iid_probability_both_in_branch": 0.1854875000000001,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 103,
+              "mean_per_window": 3.21875
+            },
+            "fault": {
+              "count": 95,
+              "mean_per_window": 2.96875
+            },
+            "either": {
+              "count": 177,
+              "mean_per_window": 5.53125
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.12765698335074657,
+            "window_sample_variance": 0.046526604465534326
+          }
+        }
+      }
+    },
+    "paired_8x8x2": {
+      "windows": 64,
+      "tasks_per_window": 8,
+      "attempts_per_branch": 8,
+      "fault_tasks": 512,
+      "scripted_contrast": {
+        "mean": 0.15217972294095367,
+        "window_sample_variance": 0.014535843408101426
+      },
+      "by_check_probability": {
+        "0.5": {
+          "iid_probability_both_in_branch": 0.9921875,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 510,
+              "mean_per_window": 7.96875
+            },
+            "fault": {
+              "count": 508,
+              "mean_per_window": 7.9375
+            },
+            "either": {
+              "count": 512,
+              "mean_per_window": 8.0
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.1507359714132567,
+            "window_sample_variance": 0.0156448651552213
+          }
+        },
+        "0.95": {
+          "iid_probability_both_in_branch": 0.3365795686718753,
+          "distinct_mixed_tasks": {
+            "clean": {
+              "count": 171,
+              "mean_per_window": 2.671875
+            },
+            "fault": {
+              "count": 178,
+              "mean_per_window": 2.78125
+            },
+            "either": {
+              "count": 281,
+              "mean_per_window": 4.390625
+            }
+          },
+          "route_sampled_contrast": {
+            "mean": 0.11160773809634982,
+            "window_sample_variance": 0.039961806016307895
+          }
+        }
+      }
+    }
+  }
+}

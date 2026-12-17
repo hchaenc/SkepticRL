@@ -43,6 +43,11 @@ def require(test, message):
 
 
 def plan(mode, *, legacy=False, arm=None):
+    if mode == "paired":
+        from .grpo_paired_plan import runtime_plan
+
+        require(arm is None and not legacy, "Expected one paired pilot")
+        return runtime_plan()
     if mode == "short":
         require(not legacy, "Short runs require the current monitor")
         selection = schedule(arm)
@@ -146,6 +151,10 @@ def paired_controls(controls):
 
 
 def render(report):
+    if report["mode"] == "paired":
+        from .grpo_paired import render as render_paired
+
+        return render_paired(report)
     text = markdown(report)
     changed = sum(s["adapter_changed"] for s in report["steps"])
     text += f"\n**{changed}/{len(report['steps'])} windows changed the adapter.** "
@@ -182,6 +191,10 @@ def render(report):
 
 
 def decision_line(report):
+    if report.get("mode") == "paired":
+        from .grpo_paired import decision_line as paired_decision
+
+        return paired_decision(report)
     if report.get("mode") == "short":
         return short.decision_line(report)
     review = report["monitor"]
@@ -259,6 +272,10 @@ def check_steps(report):
     if legacy or mode == "smoke":
         require("continuous" not in report, "Unexpected continuous records")
     require(report["plan"] == expected, "Training plan mismatch")
+    if mode == "paired":
+        from .grpo_paired import check_steps as check_paired
+
+        return check_paired(report)
     rows, steps = report["groups"], report["steps"]
     windows = expected["windows"]
     if mode == "pilot":
@@ -381,7 +398,7 @@ def check(root: Path, *, smoke=None):
     report = json.loads((root / "report.json").read_bytes())
     validate_preflight(report["preflight"])
     check_steps(report)
-    if report["mode"] in ("pilot", "short"):
+    if report["mode"] in ("pilot", "short", "paired"):
         require(smoke is not None, "Pass --smoke for the prerequisite run")
         require(report["smoke_sha256"] == verify_smoke(smoke, report["preflight"]), "Smoke changed")
     else:

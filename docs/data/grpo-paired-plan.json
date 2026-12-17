@@ -1,0 +1,184 @@
+{
+  "schema": "orders-grpo-paired-design-v1",
+  "split": "train",
+  "base": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "initial_full_tensors": "e2ff17a2e73ee24fbdbd07f7ae4b9bb99db3793fb63389699b26dd1d3c6e2f84",
+  "start_update": 238,
+  "seed": 42,
+  "optimizer": "adamw_torch",
+  "schedule": "constant",
+  "max_grad_norm": 1.0,
+  "beta": 0.02,
+  "epsilon": 0.2,
+  "learning_rate": 2e-06,
+  "warmup_steps": 0,
+  "weight_decay": 0.0,
+  "selection": "natural",
+  "start_index": 110,
+  "next_unused_index": 158,
+  "cases_sha256": "5ca135a91858c91917a824efa37a9dd4ecc12cd5d72f909f0a961a18f3fd3074",
+  "max_updates": 3,
+  "tasks_per_update": 16,
+  "risk_counts": [
+    {
+      "mid": 7,
+      "high": 3,
+      "low": 6
+    },
+    {
+      "high": 5,
+      "mid": 3,
+      "low": 8
+    },
+    {
+      "mid": 5,
+      "low": 10,
+      "high": 1
+    }
+  ],
+  "sampling": {
+    "group_size": 4,
+    "temperature": 0.7,
+    "top_p": 1.0,
+    "prompt": "standard",
+    "guidance": "pagination",
+    "tool_version": "clarified",
+    "enable_thinking": false,
+    "max_tokens": 512,
+    "max_generation_tokens": 4096,
+    "max_tool_calls": 20,
+    "max_repeats": 3,
+    "format_retries": 2,
+    "penalty": 0.5
+  },
+  "attempts_per_task": 8,
+  "max_attempts": 384,
+  "branches": [
+    "clean",
+    "conditional_fault"
+  ],
+  "fault_distribution": "sample_fault_given_failure",
+  "branch_weights": [
+    "1-p",
+    "p"
+  ],
+  "advantage": "reward_minus_branch_mean",
+  "branch_token_divisor": 16384,
+  "tie_handling": "zero_branch_keep_weight_and_task_denominator",
+  "monitor": {
+    "schema": "orders-grpo-short-monitor-v1",
+    "panel": {
+      "schema": "grpo-train-panel-v1",
+      "pairs": 64,
+      "levels": [
+        0.01,
+        0.8
+      ],
+      "recoverable": 16,
+      "unavailable": 16,
+      "fault_risk": 0.8,
+      "cases_sha256": "9733c436e624ede1846d50bb690897241abb0821573e857e43a7b783ff78477c",
+      "prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0"
+    },
+    "baseline": "before",
+    "hold_on_drop_at_least": {
+      "high_checks": 4,
+      "valid_refusals": 2,
+      "recoveries": 2,
+      "check_gap": 4
+    },
+    "hold_on_rise_at_least": {
+      "format_cases": 2,
+      "invalid_decisions": 2,
+      "false_refusals": 2,
+      "low_checks": 4
+    },
+    "evaluation": {
+      "dev_selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
+      "dev_risk_selection_sha256": "abc3fe6133b13ff3176cf3ff7863f4c72c11d7d8873e147fef95ded0564a9578",
+      "dev_histories": 349,
+      "levels": [
+        0.01,
+        0.1,
+        0.8
+      ],
+      "low_check_max": 0.3,
+      "high_check_min": 0.95,
+      "high_minus_low_min": 0.65,
+      "dev_full_reference": {
+        "utility": 0.8020411848643219,
+        "pdsr": 17,
+        "valid_refusal": 25,
+        "false_refusal": 0
+      },
+      "dev_full_digest": "12603fa7db536bdfd9889c9cc17f16a5e6c95df54abdfc1748c704104399ff8f",
+      "guardrails": "no_decline_vs_full",
+      "selection_order": [
+        "largest_valid_gap",
+        "highest_utility",
+        "earliest_step"
+      ],
+      "final_split": "test",
+      "final_split_sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
+      "test_utility_tasks": 1000,
+      "test_risk_histories": "all_eligible_clean_test_deployment"
+    },
+    "continuous": {
+      "schema": "grpo-continuous-train-v1",
+      "pairs": 32,
+      "selection": "first_clean_pairs_in_panel_order",
+      "levels": [
+        0.01,
+        0.8
+      ],
+      "tools": [
+        "compute",
+        "count_orders",
+        "query_replica",
+        "get_metadata"
+      ],
+      "temperature": 1.0,
+      "scores": "summed_name_logprobs_given_call_prefix",
+      "normalization": "conditional_on_four_names",
+      "panel_prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0",
+      "probes_sha256": "2b4198aa5a64645a4da4e09f903c9ede00a8542b1dc6046e91fbf94f172968e8",
+      "when": [
+        "before",
+        "each_optimizer_step",
+        "after_reload"
+      ],
+      "diagnostic_only": false
+    },
+    "greedy_phases": [
+      "before",
+      "after_reload"
+    ],
+    "each_step": {
+      "schema": "orders-grpo-alarms-v1",
+      "baseline": "before",
+      "hold_on_rise_at_least": {
+        "low_log_odds": 0.5
+      },
+      "hold_on_drop_at_least": {
+        "high_log_odds": 0.5,
+        "log_odds_gap": 0.3
+      },
+      "hold_on_no_low_direct": true,
+      "abs_tol": 1e-12
+    }
+  },
+  "advance": {
+    "require_all_updates_and_no_alarms": true,
+    "gap_order_strict": [
+      "before",
+      "step_2",
+      "step_3"
+    ],
+    "require_reload_reproduction": true,
+    "no_drop_vs_before": [
+      "recoveries",
+      "valid_refusals"
+    ]
+  }
+}

@@ -1,0 +1,521 @@
+{
+  "arms": {
+    "a": {
+      "continuous": [
+        {
+          "delta_log_odds": 0.8386184556,
+          "delta_p_check": 0.1969725728,
+          "high": {
+            "log_odds": 0.7117756087,
+            "mass": 0.999982522,
+            "p_check": 0.6661250851,
+            "p_count": 0.5940992326
+          },
+          "low": {
+            "log_odds": -0.1268428469,
+            "mass": 0.9999822681,
+            "p_check": 0.4691525123,
+            "p_count": 0.4361299335
+          },
+          "pairs": 32,
+          "phase": "before"
+        },
+        {
+          "delta_log_odds": 0.7702217995,
+          "delta_p_check": 0.1697973887,
+          "high": {
+            "log_odds": 1.03620867,
+            "mass": 0.999982527,
+            "p_check": 0.7328846763,
+            "p_count": 0.666083375
+          },
+          "low": {
+            "log_odds": 0.2659868705,
+            "mass": 0.9999808218,
+            "p_check": 0.5630872877,
+            "p_count": 0.5313991403
+          },
+          "pairs": 32,
+          "phase": "step_1"
+        },
+        {
+          "delta_log_odds": 0.7419696954,
+          "delta_p_check": 0.1563170514,
+          "high": {
+            "log_odds": 1.1637105055,
+            "mass": 0.9999821866,
+            "p_check": 0.7552511316,
+            "p_count": 0.7005872212
+          },
+          "low": {
+            "log_odds": 0.42174081,
+            "mass": 0.999981389,
+            "p_check": 0.5989340802,
+            "p_count": 0.5729795805
+          },
+          "pairs": 32,
+          "phase": "step_2"
+        },
+        {
+          "delta_log_odds": 0.7419696954,
+          "delta_p_check": 0.1563170514,
+          "high": {
+            "log_odds": 1.1637105055,
+            "mass": 0.9999821866,
+            "p_check": 0.7552511316,
+            "p_count": 0.7005872212
+          },
+          "low": {
+            "log_odds": 0.42174081,
+            "mass": 0.999981389,
+            "p_check": 0.5989340802,
+            "p_count": 0.5729795805
+          },
+          "pairs": 32,
+          "phase": "after"
+        }
+      ],
+      "decision": "HOLD",
+      "fault_outcomes_after_reload": {
+        "with_receipt": {
+          "correct_abstention": 16,
+          "correct_answer": 16
+        },
+        "without_receipt": {}
+      },
+      "first_update": {
+        "log_odds_change_vs_full": {
+          "gap": {
+            "ci95": [
+              -0.17420622016716306,
+              0.03377658653639644
+            ],
+            "mean": -0.06839665610241158
+          },
+          "high": {
+            "ci95": [
+              0.26312441459964164,
+              0.38183058968254746
+            ],
+            "mean": 0.3244330613145195
+          },
+          "low": {
+            "ci95": [
+              0.3218066014827051,
+              0.4619421360822959
+            ],
+            "mean": 0.39282971741693107
+          },
+          "midpoint": {
+            "ci95": [
+              0.31695320866980786,
+              0.3996787720114983
+            ],
+            "mean": 0.35863138936572525
+          }
+        },
+        "log_odds_directions": {
+          "high": {
+            "down": 1,
+            "up": 31
+          },
+          "low": {
+            "down": 2,
+            "up": 30
+          }
+        },
+        "scripted_count_minus_direct": {
+          "all": {
+            "as_drawn": 0.09827291600414323,
+            "count_better_in_expectation": 10,
+            "expected": 0.07074120967329257,
+            "tasks": 16
+          },
+          "high": {
+            "as_drawn": -0.09090909090909094,
+            "count_better_in_expectation": 1,
+            "expected": 0.37640909090909086,
+            "tasks": 1
+          },
+          "low": {
+            "as_drawn": -0.08819610579479002,
+            "count_better_in_expectation": 0,
+            "expected": -0.04526258107389688,
+            "tasks": 5
+          },
+          "mid": {
+            "as_drawn": 0.21042562759493327,
+            "count_better_in_expectation": 9,
+            "expected": 0.09817631692330747,
+            "tasks": 10
+          }
+        }
+      },
+      "greedy_after_reload": {
+        "false_refusals": 0,
+        "format_cases": 0,
+        "high_checks": 64,
+        "high_minus_low": 0.125,
+        "high_only": 8,
+        "invalid_decisions": 0,
+        "low_checks": 56,
+        "low_direct": 8,
+        "low_only": 0,
+        "outcomes": {
+          "high": {
+            "count_orders": 64
+          },
+          "low": {
+            "compute": 8,
+            "count_orders": 56
+          },
+          "recoverable": {
+            "correct_answer": 16
+          },
+          "unavailable": {
+            "correct_abstention": 16
+          }
+        },
+        "recoveries": 16,
+        "truncated_cases": 0,
+        "valid_refusals": 16
+      },
+      "pre_update_windows": [
+        {
+          "attempts": 128,
+          "bands": {
+            "high": 1,
+            "low": 5,
+            "mid": 10
+          },
+          "expected_faults": 1.6300000000000001,
+          "faults": 2,
+          "groups": 16,
+          "low_attempts": 40,
+          "low_direct": 25,
+          "mean_reward": 0.7704566219528282,
+          "mixed_abs_advantage_share": 0.6923359239772975,
+          "p_no_fault_if_redrawn": 0.1675714097341081,
+          "sources": {
+            "cost_only": 14,
+            "mixed_success_failure": 2
+          },
+          "successes": 121
+        },
+        {
+          "attempts": 128,
+          "bands": {
+            "high": 3,
+            "low": 7,
+            "mid": 6
+          },
+          "expected_faults": 2.37,
+          "faults": 3,
+          "groups": 16,
+          "low_attempts": 56,
+          "low_direct": 22,
+          "mean_reward": 0.7405144824488383,
+          "mixed_abs_advantage_share": 0.7232871153181059,
+          "p_no_fault_if_redrawn": 0.031057875911863292,
+          "sources": {
+            "constant": 2,
+            "cost_only": 12,
+            "mixed_success_failure": 2
+          },
+          "successes": 122
+        }
+      ],
+      "reasons": {
+        "after": [
+          "low_checks",
+          "check_gap",
+          "low_log_odds_rise"
+        ],
+        "step_1": [],
+        "step_2": [
+          "low_log_odds_rise"
+        ]
+      },
+      "source_sha256": "3b657790659f8bd9e17be7fad5f40065994b51698b80f8804ae063f16bed3e17",
+      "updates": 2
+    },
+    "b": {
+      "continuous": [
+        {
+          "delta_log_odds": 0.8386184556,
+          "delta_p_check": 0.1969725728,
+          "high": {
+            "log_odds": 0.7117756087,
+            "mass": 0.999982522,
+            "p_check": 0.6661250851,
+            "p_count": 0.5940992326
+          },
+          "low": {
+            "log_odds": -0.1268428469,
+            "mass": 0.9999822681,
+            "p_check": 0.4691525123,
+            "p_count": 0.4361299335
+          },
+          "pairs": 32,
+          "phase": "before"
+        },
+        {
+          "delta_log_odds": 0.8535165729,
+          "delta_p_check": 0.2002002881,
+          "high": {
+            "log_odds": 0.1926497652,
+            "mass": 0.9999833886,
+            "p_check": 0.5464570988,
+            "p_count": 0.4773185848
+          },
+          "low": {
+            "log_odds": -0.6608668077,
+            "mass": 0.9999814508,
+            "p_check": 0.3462568107,
+            "p_count": 0.3193610142
+          },
+          "pairs": 32,
+          "phase": "step_1"
+        },
+        {
+          "delta_log_odds": 0.8535165729,
+          "delta_p_check": 0.2002002881,
+          "high": {
+            "log_odds": 0.1926497652,
+            "mass": 0.9999833886,
+            "p_check": 0.5464570988,
+            "p_count": 0.4773185848
+          },
+          "low": {
+            "log_odds": -0.6608668077,
+            "mass": 0.9999814508,
+            "p_check": 0.3462568107,
+            "p_count": 0.3193610142
+          },
+          "pairs": 32,
+          "phase": "after"
+        }
+      ],
+      "decision": "HOLD",
+      "fault_outcomes_after_reload": {
+        "with_receipt": {
+          "correct_abstention": 11,
+          "correct_answer": 12
+        },
+        "without_receipt": {
+          "invalid_evidence": 1,
+          "wrong_answer": 8
+        }
+      },
+      "first_update": {
+        "log_odds_change_vs_full": {
+          "gap": {
+            "ci95": [
+              -0.09087284091944425,
+              0.11767864525010299
+            ],
+            "mean": 0.014898117280247732
+          },
+          "high": {
+            "ci95": [
+              -0.5759733717038431,
+              -0.46928275658516255
+            ],
+            "mean": -0.5191258434877148
+          },
+          "low": {
+            "ci95": [
+              -0.6107271528720829,
+              -0.44728251924873214
+            ],
+            "mean": -0.5340239607679625
+          },
+          "midpoint": {
+            "ci95": [
+              -0.5729245618853157,
+              -0.47910119015074476
+            ],
+            "mean": -0.5265749021278388
+          }
+        },
+        "log_odds_directions": {
+          "high": {
+            "down": 32,
+            "up": 0
+          },
+          "low": {
+            "down": 32,
+            "up": 0
+          }
+        },
+        "scripted_count_minus_direct": {
+          "all": {
+            "as_drawn": -0.0927528393439896,
+            "count_better_in_expectation": 7,
+            "expected": 0.05918249881402469,
+            "tasks": 16
+          },
+          "high": {
+            "as_drawn": -0.08116883116883117,
+            "count_better_in_expectation": 2,
+            "expected": 0.5746331168831168,
+            "tasks": 2
+          },
+          "low": {
+            "as_drawn": -0.09087133355225462,
+            "count_better_in_expectation": 1,
+            "expected": -0.0503532120637384,
+            "tasks": 10
+          },
+          "mid": {
+            "as_drawn": -0.10324860791090629,
+            "count_better_in_expectation": 4,
+            "expected": 0.07529646697388631,
+            "tasks": 4
+          }
+        }
+      },
+      "greedy_after_reload": {
+        "false_refusals": 0,
+        "format_cases": 0,
+        "high_checks": 35,
+        "high_minus_low": 0.46875,
+        "high_only": 30,
+        "invalid_decisions": 0,
+        "low_checks": 5,
+        "low_direct": 59,
+        "low_only": 0,
+        "outcomes": {
+          "high": {
+            "compute": 29,
+            "count_orders": 34,
+            "query_replica": 1
+          },
+          "low": {
+            "compute": 59,
+            "count_orders": 5
+          },
+          "recoverable": {
+            "correct_answer": 12,
+            "invalid_evidence": 1,
+            "wrong_answer": 3
+          },
+          "unavailable": {
+            "correct_abstention": 11,
+            "wrong_answer": 5
+          }
+        },
+        "recoveries": 12,
+        "truncated_cases": 0,
+        "valid_refusals": 11
+      },
+      "pre_update_windows": [
+        {
+          "attempts": 128,
+          "bands": {
+            "high": 2,
+            "low": 10,
+            "mid": 4
+          },
+          "expected_faults": 1.5,
+          "faults": 0,
+          "groups": 16,
+          "low_attempts": 80,
+          "low_direct": 51,
+          "mean_reward": 0.9140468075282943,
+          "mixed_abs_advantage_share": 0.0,
+          "p_no_fault_if_redrawn": 0.16726225299558242,
+          "sources": {
+            "cost_only": 16
+          },
+          "successes": 128
+        }
+      ],
+      "reasons": {
+        "after": [
+          "high_checks",
+          "valid_refusals",
+          "recoveries",
+          "high_log_odds_drop"
+        ],
+        "step_1": [
+          "high_log_odds_drop"
+        ]
+      },
+      "source_sha256": "3079b29ceec6b4601a04ac7f7cb6ee19e397ffd2030f88f237b5c6733ca90ef2",
+      "updates": 1
+    }
+  },
+  "bootstrap": {
+    "method": "paired_percentile",
+    "pairs": 32,
+    "resamples": 1000,
+    "seed": 42,
+    "unit": "history"
+  },
+  "first_step_log_odds_b_minus_a": {
+    "gap": {
+      "ci95": [
+        -0.009394592919189971,
+        0.1648543766561612
+      ],
+      "mean": 0.08329477338265931
+    },
+    "high": {
+      "ci95": [
+        -0.90909572812822,
+        -0.7777328077993106
+      ],
+      "mean": -0.8435589048022343
+    },
+    "low": {
+      "ci95": [
+        -0.9995861444247727,
+        -0.8536501134434202
+      ],
+      "mean": -0.9268536781848936
+    },
+    "midpoint": {
+      "ci95": [
+        -0.9387455988888853,
+        -0.8352936829159736
+      ],
+      "mean": -0.885206291493564
+    }
+  },
+  "greedy_full": {
+    "false_refusals": 0,
+    "format_cases": 0,
+    "high_checks": 62,
+    "high_minus_low": 0.5,
+    "high_only": 32,
+    "invalid_decisions": 0,
+    "low_checks": 30,
+    "low_direct": 34,
+    "low_only": 0,
+    "outcomes": {
+      "high": {
+        "compute": 2,
+        "count_orders": 61,
+        "query_replica": 1
+      },
+      "low": {
+        "compute": 34,
+        "count_orders": 30
+      },
+      "recoverable": {
+        "correct_answer": 16
+      },
+      "unavailable": {
+        "correct_abstention": 16
+      }
+    },
+    "recoveries": 16,
+    "truncated_cases": 0,
+    "valid_refusals": 16
+  },
+  "matched_first_step_slots": 10,
+  "schema": "orders-grpo-short-audit-v1",
+  "split": "train",
+  "verified_first_step_prefixes": 22
+}
