@@ -99,11 +99,17 @@ class OrdersGRPOTrainer(GRPOTrainer):
     def advantage_summary(self):
         return advantage_by_source(self.group_reports)
 
+    fixed_task_streams = False
+
+    def rollout_seed(self):
+        # collect_group also keys the stream by task id, attempt and turn.
+        return (
+            self.args.seed if self.fixed_task_streams else self.args.seed + self.state.global_step
+        )
+
     def sample_group(self, model, index):
         sampler = HFSampler(model, self.processing_class)
-        return collect_group(
-            index, self.processing_class, sampler, seed=self.args.seed + self.state.global_step
-        )
+        return collect_group(index, self.processing_class, sampler, seed=self.rollout_seed())
 
     def training_step(self, model, inputs, num_items_in_batch=None):
         indices = [item["rl_index"] for item in inputs]

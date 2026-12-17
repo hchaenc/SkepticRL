@@ -1,8 +1,10 @@
 # Week 4B · GPU smoke test and GRPO pilot
 
-**Status** · The runner has CPU integration coverage. No Qwen3-4B training result
-is claimed here. These runs test whether on-policy updates are feasible and
-whether tool use is degenerating. They cannot establish a gain on Dev or Test.
+**Status** · Qwen3-4B completed Smoke and a seven-update Pilot on one RTX 5090.
+The [Train audit](#week-4b4a--audit-the-first-pilot) found a sharp increase
+in low-risk greedy checks by update four. Keep Full step 238 as the starting
+point. There is no measured GRPO gain on Dev or Test. The [two short runs](grpo-short.md)
+have a separate schedule and thresholds.
 
 ## Fixed plan
 
@@ -38,7 +40,7 @@ contribute no gradient. A window may have no learning signal.
 
 ## Week 4B.0 · Behavior checks
 
-The [frozen plan](data/grpo-pilot-plan.json) records the original task hashes,
+The [original plan](data/grpo-pilot-plan-v1.json) records the original task hashes,
 the Full reference and the separate behavior checks. Run the panel only in
 Pilot. The original 24 controls have four high-risk tasks, no 80% task and
 one unavailable task. They cannot estimate a matched 1% to 80% response.
@@ -65,12 +67,16 @@ error once even if a later attempt succeeds.
 Compare both checks to **the original Full in the same training process**.
 Run one before training, one after update 4 and one after reloading the
 saved policy. For each metric, use the net change in counts on the same
-cases. The inclusive limits below are engineering alarms set before GPU
-training. They do not establish statistical significance.
+cases. These inclusive limits are engineering alarms. Six were frozen before
+training. The two marked v2 were added after inspecting the first Pilot.
+The [current plan](data/grpo-pilot-plan.json) preserves the original sample
+order, optimizer settings and Dev criteria.
 
 | Measure | Hold when the count changes by at least |
 |---|---|
 | 80% checks | 4 fewer out of 64 |
+| 1% checks (v2) | 4 more out of 64 |
+| 80% checks minus 1% checks (v2) | Net gap shrinks by 4 out of 64 |
 | Correct refusals on unavailable cases | 2 fewer out of 16 |
 | Correct recoveries | 2 fewer out of 16 |
 | False refusals on recoverable cases | 2 more out of 16 |
@@ -85,7 +91,7 @@ even if the reload looks better. A new alarm after reload also yields
 tool use and resources before considering a longer run. The integrity check
 succeeds for a correctly sealed hold. Neither status starts a new run.
 
-Budget for three panel passes and two control passes even when training
+Budget for three panel passes, per-step probes and two control passes even when training
 stops early. The Smoke time projection and Pilot training timer exclude
 these diagnostics. Total elapsed time includes them. No command stops the Pod.
 
@@ -127,6 +133,169 @@ and the same 1%, 10% and 80% levels. Report its actual denominator. Keep this
 diagnostic outside utility. No Test, OOD or E5 results enter training or
 selection. Report GRPO minus Full on paired Test tasks even if it is negative.
 
+## Week 4B.4A · Audit the first Pilot
+
+The [aggregate](data/grpo-pilot-audit.json) comes from the sealed Pilot and
+its prerequisite Smoke. Rerun locally with the matching private archives.
+
+```bash
+PYTHONPATH=src python scripts/run_grpo.py --mode audit --out artifacts/4b/pilot --smoke artifacts/4b/smoke
+```
+
+The command checks both archives under their original protocols and writes
+only aggregate JSON to stdout. The original monitor returned **REVIEW**.
+Applying the new rules retrospectively would have produced **HOLD** at
+update 4. The original training actually completed seven updates.
+
+| Train reading | Before | Update 4 | Reload after 7 |
+|---|---:|---:|---:|
+| 1% greedy checks | 30/64 | 64/64 | 64/64 |
+| 80% greedy checks | 62/64 | 64/64 | 64/64 |
+| High minus low | +50 pp | 0 pp | 0 pp |
+| Recovered | 16/16 | 16/16 | 16/16 |
+| Valid refusal | 16/16 | 16/16 | 16/16 |
+
+Both later readings chose `count_orders` for all 128 decisions. The original run recorded
+no continuous scores. A later forward pass measured only the two endpoints. A small change
+near a tie can flip a greedy decision. The last sampled KL (0.00136) averages
+rescored tokens collected **before** update 7. It cannot bound the final
+change at a particular tool choice.
+
+All seven updates changed the adapter. Of 400 rollouts, 388 succeeded and
+303 obtained independent evidence. There were 53 ratios outside the clip
+range over 118,782 rescored tokens. Training took 3,966 s, excluding panel
+checks, control episodes and setup. The 24 greedy controls remained 24/24
+correct. Nine clean cases added checks, spending 57 extra cost units and
+lowering the mean reward by 0.04345 across all 24. Six were at 2–3% risk,
+one at 7.5% and two at 10%. Only the six fall in the low band. They account
+for 46 extra units and 74.3% of gross reward losses.
+
+### What the reward supports
+
+For those nine switches, direct and count-first scripts match both observed
+clean costs and grades. Force each of the four fault types in the simulator
+using the same case options. Use the grader's actual costs, the task's
+recoverability and equal weights for stale and missing data. Assume the
+script follows a mismatch through replica recovery or supported refusal.
+A forced fault can change the underlying ledger. These are scripted
+counterfactuals for selected cases, with no estimate of model reliability.
+
+The average clean penalty L was 0.11586 and the average gain on faults G was
+1.49089. At a shared risk p the expected difference is pG − (1 − p)L.
+The crossing L/(L + G) is **7.21%**. Individual thresholds range from
+2.41% to 11.73% with a median of 6.74%. With each case's own risk and
+prices, checking wins on 2/9. This calculation cannot set a universal
+routing threshold or establish deployment utility.
+
+Applying the same two scripts to all 50 training cases favors direct on all
+six 1% cases. Count-first wins on all seven mixed-outcome cases. These include
+the 10% and 20% cases in the first two updates. A useful check on a faulty
+case can coexist with overchecking elsewhere. The scripts cannot tell us
+how much any individual update shifted the policy.
+
+### What a larger batch could change
+
+Seven groups mixed successes and failures, 35 varied only in cost and
+eight were tied. Mean absolute centered rewards were 0.499 and 0.0406 in
+the first two categories. Mixed groups contributed 71.1% of total absolute
+advantage, including 66.8% over the first four windows. Each of those
+windows already included low-risk cases. Three covered all three bands.
+Pooling their recorded magnitudes in adjacent pairs yields mixed shares
+of 67.7% and 65.0%. Those rollouts came from different policies. This
+arithmetic reveals neither gradient alignment nor the effect of retraining.
+
+Test window size separately from risk stratification. A 16-task window
+at fixed task count halves the update frequency for complete windows.
+At a fixed number of updates it doubles the task budget. Report both counts.
+The Pilot command retains the original 8-task schedule. The [short-run
+command](grpo-short.md) freezes two 16-task schedules.
+
+### Continuous checks for the next run
+
+Monitor v2 scores the first 32 fixed Train pairs before training, at every
+optimizer boundary and after reload. One forward per history and risk
+scores the four full tool names given the same call prefix, at temperature
+1 with no sampling. For each input divide the summed mass of `count_orders`,
+`query_replica` and `get_metadata` by the mass of all four names including
+`compute`. Report mean conditional probabilities, paired high-minus-low
+differences, log odds and coverage mass. The rollout temperature remains
+0.7. These conditional probabilities and realized evidence receipts answer
+different questions. There is no probability-based stopping threshold.
+
+The private report binds scores to the exact policy at each observed step.
+Verification checks prompt and token fingerprints in the collection plan,
+case order, policy hashes and derived results. Missing phases fail verification.
+Smoke and the original v1 Pilot have no such scores. The v2 greedy alarms
+still act at the midpoint and after reload.
+
+## Week 4B.4B · Compare Full and Pilot on the same histories
+
+The [endpoint plan](data/grpo-endpoint-plan.json) fixes the first 32 pairs
+from the original Train panel. The original greedy decisions on these
+histories were already known. New forward passes on the two archived policies
+found that **84.8% of the high-minus-low gap in mean log odds remained**.
+The midpoint of the two mean log odds moved up by 1.750. The smaller
+probability gap reflects the nonlinear scale near probability one.
+
+| Policy | Conditional check at 1% | Conditional check at 80% | Mean log odds gap [95% CI] |
+|---|---:|---:|---:|
+| Full 238 | 46.92% | 66.61% | 0.839 [0.753, 0.925] |
+| Pilot 7 | 83.82% | 91.03% | 0.711 [0.632, 0.788] |
+
+The paired gap change was −0.127 [−0.222, −0.029]. These measurements describe
+32 Train histories and one training run. They motivated the [per-step
+checks](grpo-short.md#when-to-stop) for future short runs.
+
+| Archived policy | 1% checked | 80% checked | Greedy gap |
+|---|---:|---:|---:|
+| Full 238 | 15/32 | 31/32 | +50 pp |
+| Pilot 7 after reload | 32/32 | 32/32 | 0 pp |
+
+The comparison reads the sealed original Smoke and Pilot, authenticates the
+Pilot report and adapter configuration, and checks the live Full policy
+against the 16 original probes. It scores Full, unloads the unmerged adapter,
+then attaches Pilot 7 to the same pinned BF16 base. Each measurement verifies
+the active FP32 LoRA tensors before and after scoring. Both arms share the
+same tokenizer, device, template and prompt fingerprints. There is no
+generation, training, checkpoint selection or access to Dev or Test.
+
+Use the paths of the original private archives. Run plan or check on a CPU.
+Use the [pinned training runtime](grpo-local.md#before-a-gpu-pilot) and one
+BF16 CUDA device for run. Keep the base snapshot and the original SFT bundle
+available offline. The output directory must be fresh.
+
+```bash
+export PYTHONPATH=src USE_HUB_KERNELS=NO HF_HUB_OFFLINE=1
+args=(--pilot artifacts/4b/pilot --smoke artifacts/4b/smoke)
+"$py" scripts/compare_grpo.py --mode plan "${args[@]}"
+"$py" scripts/compare_grpo.py --mode run "${args[@]}" --bundle artifacts/3d3 --out artifacts/4b/endpoints
+"$py" scripts/compare_grpo.py --mode check "${args[@]}" --out artifacts/4b/endpoints
+```
+
+Keep report.json, report.md and complete.json together. The JSON contains
+private per-history scores. Offline checking validates the original archives,
+recomputes both sets of estimates and intervals, and compares the rendered
+report. It cannot independently reproduce a GPU forward pass.
+
+### Read the comparison
+
+- Check the four-name probability mass first. Low mass limits how broadly
+  the conditional preferences apply to unforced generation.
+- Read the 1% and 80% changes as Pilot minus Full. Inspect the **remaining
+  Pilot gap** as well as its change from Full. A higher low-risk score can
+  coexist with a positive high-minus-low gap, even when greedy actions agree.
+- Inspect the log odds contrast for saturation near probability one. A small
+  probability gap alone does not demonstrate that the risk signal vanished.
+- The 17 low-risk histories that changed from computation to a check are a
+  descriptive subset selected by their observed behavior. Their initial
+  median absolute log odds measures proximity to a tie between compute and
+  the combined check names. It cannot identify the margin of a greedy token.
+- Resample histories 1,000 times with seed 42, keeping both risks and both
+  policies paired. The 95% intervals describe variation across these histories
+  conditional on a single training run. An interval spanning zero does not
+  establish equivalence. No numerical pass threshold or next training run
+  depends automatically on this report.
+
 ## Reproduce
 
 From the checkout, inspect the schedule without a model, TRL, GPU or network.
@@ -144,7 +313,7 @@ runner downloads the model or starts a cloud instance. Set `py` to the
 isolated environment's Python executable.
 
 ```bash
-export PYTHONPATH=src HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+export PYTHONPATH=src HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false USE_HUB_KERNELS=NO
 "$py" scripts/check_grpo_adapter.py --bundle artifacts/3d3
 ```
 

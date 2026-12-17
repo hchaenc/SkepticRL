@@ -55,6 +55,34 @@ def _reference(bundle, root, *, plan_sha256=MODEL_PLAN):
     return ref
 
 
+def _load_pinned_base(model_class, cache_dir, dtype):
+    if Path(sft_service.BASE).exists():
+        raise ValueError("Local path shadows the pinned base")
+    snapshot = Path(cache_dir) / "models--Qwen--Qwen3-4B" / "snapshots" / sft_service.PIN
+    hf_behavior._verify_shards(snapshot)
+    base = model_class.from_pretrained(
+        sft_service.BASE,
+        revision=sft_service.PIN,
+        cache_dir=cache_dir,
+        dtype=dtype,
+        attn_implementation="sdpa",
+        trust_remote_code=False,
+        use_safetensors=True,
+        local_files_only=True,
+    )
+    # Some Transformers configs omit this private field. The offline loader
+    # still requests the exact revision whose three shard hashes we verified.
+    reported = getattr(base.config, "_commit_hash", None)
+    if (
+        (reported is not None and reported != sft_service.PIN)
+        or base.config.eos_token_id != EOS
+        or base.config._attn_implementation != "sdpa"
+        or base.dtype != dtype
+    ):
+        raise ValueError("Unexpected Qwen revision, EOS, attention or dtype")
+    return base
+
+
 def _measure_full(ref, root, *, training):
     import torch
     from huggingface_hub.constants import HF_HUB_CACHE
@@ -62,8 +90,6 @@ def _measure_full(ref, root, *, training):
 
     if torch.cuda.device_count() != 1 or not torch.cuda.is_bf16_supported():
         raise ValueError("Use one visible BF16 CUDA device")
-    if Path(sft_service.BASE).exists():
-        raise ValueError("Local path shadows the pinned base")
     runtime = {k: version(k) for k in ("torch", "peft", "transformers", "tokenizers")}
     try:
         runtime["trl"] = version("trl")
@@ -74,25 +100,7 @@ def _measure_full(ref, root, *, training):
         _check_versions(runtime)
     tokenizer = training_tokenizer()
     runtime.update(gpu=torch.cuda.get_device_name(0), cuda=torch.version.cuda)
-    snapshot = Path(HF_HUB_CACHE) / "models--Qwen--Qwen3-4B" / "snapshots" / sft_service.PIN
-    hf_behavior._verify_shards(snapshot)
-    base = Qwen3ForCausalLM.from_pretrained(
-        sft_service.BASE,
-        revision=sft_service.PIN,
-        cache_dir=HF_HUB_CACHE,
-        dtype=torch.bfloat16,
-        attn_implementation="sdpa",
-        trust_remote_code=False,
-        use_safetensors=True,
-        local_files_only=True,
-    )
-    if (
-        base.config._commit_hash != sft_service.PIN
-        or base.config.eos_token_id != EOS
-        or base.config._attn_implementation != "sdpa"
-        or base.dtype != torch.bfloat16
-    ):
-        raise ValueError("Unexpected Qwen revision, EOS, attention or dtype")
+    base = _load_pinned_base(Qwen3ForCausalLM, HF_HUB_CACHE, torch.bfloat16)
     model = attach_starting_adapter(base.to("cuda:0"), root / "full").eval()
     runtime["adapter_dtypes"] = sorted(
         {str(v.dtype) for k, v in model.named_parameters() if "lora_" in k}

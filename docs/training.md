@@ -166,6 +166,18 @@ denominators in either case. This small pilot checks feasibility.
 The [frozen plan](data/grpo-pilot-plan.json) separates these engineering
 alarms from the later Dev targets and the locked ID Test comparison.
 
+The [4B.4A audit](grpo-pilot.md#week-4b4a--audit-the-first-pilot) preserves
+the [original monitor](data/grpo-pilot-plan-v1.json) for completed archives.
+After the first Pilot, monitor v2 adds two alarms for low-risk overchecking
+and a shrinking high-minus-low gap. Track continuous tool preferences on
+32 fixed Train pairs at each update without using them for rewards or selection.
+
+The separate [Week 4B.4C.1 protocol](grpo-short.md) uses those continuous
+probes to **stop** short runs. Both start from Full with 16 tasks per
+update. A preserves the original order. B gives extra weight to low risk.
+A run ends at the first alarm or after three updates. The [short-run plan](data/grpo-short-plan.json)
+reserves RL indices through 109. No short run selects a final checkpoint.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.

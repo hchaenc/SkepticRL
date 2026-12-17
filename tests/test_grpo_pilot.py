@@ -14,6 +14,47 @@ from skepticrl.training import grpo_pilot as spec
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_short_plan_cli_matches_public_freeze():
+    out = subprocess.run(
+        [sys.executable, "-B", "scripts/run_grpo.py", "--mode", "short-plan"],
+        cwd=ROOT,
+        env={**os.environ, "PYTHONPATH": "src", "HF_HUB_OFFLINE": "1"},
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    plans = json.loads(out.stdout)
+    assert plans == json.loads((ROOT / "docs/data/grpo-short-plan.json").read_bytes())
+    pilot = spec.plan("pilot")
+    for arm in ("a", "b"):
+        plan = plans[arm]
+        assert plan == spec.plan("short", arm=arm)
+        for key in (
+            "seed",
+            "initial_full_tensors",
+            "optimizer",
+            "sampling",
+            "task_divisor",
+            "beta",
+            "learning_rate",
+            "epsilon",
+            "schedule",
+            "max_grad_norm",
+            "advantage",
+        ):
+            assert plan[key] == pilot[key]
+        assert plan["windows"] == [16] * 3 and plan["rollouts"] == 384
+        assert not plan["control_indices"] and not plan["control_sha256"]
+        assert "check_after_update" not in plan["monitor"]
+        assert plan["monitor"]["continuous"]["diagnostic_only"] is False
+        assert plan["monitor"]["each_step"]["baseline"] == "before"
+        assert plan["rollout_seed_rule"] == "fixed_task_slot_turn_v1"
+    with pytest.raises(ValueError):
+        spec.plan("short")
+    with pytest.raises(ValueError):
+        spec.plan("short", arm="a", legacy=True)
+
+
 def test_train_only_profiles_are_disjoint_and_no_weights_needed():
     out = subprocess.run(
         [sys.executable, "-B", "scripts/run_grpo.py", "--mode", "plan"],
@@ -44,6 +85,11 @@ def test_train_only_profiles_are_disjoint_and_no_weights_needed():
     )
     frozen = json.loads((ROOT / "docs/data/grpo-pilot-plan.json").read_bytes())
     assert plans == frozen
+    previous = json.loads((ROOT / "docs/data/grpo-pilot-plan-v1.json").read_bytes())
+    assert previous == {"smoke": smoke, "pilot": spec.plan("pilot", legacy=True)}
+    assert pilot["monitor"]["continuous"]["pairs"] == 32
+    assert pilot["monitor"]["hold_on_drop_at_least"]["check_gap"] == 4
+    assert pilot["monitor"]["hold_on_rise_at_least"]["low_checks"] == 4
     for p in plans.values():
         assert p["task_divisor"] == 4096 * 8 and p["start_update"] == 238
         assert p["sampling"]["temperature"] == 0.7 and p["sampling"]["top_p"] == 1.0
@@ -52,6 +98,13 @@ def test_train_only_profiles_are_disjoint_and_no_weights_needed():
 @pytest.mark.parametrize(
     "args",
     [
+        ["--mode", "short", "--out", "a", "--smoke", "old"],
+        ["--mode", "short", "--arm", "a", "--out", "a"],
+        ["--mode", "pilot", "--arm", "b", "--out", "b", "--smoke", "old"],
+        ["--mode", "short-plan", "--out", "plan"],
+        ["--mode", "short-compare", "--runs", "a", "b"],
+        ["--mode", "short-compare", "--smoke", "old"],
+        ["--mode", "short-compare", "--smoke", "old", "--runs", "a", "b", "--out", "new"],
         ["--mode", "pilot", "--out", "pilot"],
         ["--mode", "smoke", "--out", "smoke", "--smoke", "old"],
         ["--mode", "check", "--out", "missing"],
@@ -124,6 +177,19 @@ def test_cpu_two_stage_training_and_verification(tmp_path, monkeypatch):
     monkeypatch.setattr(
         panel, "PROMPTS_SHA256", "ce930373ac784b98d212f7c524cc66b9643041805270b58bdcc027f2c54e3301"
     )
+
+    def collect(model, tokenizer):
+        assert model.active_adapters == ["default"]
+        return [
+            {
+                "case_id": k["case_id"],
+                "kind": k["kind"],
+                "scores": dict.fromkeys(gpu.continuous.TOOLS, -2.0),
+            }
+            for k in panel.panel_keys()[:64]
+        ]
+
+    monkeypatch.setattr(gpu.continuous, "collect", collect)
     model, tok, _ = tiny_policy()
     with pytest.raises(ValueError, match="policy adapter"):
         gpu._measure(type("Ref", (), {"active_adapters": ["ref"]})(), tok, {}, "mid", tmp_path)
@@ -166,6 +232,18 @@ def test_cpu_two_stage_training_and_verification(tmp_path, monkeypatch):
     assert result["paired"]["before"]["n"] == 24
     assert result["paired"]["reward_delta"] == 0
     assert result["monitor"]["decision"] == "REVIEW"
+    assert len(result["monitor"]["continuous"]) == 9
+    broken = deepcopy(result)
+    broken["continuous"]["step_2"]["policy_sha256"] = "stale"
+    with pytest.raises(ValueError, match="Wrong policy for continuous"):
+        spec.check_steps(broken)
+    broken = deepcopy(result)
+    broken["continuous"]["step_2"]["rows"][0]["scores"]["compute"] = -3.0
+    with pytest.raises(ValueError, match="Monitor summary mismatch"):
+        spec.check_steps(broken)
+    del broken["continuous"]["step_2"]
+    with pytest.raises(ValueError, match="Wrong continuous phases"):
+        spec.check_steps(broken)
     assert result["monitor"]["counts"]["after"]["valid_refusals"] == 16
     assert "REVIEW" in spec.render(result)
     bad = deepcopy(result)
@@ -177,6 +255,19 @@ def test_cpu_two_stage_training_and_verification(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Incomplete behavior monitor"):
         spec.check_steps(bad)
     assert spec.check(pilot, smoke=smoke) == result
+
+    # Original v1 archives have no per-update scores. Keep their own checks
+    # and reject a stale or partially rewritten plan under either version.
+    legacy = deepcopy(result)
+    legacy["plan"] = spec.plan("pilot", legacy=True)
+    with pytest.raises(ValueError, match="Unexpected continuous"):
+        spec.check_steps(legacy)
+    del legacy["continuous"]
+    del legacy["monitor"]["continuous"]
+    spec.check_steps(legacy)
+    legacy["plan"]["monitor"]["hold_on_drop_at_least"]["high_checks"] = 5
+    with pytest.raises(ValueError, match="Training plan mismatch"):
+        spec.check_steps(legacy)
     with pytest.raises(ValueError, match="prerequisite"):
         spec.check(pilot)
     bad = deepcopy(result)
@@ -205,7 +296,8 @@ def test_cpu_two_stage_training_and_verification(tmp_path, monkeypatch):
     held = tmp_path / "held"
     stopped = gpu.run("pilot", tmp_path, held, smoke)
     assert len(stopped["steps"]) == 4 and len(stopped["groups"]) == 32
-    assert stopped["monitor"]["reasons"] == {"mid": ["high_checks"], "after": []}
+    assert stopped["monitor"]["reasons"] == {"mid": ["high_checks", "check_gap"], "after": []}
+    assert len(stopped["monitor"]["continuous"]) == 6
     assert "HOLD" in spec.render(stopped)
     assert spec.check(held, smoke=smoke) == stopped
     bad = deepcopy(stopped)

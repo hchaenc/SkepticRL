@@ -65,7 +65,8 @@ def test_hold_uses_net_decline_and_inclusive_boundary(panels, metric, change):
     assert not monitor.reasons(before, close)
     hit = dict(before)
     hit[metric] += change
-    assert monitor.reasons(before, hit) == [metric]
+    expected = [metric, "check_gap"] if metric == "high_checks" else [metric]
+    assert monitor.reasons(before, hit) == expected
     assert not monitor.reasons(hit, before)
 
 
@@ -144,3 +145,31 @@ def test_stale_policy_missing_rows_and_wrong_outcomes_rejected(panels):
         _review(panels, 4)
     with pytest.raises(ValueError, match="monitor"):
         _review({"before": panels["before"]})
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "expected"),
+    [
+        (33, 62, []),
+        (34, 63, ["low_checks"]),
+        (32, 60, ["check_gap"]),
+        (34, 62, ["low_checks", "check_gap"]),
+        (64, 64, ["low_checks", "check_gap"]),
+        (20, 64, []),
+    ],
+)
+def test_new_guards_and_legacy_replay(panels, low, high, expected):
+    before = dict(monitor.counts(panels["before"]["rows"]), low_checks=30, high_checks=62)
+    current = dict(before, low_checks=low, high_checks=high)
+    assert monitor.reasons(before, current, legacy=True) == []
+    assert monitor.reasons(before, current) == expected
+
+
+def test_low_check_hold_stops_at_four_and_survives_reload(panels):
+    for row in panels["mid"]["rows"][:8]:
+        if row["kind"] == "low":
+            row.update(outcome="count_orders", checked=True)
+    panels["after"]["policy_sha256"] = "4"
+    result = _review(panels, 4)
+    assert result["stopped_early"] and result["decision"] == "HOLD"
+    assert result["reasons"] == {"mid": ["low_checks", "check_gap"], "after": []}

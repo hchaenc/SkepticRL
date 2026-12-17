@@ -14,6 +14,8 @@ from ..benchmark.store import encode
 from ..env import make
 from ..evaluation.exploration import _receipt
 from ..models.hf_behavior import decode_completion, prompt_ids
+from . import grpo_alarms as alarms
+from . import grpo_continuous as continuous
 from . import grpo_monitor as monitor
 from . import grpo_pilot as spec
 from .grpo_adapter import attach_starting_adapter
@@ -122,13 +124,35 @@ def _measure(model, tokenizer, panels, phase, root):
     return stats
 
 
+def _probe(model, tokenizer, curves, phase, sha, root):
+    spec.require(model.active_adapters == ["default"], "Probe requires the policy adapter")
+    training = model.training
+    rows = continuous.collect(model, tokenizer)
+    spec.require(
+        model.active_adapters == ["default"]
+        and weights(model) == sha
+        and model.training == training,
+        "Probe changed policy or training mode",
+    )
+    stats = continuous.summarize(rows)
+    curves[phase] = {"policy_sha256": sha, "rows": rows}
+    _log(root, "continuous", {"phase": phase, "policy_sha256": sha, **stats})
+    print(
+        f"Train probe {phase} · conditional P(check) · 1% {stats['low']['p_check']:.3%} · "
+        f"80% {stats['high']['p_check']:.3%} · gap {stats['delta_p_check'] * 100:+.3f} pp",
+        flush=True,
+    )
+    return stats
+
+
 class _Observer(TrainerCallback):
     """Track real optimizer boundaries, including empty-signal windows."""
 
-    def __init__(self, trainer, root, panels):
+    def __init__(self, trainer, root, panels, curves):
+        self.curves = curves
         self.panels = panels
         self.monitor_seconds = 0.0
-        self.stopped_early = False
+        self.stop_step = None
         self.trainer = trainer
         self.root = root
         self.previous = spec.FULL_TENSORS
@@ -165,13 +189,44 @@ class _Observer(TrainerCallback):
             f"KL {step['sampled_kl']} · outside clip {step['outside_clip_fraction']} · {step['elapsed_seconds']:.1f}s",
             flush=True,
         )
-        if self.panels and state.global_step == monitor.MIDPOINT:
+        if self.panels:
             start = perf_counter()
-            current_stats = _measure(model, trainer.processing_class, self.panels, "mid", self.root)
-            self.monitor_seconds = perf_counter() - start
-            issues = monitor.reasons(monitor.counts(self.panels["before"]["rows"]), current_stats)
+            stats = _probe(
+                model,
+                trainer.processing_class,
+                self.curves,
+                f"step_{state.global_step}",
+                current,
+                self.root,
+            )
+            issues = []
+            if trainer.fixed_task_streams:
+                signal = alarms.summarize(rows)
+                before = continuous.summarize(self.curves["before"]["rows"])
+                issues = alarms.reasons(before, stats, signal)
+                _log(
+                    self.root,
+                    "short_review",
+                    {"step": state.global_step, "signal": signal, "reasons": issues},
+                )
+                low = signal["low"]
+                print(
+                    f"Low direct {low['direct_submissions']}/{low['rollouts']} · "
+                    f"log odds vs Full · 1% {stats['low']['log_odds'] - before['low']['log_odds']:+.3f} · "
+                    f"80% {stats['high']['log_odds'] - before['high']['log_odds']:+.3f} · "
+                    f"gap {stats['delta_log_odds'] - before['delta_log_odds']:+.3f}",
+                    flush=True,
+                )
+            elif state.global_step == monitor.MIDPOINT:
+                current_stats = _measure(
+                    model, trainer.processing_class, self.panels, "mid", self.root
+                )
+                issues = monitor.reasons(
+                    monitor.counts(self.panels["before"]["rows"]), current_stats
+                )
+            self.monitor_seconds += perf_counter() - start
             if issues:
-                self.stopped_early = True
+                self.stop_step = state.global_step
                 control.should_training_stop = True
                 print(
                     f"HOLD · stopping after update {state.global_step} · {', '.join(issues)}",
@@ -185,6 +240,8 @@ class PilotTrainer(OrdersGRPOTrainer):
         result = super().training_step(model, inputs, num_items_in_batch)
         row = self.group_reports[-1]
         row["policy_sha256"] = self.sampling_hash
+        if self.fixed_task_streams:
+            row["rollout_seed"] = self.rollout_seed()
         _log(self.root, "group", row)
         print(
             f"Task {len(self.group_reports)}/{len(self.train_dataset)} · RL {row['rl_index']} · "
@@ -202,7 +259,7 @@ class PilotTrainer(OrdersGRPOTrainer):
         return norm
 
 
-def _train(model, tokenizer, plan, root, panels):
+def _train(model, tokenizer, plan, root, panels, curves):
     # The loaded backbone is BF16 on the GPU. Keep the preflight precision path,
     # including FP32 LoRA matmuls, without extra autocast on the trainer side.
     args = orders_config(
@@ -220,7 +277,7 @@ def _train(model, tokenizer, plan, root, panels):
         epsilon=plan["epsilon"],
         shuffle_dataset=False,
         seed=plan["seed"],
-        gradient_accumulation_steps=spec.WINDOW,
+        gradient_accumulation_steps=max(plan["windows"]),
         activation_checkpointing=True,
         activation_checkpointing_kwargs={"use_reentrant": False},
         save_strategy="no",
@@ -237,6 +294,7 @@ def _train(model, tokenizer, plan, root, panels):
         train_dataset=Dataset.from_dict({"rl_index": plan["indices"]}),
     )
     trainer.root = root
+    trainer.fixed_task_streams = plan["mode"] == "short"
     if next(model.parameters()).device.type == "cuda":
         from . import probe_reference
 
@@ -247,12 +305,12 @@ def _train(model, tokenizer, plan, root, panels):
         )
     spec.require(trainer.accelerator.mixed_precision == "no", "Disable additional mixed precision")
     spec.require(weights(model, "ref") == spec.FULL_TENSORS, "Wrong reference at initialization")
-    observer = _Observer(trainer, root, panels)
+    observer = _Observer(trainer, root, panels, curves)
     trainer.add_callback(observer)
     start = perf_counter()
     trainer.train()
     seconds = perf_counter() - start - observer.monitor_seconds
-    expected = monitor.MIDPOINT if observer.stopped_early else len(plan["windows"])
+    expected = observer.stop_step or len(plan["windows"])
     spec.require(trainer.state.global_step == expected, "Incomplete training")
     return trainer.group_reports, trainer.step_reports, seconds
 
@@ -271,10 +329,10 @@ def _reload(model, path):
     return reloaded
 
 
-def run(mode: str, bundle: Path, root: Path, smoke: Path | None):
-    plan = spec.plan(mode)
+def run(mode: str, bundle: Path, root: Path, smoke: Path | None, *, arm=None):
+    plan = spec.plan(mode, arm=arm)
     spec.require(not root.exists(), "Choose a fresh output directory")
-    if mode == "pilot":
+    if mode in ("pilot", "short"):
         spec.require(smoke is not None, "Pilot requires --smoke")
         spec.verify_smoke(smoke)
     else:
@@ -295,14 +353,21 @@ def run(mode: str, bundle: Path, root: Path, smoke: Path | None):
     indices = plan["control_indices"]
     controls = {}
     panels = {}
+    curves = {}
     review = None
-    if indices:
+    if plan["monitor"]:
+        _probe(model, tokenizer, curves, "before", spec.FULL_TENSORS, root)
         _measure(model, tokenizer, panels, "before", root)
-        controls["before"] = _controls(model, tokenizer, indices, "before")
-    rows, steps, seconds = _train(model, tokenizer, plan, root, panels)
-    model = _reload(model, root / "adapter")
     if indices:
+        controls["before"] = _controls(model, tokenizer, indices, "before")
+    rows, steps, seconds = _train(model, tokenizer, plan, root, panels, curves)
+    model = _reload(model, root / "adapter")
+    if plan["monitor"]:
+        _probe(model, tokenizer, curves, "after", weights(model), root)
         _measure(model, tokenizer, panels, "after", root)
+    if mode == "short":
+        review = spec.short_review(panels, curves, rows, steps, weights(model))
+    elif indices:
         review = monitor.review(
             panels,
             initial=spec.FULL_TENSORS,
@@ -310,6 +375,7 @@ def run(mode: str, bundle: Path, root: Path, smoke: Path | None):
             final=weights(model),
             planned_steps=len(plan["windows"]),
         )
+        review["continuous"] = spec.trajectory(curves, steps, weights(model))
         controls["after"] = _controls(model, tokenizer, indices, "after")
     report = {
         "mode": mode,
@@ -329,6 +395,8 @@ def run(mode: str, bundle: Path, root: Path, smoke: Path | None):
         "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
         "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
     }
+    if curves:
+        report["continuous"] = curves
     spec.finish(root, report)
     print(spec.render(report), flush=True)
     return report

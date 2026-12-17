@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Prepare [two short GRPO runs](docs/grpo-short.md) from Full with 16 tasks per update. Monitor check preferences and direct submissions at each step, replay early stops and compare only the steps both arms reached.
+
+- Add a [forward-only comparison of Full and Pilot](docs/grpo-pilot.md#week-4b4b--compare-full-and-pilot-on-the-same-histories) with verified adapter switching, paired probability and log odds intervals, and offline report checks.
+
+- Audit the [first GRPO Pilot](docs/grpo-pilot.md#week-4b4a--audit-the-first-pilot) offline. Preserve the original decision, add low-risk and gap alarms for future runs, and track conditional tool preferences on 32 paired Train histories per update.
+
 - Freeze [GRPO behavior checks](docs/grpo-pilot.md#week-4b0--behavior-checks) and Dev targets. Stop on a midpoint regression, verify archived decisions offline, and report reward variation by risk and realized fault.
 
 - Add [single-GPU GRPO smoke and pilot runs](docs/grpo-pilot.md) with a live Full preflight, matched greedy Train controls, gradient and reference checks, and offline verification of exported adapters.

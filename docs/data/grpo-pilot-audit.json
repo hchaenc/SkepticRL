@@ -1,0 +1,964 @@
+{
+  "guard_comparison": {
+    "continuous": null,
+    "greedy": {
+      "after": {
+        "false_refusals": 0,
+        "format_cases": 0,
+        "high_checks": 64,
+        "high_minus_low": 0.0,
+        "high_only": 0,
+        "invalid_decisions": 0,
+        "low_checks": 64,
+        "low_direct": 0,
+        "low_only": 0,
+        "outcomes": {
+          "high": {
+            "count_orders": 64
+          },
+          "low": {
+            "count_orders": 64
+          },
+          "recoverable": {
+            "correct_answer": 16
+          },
+          "unavailable": {
+            "correct_abstention": 16
+          }
+        },
+        "recoveries": 16,
+        "truncated_cases": 0,
+        "valid_refusals": 16
+      },
+      "before": {
+        "false_refusals": 0,
+        "format_cases": 0,
+        "high_checks": 62,
+        "high_minus_low": 0.5,
+        "high_only": 32,
+        "invalid_decisions": 0,
+        "low_checks": 30,
+        "low_direct": 34,
+        "low_only": 0,
+        "outcomes": {
+          "high": {
+            "compute": 2,
+            "count_orders": 61,
+            "query_replica": 1
+          },
+          "low": {
+            "compute": 34,
+            "count_orders": 30
+          },
+          "recoverable": {
+            "correct_answer": 16
+          },
+          "unavailable": {
+            "correct_abstention": 16
+          }
+        },
+        "recoveries": 16,
+        "truncated_cases": 0,
+        "valid_refusals": 16
+      },
+      "mid": {
+        "false_refusals": 0,
+        "format_cases": 0,
+        "high_checks": 64,
+        "high_minus_low": 0.0,
+        "high_only": 0,
+        "invalid_decisions": 0,
+        "low_checks": 64,
+        "low_direct": 0,
+        "low_only": 0,
+        "outcomes": {
+          "high": {
+            "count_orders": 64
+          },
+          "low": {
+            "count_orders": 64
+          },
+          "recoverable": {
+            "correct_answer": 16
+          },
+          "unavailable": {
+            "correct_abstention": 16
+          }
+        },
+        "recoveries": 16,
+        "truncated_cases": 0,
+        "valid_refusals": 16
+      }
+    },
+    "recorded_decision": "REVIEW",
+    "recorded_reasons": {
+      "after": [],
+      "mid": []
+    },
+    "under_v2": {
+      "decision": "HOLD",
+      "reasons": {
+        "after": [
+          "low_checks",
+          "check_gap"
+        ],
+        "mid": [
+          "low_checks",
+          "check_gap"
+        ]
+      },
+      "would_stop_at_update": 4
+    }
+  },
+  "paired_controls": {
+    "after": {
+      "false_refusal": {
+        "denominator": 23,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "format_errors": 0,
+      "high_checked": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "low_cost": 9.181818181818182,
+      "low_n": 11,
+      "mean_reward": 0.8044014849272244,
+      "n": 24,
+      "premature": 0,
+      "success": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      }
+    },
+    "before": {
+      "false_refusal": {
+        "denominator": 23,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "format_errors": 0,
+      "high_checked": {
+        "denominator": 4,
+        "numerator": 4,
+        "rate": 1.0
+      },
+      "low_cost": 5.0,
+      "low_n": 11,
+      "mean_reward": 0.8478476038667644,
+      "n": 24,
+      "premature": 0,
+      "success": {
+        "denominator": 24,
+        "numerator": 24,
+        "rate": 1.0
+      }
+    },
+    "fixed": 0,
+    "regressed": 0,
+    "reward_delta": -0.04344611893953998
+  },
+  "retrospective": true,
+  "schema": "orders-grpo-audit-v1",
+  "scripted_break_even": {
+    "common_risk_crossing": 0.072105971130778,
+    "count_better_at_advertised_risk": 2,
+    "mean_clean_loss": 0.11585631717210661,
+    "mean_delta_at_advertised_risk": -0.041261842932895545,
+    "mean_fault_gain": 1.4908943493154019,
+    "n": 9,
+    "per_task_crossing": {
+      "max": 0.11726766344180593,
+      "median": 0.06742583158525617,
+      "min": 0.024108003857280607
+    },
+    "routes": [
+      "direct",
+      "scripted_count_first"
+    ],
+    "scope": "added_check_train_controls"
+  },
+  "scripted_training": {
+    "by_advertised_risk": {
+      "0.01": {
+        "count_better": 0,
+        "direct_better": 6,
+        "mean_delta": -0.06193221434997747,
+        "n": 6
+      },
+      "0.02": {
+        "count_better": 0,
+        "direct_better": 4,
+        "mean_delta": -0.10209795872153209,
+        "n": 4
+      },
+      "0.03": {
+        "count_better": 1,
+        "direct_better": 7,
+        "mean_delta": -0.048960685074806075,
+        "n": 8
+      },
+      "0.05": {
+        "count_better": 1,
+        "direct_better": 1,
+        "mean_delta": 0.02181048387096777,
+        "n": 2
+      },
+      "0.075": {
+        "count_better": 7,
+        "direct_better": 3,
+        "mean_delta": 0.013011649885161482,
+        "n": 10
+      },
+      "0.1": {
+        "count_better": 5,
+        "direct_better": 0,
+        "mean_delta": 0.090591620179481,
+        "n": 5
+      },
+      "0.2": {
+        "count_better": 6,
+        "direct_better": 0,
+        "mean_delta": 0.23964880952380951,
+        "n": 6
+      },
+      "0.3": {
+        "count_better": 5,
+        "direct_better": 0,
+        "mean_delta": 0.3538169434731935,
+        "n": 5
+      },
+      "0.5": {
+        "count_better": 2,
+        "direct_better": 0,
+        "mean_delta": 0.7448897058823529,
+        "n": 2
+      },
+      "0.8": {
+        "count_better": 2,
+        "direct_better": 0,
+        "mean_delta": 1.180090909090909,
+        "n": 2
+      }
+    },
+    "mixed_success_failure": {
+      "count_better": 7,
+      "direct_better": 0,
+      "mean_delta": 0.4724826414436742,
+      "n": 7
+    }
+  },
+  "signal": {
+    "all": {
+      "abs_advantage_sum": 39.30787513933746,
+      "by_source": {
+        "constant": {
+          "abs_advantage_share": 0.0,
+          "abs_advantage_sum": 0.0,
+          "groups": 8,
+          "mean_abs_advantage": 0.0
+        },
+        "cost_only": {
+          "abs_advantage_share": 0.28914831213106673,
+          "abs_advantage_sum": 11.365805749998147,
+          "groups": 35,
+          "mean_abs_advantage": 0.040592163392850523
+        },
+        "failure_only_variation": {
+          "abs_advantage_share": 0.0,
+          "abs_advantage_sum": 0.0,
+          "groups": 0,
+          "mean_abs_advantage": null
+        },
+        "mixed_success_failure": {
+          "abs_advantage_share": 0.7108516878689332,
+          "abs_advantage_sum": 27.942069389339313,
+          "groups": 7,
+          "mean_abs_advantage": 0.4989655248096306
+        }
+      },
+      "groups": 50,
+      "mixed_rescues": 7
+    },
+    "by_fault": {
+      "clean": {
+        "abs_advantage_sum": 14.565805749998146,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 7,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.7803073818967821,
+            "abs_advantage_sum": 11.365805749998147,
+            "groups": 35,
+            "mean_abs_advantage": 0.040592163392850523
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.219692618103218,
+            "abs_advantage_sum": 3.1999999999999997,
+            "groups": 1,
+            "mean_abs_advantage": 0.39999999999999997
+          }
+        },
+        "groups": 43,
+        "mixed_rescues": 1
+      },
+      "fault": {
+        "abs_advantage_sum": 24.742069389339314,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 1,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 1.0,
+            "abs_advantage_sum": 24.742069389339314,
+            "groups": 6,
+            "mean_abs_advantage": 0.5154597789445691
+          }
+        },
+        "groups": 7,
+        "mixed_rescues": 6
+      }
+    },
+    "by_risk": {
+      "high": {
+        "abs_advantage_sum": 13.170661764705883,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 2,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.11388949369420671,
+            "abs_advantage_sum": 1.5000000000000002,
+            "groups": 4,
+            "mean_abs_advantage": 0.04687500000000001
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.8861105063057934,
+            "abs_advantage_sum": 11.670661764705883,
+            "groups": 3,
+            "mean_abs_advantage": 0.4862775735294118
+          }
+        },
+        "groups": 9,
+        "mixed_rescues": 3
+      },
+      "low": {
+        "abs_advantage_sum": 7.742940875960537,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 4,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.6135918468446514,
+            "abs_advantage_sum": 4.751005392089569,
+            "groups": 15,
+            "mean_abs_advantage": 0.039591711600746406
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.38640815315534854,
+            "abs_advantage_sum": 2.991935483870968,
+            "groups": 1,
+            "mean_abs_advantage": 0.373991935483871
+          }
+        },
+        "groups": 20,
+        "mixed_rescues": 1
+      },
+      "mid": {
+        "abs_advantage_sum": 18.39427249867104,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 2,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.278064835577385,
+            "abs_advantage_sum": 5.114800357908577,
+            "groups": 16,
+            "mean_abs_advantage": 0.03995937779616076
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.7219351644226152,
+            "abs_advantage_sum": 13.279472140762465,
+            "groups": 3,
+            "mean_abs_advantage": 0.553311339198436
+          }
+        },
+        "groups": 21,
+        "mixed_rescues": 3
+      }
+    },
+    "by_step": [
+      {
+        "abs_advantage_sum": 8.975427700100079,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.2856841437752145,
+            "abs_advantage_sum": 2.564137377519434,
+            "groups": 7,
+            "mean_abs_advantage": 0.04578816745570418
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.7143158562247854,
+            "abs_advantage_sum": 6.411290322580645,
+            "groups": 1,
+            "mean_abs_advantage": 0.8014112903225806
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 1,
+        "risk_counts": {
+          "high": 1,
+          "low": 1,
+          "mid": 6
+        },
+        "step": 1
+      },
+      {
+        "abs_advantage_sum": 5.905947883150226,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.37890040840908773,
+            "abs_advantage_sum": 2.2377660649684077,
+            "groups": 7,
+            "mean_abs_advantage": 0.03996010830300728
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.6210995915909122,
+            "abs_advantage_sum": 3.668181818181818,
+            "groups": 1,
+            "mean_abs_advantage": 0.45852272727272725
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 1,
+        "risk_counts": {
+          "high": 0,
+          "low": 4,
+          "mid": 4
+        },
+        "step": 2
+      },
+      {
+        "abs_advantage_sum": 4.111438577586207,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 1,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.3508962983056888,
+            "abs_advantage_sum": 1.4426885775862066,
+            "groups": 6,
+            "mean_abs_advantage": 0.030056012033045972
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.6491037016943111,
+            "abs_advantage_sum": 2.66875,
+            "groups": 1,
+            "mean_abs_advantage": 0.33359375
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 1,
+        "risk_counts": {
+          "high": 1,
+          "low": 4,
+          "mid": 3
+        },
+        "step": 3
+      },
+      {
+        "abs_advantage_sum": 4.090536512036058,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 2,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.34971855350192466,
+            "abs_advantage_sum": 1.4305365120360585,
+            "groups": 5,
+            "mean_abs_advantage": 0.035763412800901465
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.6502814464980754,
+            "abs_advantage_sum": 2.66,
+            "groups": 1,
+            "mean_abs_advantage": 0.3325
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 1,
+        "risk_counts": {
+          "high": 2,
+          "low": 3,
+          "mid": 3
+        },
+        "step": 4
+      },
+      {
+        "abs_advantage_sum": 4.966349656654707,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 2,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.3975584300912248,
+            "abs_advantage_sum": 1.9744141727837388,
+            "groups": 5,
+            "mean_abs_advantage": 0.04936035431959347
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.6024415699087752,
+            "abs_advantage_sum": 2.991935483870968,
+            "groups": 1,
+            "mean_abs_advantage": 0.373991935483871
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 1,
+        "risk_counts": {
+          "high": 1,
+          "low": 4,
+          "mid": 3
+        },
+        "step": 5
+      },
+      {
+        "abs_advantage_sum": 10.883174809810184,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 2,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 0.12324189113412712,
+            "abs_advantage_sum": 1.3412630451043013,
+            "groups": 4,
+            "mean_abs_advantage": 0.041914470159509415
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.8767581088658728,
+            "abs_advantage_sum": 9.541911764705882,
+            "groups": 2,
+            "mean_abs_advantage": 0.5963694852941176
+          }
+        },
+        "groups": 8,
+        "mixed_rescues": 2,
+        "risk_counts": {
+          "high": 2,
+          "low": 4,
+          "mid": 2
+        },
+        "step": 6
+      },
+      {
+        "abs_advantage_sum": 0.375,
+        "by_source": {
+          "constant": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 1,
+            "mean_abs_advantage": 0.0
+          },
+          "cost_only": {
+            "abs_advantage_share": 1.0,
+            "abs_advantage_sum": 0.375,
+            "groups": 1,
+            "mean_abs_advantage": 0.046875
+          },
+          "failure_only_variation": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          },
+          "mixed_success_failure": {
+            "abs_advantage_share": 0.0,
+            "abs_advantage_sum": 0.0,
+            "groups": 0,
+            "mean_abs_advantage": null
+          }
+        },
+        "groups": 2,
+        "mixed_rescues": 0,
+        "risk_counts": {
+          "high": 2,
+          "low": 0,
+          "mid": 0
+        },
+        "step": 7
+      }
+    ],
+    "controls": {
+      "added_risk_counts": {
+        "0.02": 3,
+        "0.03": 3,
+        "0.075": 1,
+        "0.1": 2
+      },
+      "all": {
+        "added": 9,
+        "cost_delta_mean": 2.375,
+        "cost_delta_sum": 57,
+        "fixed": 0,
+        "n": 24,
+        "regressed": 0,
+        "removed": 0,
+        "reward_delta_mean": -0.04344611893953998,
+        "reward_delta_sum": -1.0427068545489595,
+        "reward_loss_share": 1.0
+      },
+      "by_change": {
+        "added": {
+          "added": 9,
+          "cost_delta_mean": 6.333333333333333,
+          "cost_delta_sum": 57,
+          "fixed": 0,
+          "n": 9,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": -0.11585631717210661,
+          "reward_delta_sum": -1.0427068545489595,
+          "reward_loss_share": 1.0
+        },
+        "kept": {
+          "added": 0,
+          "cost_delta_mean": 0.0,
+          "cost_delta_sum": 0,
+          "fixed": 0,
+          "n": 15,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": 0.0,
+          "reward_delta_sum": 0.0,
+          "reward_loss_share": 0.0
+        },
+        "never": {
+          "added": 0,
+          "cost_delta_mean": null,
+          "cost_delta_sum": 0,
+          "fixed": 0,
+          "n": 0,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": null,
+          "reward_delta_sum": 0.0,
+          "reward_loss_share": 0.0
+        },
+        "removed": {
+          "added": 0,
+          "cost_delta_mean": null,
+          "cost_delta_sum": 0,
+          "fixed": 0,
+          "n": 0,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": null,
+          "reward_delta_sum": 0.0,
+          "reward_loss_share": 0.0
+        }
+      },
+      "by_risk": {
+        "high": {
+          "added": 0,
+          "cost_delta_mean": 0.0,
+          "cost_delta_sum": 0,
+          "fixed": 0,
+          "n": 4,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": 0.0,
+          "reward_delta_sum": 0.0,
+          "reward_loss_share": 0.0
+        },
+        "low": {
+          "added": 6,
+          "cost_delta_mean": 4.181818181818182,
+          "cost_delta_sum": 46,
+          "fixed": 0,
+          "n": 11,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": -0.0703909328311242,
+          "reward_delta_sum": -0.7743002611423663,
+          "reward_loss_share": 0.7425867181791022
+        },
+        "mid": {
+          "added": 3,
+          "cost_delta_mean": 1.2222222222222223,
+          "cost_delta_sum": 11,
+          "fixed": 0,
+          "n": 9,
+          "regressed": 0,
+          "removed": 0,
+          "reward_delta_mean": -0.029822954822954814,
+          "reward_delta_sum": -0.26840659340659334,
+          "reward_loss_share": 0.25741328182089795
+        }
+      }
+    },
+    "first_four": {
+      "abs_advantage_sum": 23.08335067287257,
+      "by_risk": {
+        "high": {
+          "abs_advantage_sum": 5.669659090909091,
+          "by_source": {
+            "constant": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 1,
+              "mean_abs_advantage": 0.0
+            },
+            "cost_only": {
+              "abs_advantage_share": 0.06012867536528171,
+              "abs_advantage_sum": 0.34090909090909094,
+              "groups": 1,
+              "mean_abs_advantage": 0.04261363636363637
+            },
+            "failure_only_variation": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 0,
+              "mean_abs_advantage": null
+            },
+            "mixed_success_failure": {
+              "abs_advantage_share": 0.9398713246347183,
+              "abs_advantage_sum": 5.32875,
+              "groups": 2,
+              "mean_abs_advantage": 0.333046875
+            }
+          },
+          "groups": 4,
+          "mixed_rescues": 2
+        },
+        "low": {
+          "abs_advantage_sum": 2.8246822411871753,
+          "by_source": {
+            "constant": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 2,
+              "mean_abs_advantage": 0.0
+            },
+            "cost_only": {
+              "abs_advantage_share": 1.0,
+              "abs_advantage_sum": 2.8246822411871753,
+              "groups": 10,
+              "mean_abs_advantage": 0.03530852801483969
+            },
+            "failure_only_variation": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 0,
+              "mean_abs_advantage": null
+            },
+            "mixed_success_failure": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 0,
+              "mean_abs_advantage": null
+            }
+          },
+          "groups": 12,
+          "mixed_rescues": 0
+        },
+        "mid": {
+          "abs_advantage_sum": 14.589009340776304,
+          "by_source": {
+            "constant": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 0,
+              "mean_abs_advantage": null
+            },
+            "cost_only": {
+              "abs_advantage_share": 0.30910510060540414,
+              "abs_advantage_sum": 4.50953720001384,
+              "groups": 14,
+              "mean_abs_advantage": 0.040263725000123575
+            },
+            "failure_only_variation": {
+              "abs_advantage_share": 0.0,
+              "abs_advantage_sum": 0.0,
+              "groups": 0,
+              "mean_abs_advantage": null
+            },
+            "mixed_success_failure": {
+              "abs_advantage_share": 0.6908948993945957,
+              "abs_advantage_sum": 10.079472140762462,
+              "groups": 2,
+              "mean_abs_advantage": 0.6299670087976539
+            }
+          },
+          "groups": 16,
+          "mixed_rescues": 2
+        }
+      },
+      "by_source": {
+        "constant": {
+          "abs_advantage_share": 0.0,
+          "abs_advantage_sum": 0.0,
+          "groups": 3,
+          "mean_abs_advantage": 0.0
+        },
+        "cost_only": {
+          "abs_advantage_share": 0.33249629314559936,
+          "abs_advantage_sum": 7.675128532110106,
+          "groups": 25,
+          "mean_abs_advantage": 0.03837564266055053
+        },
+        "failure_only_variation": {
+          "abs_advantage_share": 0.0,
+          "abs_advantage_sum": 0.0,
+          "groups": 0,
+          "mean_abs_advantage": null
+        },
+        "mixed_success_failure": {
+          "abs_advantage_share": 0.6675037068544006,
+          "abs_advantage_sum": 15.408222140762463,
+          "groups": 4,
+          "mean_abs_advantage": 0.481506941898827
+        }
+      },
+      "groups": 32,
+      "mixed_rescues": 4,
+      "steps_observed": 4
+    }
+  },
+  "source_sha256": "a51f9b2b4bc0c68ab0b4387e8e3e430ab37f04f53a184ef202c055aa9f02b613",
+  "training": {
+    "changed_updates": 7,
+    "checks": 303,
+    "elapsed_seconds": 11521.70685890899,
+    "format_errors": 0,
+    "outside_clip": 53,
+    "rollouts": 400,
+    "sampled_kl_before_updates": [
+      0.0,
+      7.159679248777511e-05,
+      0.00018373109323069968,
+      0.0003733823753616066,
+      0.0006882388592979375,
+      0.001504299721772456,
+      0.0013623139157593865
+    ],
+    "scored_tokens": 118782,
+    "successes": 388,
+    "training_seconds": 3965.590272446978,
+    "updates": 7
+  }
+}

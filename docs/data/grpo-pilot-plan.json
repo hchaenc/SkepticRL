@@ -59,9 +59,9 @@
     "task_divisor": 32768
   },
   "pilot": {
-    "schema": "orders-grpo-v2",
+    "schema": "orders-grpo-v3",
     "monitor": {
-      "schema": "orders-grpo-monitor-v1",
+      "schema": "orders-grpo-monitor-v2",
       "panel": {
         "schema": "grpo-train-panel-v1",
         "pairs": 64,
@@ -80,12 +80,14 @@
       "hold_on_drop_at_least": {
         "high_checks": 4,
         "valid_refusals": 2,
-        "recoveries": 2
+        "recoveries": 2,
+        "check_gap": 4
       },
       "hold_on_rise_at_least": {
         "format_cases": 2,
         "invalid_decisions": 2,
-        "false_refusals": 2
+        "false_refusals": 2,
+        "low_checks": 4
       },
       "evaluation": {
         "dev_selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
@@ -116,6 +118,32 @@
         "final_split_sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
         "test_utility_tasks": 1000,
         "test_risk_histories": "all_eligible_clean_test_deployment"
+      },
+      "continuous": {
+        "schema": "grpo-continuous-train-v1",
+        "pairs": 32,
+        "selection": "first_clean_pairs_in_panel_order",
+        "levels": [
+          0.01,
+          0.8
+        ],
+        "tools": [
+          "compute",
+          "count_orders",
+          "query_replica",
+          "get_metadata"
+        ],
+        "temperature": 1.0,
+        "scores": "summed_name_logprobs_given_call_prefix",
+        "normalization": "conditional_on_four_names",
+        "panel_prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0",
+        "probes_sha256": "2b4198aa5a64645a4da4e09f903c9ede00a8542b1dc6046e91fbf94f172968e8",
+        "when": [
+          "before",
+          "each_optimizer_step",
+          "after_reload"
+        ],
+        "diagnostic_only": true
       }
     },
     "mode": "pilot",

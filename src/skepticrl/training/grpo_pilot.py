@@ -11,10 +11,13 @@ from ..agents.sft_service import BASE, PIN
 from ..benchmark.store import digest, encode
 from ..evaluation.metrics import _UNAVAILABLE
 from ..grader import Outcome
+from . import grpo_continuous as continuous
 from . import grpo_monitor as monitor
+from . import grpo_short as short
 from .grpo_metrics import _count, markdown, summarize
 from .grpo_protocol import GRPO, ROLLOUTS
 from .grpo_rollout import advantage_by_source
+from .grpo_schedule import schedule
 from .sampling import plan_cases
 
 # Canonical fingerprint of the FP32 tensors in the original Full step-238 adapter.
@@ -39,13 +42,26 @@ def require(test, message):
         raise ValueError(message)
 
 
-def plan(mode):
+def plan(mode, *, legacy=False, arm=None):
+    if mode == "short":
+        require(not legacy, "Short runs require the current monitor")
+        selection = schedule(arm)
+        return {
+            **plan("smoke"),
+            **selection,
+            "schema": "orders-grpo-short-v1",
+            "mode": mode,
+            "monitor": short.protocol(),
+            "rollout_seed_rule": "fixed_task_slot_turn_v1",
+            "rollouts": len(selection["indices"]) * ROLLOUTS,
+        }
+    require(arm is None and mode in STAGES, "Unexpected run mode or arm")
     indices = STAGES[mode]
     cases = plan_cases("rl", len(indices), offset=indices.start)
     controls = list(CONTROLS) if mode == "pilot" else []
     return {
-        "schema": "orders-grpo-v2",
-        "monitor": monitor.protocol() if controls else None,
+        "schema": "orders-grpo-v3" if controls and not legacy else "orders-grpo-v2",
+        "monitor": monitor.protocol(legacy=legacy) if controls else None,
         "mode": mode,
         "base": BASE,
         "revision": PIN,
@@ -141,6 +157,10 @@ def render(report):
             )
         text += "\nProjected training time for 50 tasks at this observed rate is "
         text += f"{report['training_seconds'] * 50 / 16 / 60:.1f} minutes. This excludes probes and control runs.\n"
+    elif report["mode"] == "short":
+        review = report["monitor"]
+        text = text.replace("\n", f"\n\n**{decision_line(report)}**\n", 1)
+        text += "\n" + short.markdown(review) + "\n" + monitor.markdown(review)
     else:
         review = report["monitor"]
         info = decision_line(report)
@@ -162,6 +182,8 @@ def render(report):
 
 
 def decision_line(report):
+    if report.get("mode") == "short":
+        return short.decision_line(report)
     review = report["monitor"]
     if review["decision"] == "HOLD":
         at = "stopped after update 4" if review["stopped_early"] else "after reload"
@@ -199,10 +221,43 @@ def score_metrics(rows):
     }
 
 
+def trajectory(curves, steps, final):
+    """Bind every diagnostic to the measured policy and recompute from raw scores."""
+    expected = {"before": FULL_TENSORS}
+    for i, step in enumerate(steps, 1):
+        expected[f"step_{i}"] = step["policy_sha256"]
+    expected["after"] = final
+    require(
+        isinstance(curves, dict) and curves.keys() == expected.keys(), "Wrong continuous phases"
+    )
+    results = []
+    for phase, sha in expected.items():
+        record = curves[phase]
+        require(record["policy_sha256"] == sha, "Wrong policy for continuous phase")
+        # Raw log scores remain untouched. Canonicalize derived libm statistics
+        # to avoid Linux vs macOS last-bit differences in sealed report checks.
+        stats = continuous.summarize(record["rows"])
+        for kind in ("low", "high"):
+            stats[kind] = {k: round(v, 10) for k, v in stats[kind].items()}
+        for name in ("delta_p_check", "delta_log_odds"):
+            stats[name] = round(stats[name], 10)
+        results.append({"phase": phase, **stats})
+    return results
+
+
+def short_review(panels, curves, rows, steps, final):
+    stats = trajectory(curves, steps, final)
+    result = short.review(panels, curves, rows, len(steps), initial=FULL_TENSORS, final=final)
+    return {**result, "continuous": stats}
+
+
 def check_steps(report):
     """Verify order, window boundaries, frozen reference, and the policy used for each rollout."""
     mode = report["mode"]
-    expected = plan(mode)
+    legacy = mode == "pilot" and report["plan"]["schema"] == "orders-grpo-v2"
+    expected = plan(mode, legacy=legacy, arm=report["plan"].get("arm"))
+    if legacy or mode == "smoke":
+        require("continuous" not in report, "Unexpected continuous records")
     require(report["plan"] == expected, "Training plan mismatch")
     rows, steps = report["groups"], report["steps"]
     windows = expected["windows"]
@@ -213,10 +268,29 @@ def check_steps(report):
             steps=steps,
             final=report["reloaded_sha256"],
             planned_steps=len(windows),
+            legacy=legacy,
         )
+        if not legacy:
+            review["continuous"] = trajectory(
+                report.get("continuous"), steps, report["reloaded_sha256"]
+            )
         require(report["monitor"] == review, "Monitor summary mismatch")
         if review["stopped_early"]:
             windows = windows[: monitor.MIDPOINT]
+    elif mode == "short":
+        review = short_review(
+            report["panels"], report.get("continuous"), rows, steps, report["reloaded_sha256"]
+        )
+        require(report["monitor"] == review, "Short monitor mismatch")
+        windows = windows[: len(steps)]
+        require(
+            [r["risk"] for r in rows] == expected["risks"][: sum(windows)],
+            "Unexpected advertised risk",
+        )
+        require(
+            all(r.get("rollout_seed") == expected["seed"] for r in rows),
+            "Unexpected short rollout seed",
+        )
     else:
         require(report["panels"] == {} and report["monitor"] is None, "Unexpected Smoke monitor")
     require(
@@ -225,8 +299,10 @@ def check_steps(report):
     )
     require([s["groups"] for s in steps] == windows, "Wrong optimizer windows")
     previous = FULL_TENSORS
+    offset = 0
     for i, step in enumerate(steps):
-        chunk = rows[i * WINDOW : (i + 1) * WINDOW]
+        chunk = rows[offset : offset + windows[i]]
+        offset += windows[i]
         require(
             step["step"] == i + 1
             and step["rollouts"] == len(chunk) * ROLLOUTS
@@ -305,7 +381,7 @@ def check(root: Path, *, smoke=None):
     report = json.loads((root / "report.json").read_bytes())
     validate_preflight(report["preflight"])
     check_steps(report)
-    if report["mode"] == "pilot":
+    if report["mode"] in ("pilot", "short"):
         require(smoke is not None, "Pass --smoke for the prerequisite run")
         require(report["smoke_sha256"] == verify_smoke(smoke, report["preflight"]), "Smoke changed")
     else:

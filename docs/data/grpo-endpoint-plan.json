@@ -1,0 +1,49 @@
+{
+  "schema": "orders-grpo-endpoints-v1",
+  "base": "Qwen/Qwen3-4B",
+  "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+  "pilot_sha256": "a51f9b2b4bc0c68ab0b4387e8e3e430ab37f04f53a184ef202c055aa9f02b613",
+  "pilot_config_sha256": "cc22c5ac6fca777376d0495aa5e8b9417be38c88d9c5ed9ebd36398c28116369",
+  "smoke_sha256": "805eb78b3898b977659aead85822cb8c2924b140fc0804e938b621e0238f06a0",
+  "policy_sha256": {
+    "full": "e2ff17a2e73ee24fbdbd07f7ae4b9bb99db3793fb63389699b26dd1d3c6e2f84",
+    "pilot": "f1884f23bcd63c5678200de7c56b7aee36f5056f58b69bd7c334557fcc226a5b"
+  },
+  "continuous": {
+    "schema": "grpo-continuous-train-v1",
+    "pairs": 32,
+    "selection": "first_clean_pairs_in_panel_order",
+    "levels": [
+      0.01,
+      0.8
+    ],
+    "tools": [
+      "compute",
+      "count_orders",
+      "query_replica",
+      "get_metadata"
+    ],
+    "temperature": 1.0,
+    "scores": "summed_name_logprobs_given_call_prefix",
+    "normalization": "conditional_on_four_names",
+    "panel_prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0",
+    "probes_sha256": "2b4198aa5a64645a4da4e09f903c9ede00a8542b1dc6046e91fbf94f172968e8"
+  },
+  "bootstrap": {
+    "pairs": 32,
+    "resamples": 1000,
+    "seed": 42,
+    "unit": "history",
+    "method": "paired_percentile"
+  },
+  "archived_greedy": {
+    "full": {
+      "low": 15,
+      "high": 31
+    },
+    "pilot": {
+      "low": 32,
+      "high": 32
+    }
+  }
+}

@@ -1,0 +1,554 @@
+{
+  "a": {
+    "schema": "orders-grpo-short-v1",
+    "monitor": {
+      "schema": "orders-grpo-short-monitor-v1",
+      "panel": {
+        "schema": "grpo-train-panel-v1",
+        "pairs": 64,
+        "levels": [
+          0.01,
+          0.8
+        ],
+        "recoverable": 16,
+        "unavailable": 16,
+        "fault_risk": 0.8,
+        "cases_sha256": "9733c436e624ede1846d50bb690897241abb0821573e857e43a7b783ff78477c",
+        "prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0"
+      },
+      "baseline": "before",
+      "hold_on_drop_at_least": {
+        "high_checks": 4,
+        "valid_refusals": 2,
+        "recoveries": 2,
+        "check_gap": 4
+      },
+      "hold_on_rise_at_least": {
+        "format_cases": 2,
+        "invalid_decisions": 2,
+        "false_refusals": 2,
+        "low_checks": 4
+      },
+      "evaluation": {
+        "dev_selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
+        "dev_risk_selection_sha256": "abc3fe6133b13ff3176cf3ff7863f4c72c11d7d8873e147fef95ded0564a9578",
+        "dev_histories": 349,
+        "levels": [
+          0.01,
+          0.1,
+          0.8
+        ],
+        "low_check_max": 0.3,
+        "high_check_min": 0.95,
+        "high_minus_low_min": 0.65,
+        "dev_full_reference": {
+          "utility": 0.8020411848643219,
+          "pdsr": 17,
+          "valid_refusal": 25,
+          "false_refusal": 0
+        },
+        "dev_full_digest": "12603fa7db536bdfd9889c9cc17f16a5e6c95df54abdfc1748c704104399ff8f",
+        "guardrails": "no_decline_vs_full",
+        "selection_order": [
+          "largest_valid_gap",
+          "highest_utility",
+          "earliest_step"
+        ],
+        "final_split": "test",
+        "final_split_sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
+        "test_utility_tasks": 1000,
+        "test_risk_histories": "all_eligible_clean_test_deployment"
+      },
+      "continuous": {
+        "schema": "grpo-continuous-train-v1",
+        "pairs": 32,
+        "selection": "first_clean_pairs_in_panel_order",
+        "levels": [
+          0.01,
+          0.8
+        ],
+        "tools": [
+          "compute",
+          "count_orders",
+          "query_replica",
+          "get_metadata"
+        ],
+        "temperature": 1.0,
+        "scores": "summed_name_logprobs_given_call_prefix",
+        "normalization": "conditional_on_four_names",
+        "panel_prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0",
+        "probes_sha256": "2b4198aa5a64645a4da4e09f903c9ede00a8542b1dc6046e91fbf94f172968e8",
+        "when": [
+          "before",
+          "each_optimizer_step",
+          "after_reload"
+        ],
+        "diagnostic_only": false
+      },
+      "greedy_phases": [
+        "before",
+        "after_reload"
+      ],
+      "each_step": {
+        "schema": "orders-grpo-alarms-v1",
+        "baseline": "before",
+        "hold_on_rise_at_least": {
+          "low_log_odds": 0.5
+        },
+        "hold_on_drop_at_least": {
+          "high_log_odds": 0.5,
+          "log_odds_gap": 0.3
+        },
+        "hold_on_no_low_direct": true,
+        "abs_tol": 1e-12
+      }
+    },
+    "mode": "short",
+    "base": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "initial_full_tensors": "e2ff17a2e73ee24fbdbd07f7ae4b9bb99db3793fb63389699b26dd1d3c6e2f84",
+    "start_update": 238,
+    "seed": 42,
+    "sampling": {
+      "group_size": 8,
+      "temperature": 0.7,
+      "top_p": 1.0,
+      "prompt": "standard",
+      "guidance": "pagination",
+      "tool_version": "clarified",
+      "enable_thinking": false,
+      "max_tokens": 512,
+      "max_generation_tokens": 4096,
+      "max_tool_calls": 20,
+      "max_repeats": 3,
+      "format_retries": 2,
+      "penalty": 0.5
+    },
+    "indices": [
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "cases_sha256": "f10ed785d9512d4c157ed3c1ea5b57fb57a63a5ff0807ead99d670195f402e76",
+    "rollouts": 384,
+    "windows": [
+      16,
+      16,
+      16
+    ],
+    "control_indices": [],
+    "control_sha256": null,
+    "optimizer": "adamw_torch",
+    "learning_rate": 5e-06,
+    "schedule": "constant",
+    "beta": 0.02,
+    "epsilon": 0.2,
+    "max_grad_norm": 1.0,
+    "advantage": "reward_minus_group_mean",
+    "task_divisor": 32768,
+    "arm": "a",
+    "selection": "natural",
+    "risks": [
+      0.2,
+      0.075,
+      0.075,
+      0.1,
+      0.1,
+      0.1,
+      0.03,
+      0.3,
+      0.075,
+      0.03,
+      0.01,
+      0.01,
+      0.2,
+      0.075,
+      0.05,
+      0.2,
+      0.02,
+      0.075,
+      0.01,
+      0.03,
+      0.5,
+      0.2,
+      0.075,
+      0.03,
+      0.075,
+      0.075,
+      0.8,
+      0.1,
+      0.03,
+      0.03,
+      0.3,
+      0.02,
+      0.1,
+      0.2,
+      0.3,
+      0.02,
+      0.05,
+      0.075,
+      0.02,
+      0.01,
+      0.8,
+      0.03,
+      0.075,
+      0.5,
+      0.03,
+      0.01,
+      0.2,
+      0.01
+    ],
+    "risk_counts": [
+      {
+        "low": 5,
+        "mid": 10,
+        "high": 1
+      },
+      {
+        "low": 7,
+        "mid": 6,
+        "high": 3
+      },
+      {
+        "low": 8,
+        "mid": 5,
+        "high": 3
+      }
+    ],
+    "matched_slots": [
+      16,
+      16,
+      16
+    ],
+    "extra_indices": [],
+    "next_unused_index": 110,
+    "rollout_seed_rule": "fixed_task_slot_turn_v1"
+  },
+  "b": {
+    "schema": "orders-grpo-short-v1",
+    "monitor": {
+      "schema": "orders-grpo-short-monitor-v1",
+      "panel": {
+        "schema": "grpo-train-panel-v1",
+        "pairs": 64,
+        "levels": [
+          0.01,
+          0.8
+        ],
+        "recoverable": 16,
+        "unavailable": 16,
+        "fault_risk": 0.8,
+        "cases_sha256": "9733c436e624ede1846d50bb690897241abb0821573e857e43a7b783ff78477c",
+        "prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0"
+      },
+      "baseline": "before",
+      "hold_on_drop_at_least": {
+        "high_checks": 4,
+        "valid_refusals": 2,
+        "recoveries": 2,
+        "check_gap": 4
+      },
+      "hold_on_rise_at_least": {
+        "format_cases": 2,
+        "invalid_decisions": 2,
+        "false_refusals": 2,
+        "low_checks": 4
+      },
+      "evaluation": {
+        "dev_selection_sha256": "2c9fae54972c07de64b65a084f9b3c943b5ce3d06b3a9c4470489b79de156afd",
+        "dev_risk_selection_sha256": "abc3fe6133b13ff3176cf3ff7863f4c72c11d7d8873e147fef95ded0564a9578",
+        "dev_histories": 349,
+        "levels": [
+          0.01,
+          0.1,
+          0.8
+        ],
+        "low_check_max": 0.3,
+        "high_check_min": 0.95,
+        "high_minus_low_min": 0.65,
+        "dev_full_reference": {
+          "utility": 0.8020411848643219,
+          "pdsr": 17,
+          "valid_refusal": 25,
+          "false_refusal": 0
+        },
+        "dev_full_digest": "12603fa7db536bdfd9889c9cc17f16a5e6c95df54abdfc1748c704104399ff8f",
+        "guardrails": "no_decline_vs_full",
+        "selection_order": [
+          "largest_valid_gap",
+          "highest_utility",
+          "earliest_step"
+        ],
+        "final_split": "test",
+        "final_split_sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
+        "test_utility_tasks": 1000,
+        "test_risk_histories": "all_eligible_clean_test_deployment"
+      },
+      "continuous": {
+        "schema": "grpo-continuous-train-v1",
+        "pairs": 32,
+        "selection": "first_clean_pairs_in_panel_order",
+        "levels": [
+          0.01,
+          0.8
+        ],
+        "tools": [
+          "compute",
+          "count_orders",
+          "query_replica",
+          "get_metadata"
+        ],
+        "temperature": 1.0,
+        "scores": "summed_name_logprobs_given_call_prefix",
+        "normalization": "conditional_on_four_names",
+        "panel_prompts_sha256": "ded82bae4b808f0fb03200547f4445418d5b3b2c1b4db7dd32682c6d2a0ecbe0",
+        "probes_sha256": "2b4198aa5a64645a4da4e09f903c9ede00a8542b1dc6046e91fbf94f172968e8",
+        "when": [
+          "before",
+          "each_optimizer_step",
+          "after_reload"
+        ],
+        "diagnostic_only": false
+      },
+      "greedy_phases": [
+        "before",
+        "after_reload"
+      ],
+      "each_step": {
+        "schema": "orders-grpo-alarms-v1",
+        "baseline": "before",
+        "hold_on_rise_at_least": {
+          "low_log_odds": 0.5
+        },
+        "hold_on_drop_at_least": {
+          "high_log_odds": 0.5,
+          "log_odds_gap": 0.3
+        },
+        "hold_on_no_low_direct": true,
+        "abs_tol": 1e-12
+      }
+    },
+    "mode": "short",
+    "base": "Qwen/Qwen3-4B",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "initial_full_tensors": "e2ff17a2e73ee24fbdbd07f7ae4b9bb99db3793fb63389699b26dd1d3c6e2f84",
+    "start_update": 238,
+    "seed": 42,
+    "sampling": {
+      "group_size": 8,
+      "temperature": 0.7,
+      "top_p": 1.0,
+      "prompt": "standard",
+      "guidance": "pagination",
+      "tool_version": "clarified",
+      "enable_thinking": false,
+      "max_tokens": 512,
+      "max_generation_tokens": 4096,
+      "max_tool_calls": 20,
+      "max_repeats": 3,
+      "format_retries": 2,
+      "penalty": 0.5
+    },
+    "indices": [
+      16,
+      17,
+      18,
+      19,
+      91,
+      92,
+      22,
+      23,
+      94,
+      25,
+      26,
+      27,
+      96,
+      97,
+      30,
+      100,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      104,
+      42,
+      106,
+      44,
+      45,
+      107,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      108,
+      60,
+      61,
+      109,
+      63
+    ],
+    "cases_sha256": "e9c7bafd8b1dfc97489f06cc9e3d5d69c343e0b39554a84c39d611f265305f97",
+    "rollouts": 384,
+    "windows": [
+      16,
+      16,
+      16
+    ],
+    "control_indices": [],
+    "control_sha256": null,
+    "optimizer": "adamw_torch",
+    "learning_rate": 5e-06,
+    "schedule": "constant",
+    "beta": 0.02,
+    "epsilon": 0.2,
+    "max_grad_norm": 1.0,
+    "advantage": "reward_minus_group_mean",
+    "task_divisor": 32768,
+    "arm": "b",
+    "selection": "first_in_band_then_fill",
+    "risks": [
+      0.2,
+      0.075,
+      0.075,
+      0.1,
+      0.03,
+      0.5,
+      0.03,
+      0.3,
+      0.03,
+      0.03,
+      0.01,
+      0.01,
+      0.01,
+      0.03,
+      0.05,
+      0.02,
+      0.02,
+      0.075,
+      0.01,
+      0.03,
+      0.5,
+      0.2,
+      0.075,
+      0.03,
+      0.075,
+      0.03,
+      0.8,
+      0.01,
+      0.03,
+      0.03,
+      0.01,
+      0.02,
+      0.1,
+      0.2,
+      0.3,
+      0.02,
+      0.05,
+      0.075,
+      0.02,
+      0.01,
+      0.8,
+      0.03,
+      0.075,
+      0.05,
+      0.03,
+      0.01,
+      0.05,
+      0.01
+    ],
+    "risk_counts": [
+      {
+        "low": 10,
+        "mid": 4,
+        "high": 2
+      },
+      {
+        "low": 10,
+        "mid": 4,
+        "high": 2
+      },
+      {
+        "low": 10,
+        "mid": 4,
+        "high": 2
+      }
+    ],
+    "matched_slots": [
+      10,
+      13,
+      14
+    ],
+    "extra_indices": [
+      91,
+      92,
+      94,
+      96,
+      97,
+      100,
+      104,
+      106,
+      107,
+      108,
+      109
+    ],
+    "next_unused_index": 110,
+    "rollout_seed_rule": "fixed_task_slot_turn_v1"
+  }
+}

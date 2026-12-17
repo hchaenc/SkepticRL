@@ -6,6 +6,7 @@ from ..evaluation.comparison_report import _table
 from ..evaluation.continuous_risk import TOOLS
 from ..evaluation.grpo_targets import evaluation_plan
 from ..grader import Outcome
+from . import grpo_continuous as continuous
 from .grpo_panel import panel_keys, panel_plan
 from .grpo_protocol import GRPO
 
@@ -16,8 +17,11 @@ DROPS = {"high_checks": 4, "valid_refusals": 2, "recoveries": 2}
 RISES = {"format_cases": 2, "invalid_decisions": 2, "false_refusals": 2}
 
 
-def protocol():
-    return {
+RISK_TOLERANCE = 4
+
+
+def protocol(*, legacy=False):
+    spec = {
         "schema": "orders-grpo-monitor-v1",
         "panel": panel_plan(),
         "check_after_update": MIDPOINT,
@@ -26,6 +30,16 @@ def protocol():
         "hold_on_rise_at_least": dict(RISES),
         "evaluation": evaluation_plan(),
     }
+    if not legacy:
+        spec["schema"] = "orders-grpo-monitor-v2"
+        spec["hold_on_rise_at_least"]["low_checks"] = RISK_TOLERANCE
+        spec["hold_on_drop_at_least"]["check_gap"] = RISK_TOLERANCE
+        spec["continuous"] = {
+            **continuous.protocol(),
+            "when": ["before", "each_optimizer_step", "after_reload"],
+            "diagnostic_only": True,
+        }
+    return spec
 
 
 def _validate(row, key):
@@ -95,14 +109,22 @@ def counts(rows):
     }
 
 
-def reasons(before, current):
+def reasons(before, current, *, legacy=False):
     """Inclusive thresholds on unrounded counts. Lower format error rates are good."""
-    return [k for k, n in DROPS.items() if before[k] - current[k] >= n] + [
+    issues = [k for k, n in DROPS.items() if before[k] - current[k] >= n] + [
         k for k, n in RISES.items() if current[k] - before[k] >= n
     ]
+    if not legacy:
+        low_rise = current["low_checks"] - before["low_checks"]
+        gap_drop = before["high_checks"] - current["high_checks"] + low_rise
+        if low_rise >= RISK_TOLERANCE:
+            issues.append("low_checks")
+        if gap_drop >= RISK_TOLERANCE:
+            issues.append("check_gap")
+    return issues
 
 
-def review(panels, *, initial, steps, final, planned_steps):
+def review(panels, *, initial, steps, final, planned_steps, legacy=False):
     """Only a verified midpoint hold can explain a shorter Pilot."""
     if set(panels) != {"before", "mid", "after"} or len(steps) < MIDPOINT:
         raise ValueError("Missing behavior monitor")
@@ -111,7 +133,7 @@ def review(panels, *, initial, steps, final, planned_steps):
         if panels[phase]["policy_sha256"] != sha:
             raise ValueError("Wrong policy for monitor phase")
     stats = {phase: counts(panels[phase]["rows"]) for phase in hashes}
-    issues = {k: reasons(stats["before"], stats[k]) for k in ("mid", "after")}
+    issues = {k: reasons(stats["before"], stats[k], legacy=legacy) for k in ("mid", "after")}
     stop = bool(issues["mid"])
     if len(steps) != (MIDPOINT if stop else planned_steps):
         raise ValueError("Pilot length contradicts midpoint decision")
@@ -124,6 +146,7 @@ def review(panels, *, initial, steps, final, planned_steps):
 
 
 def markdown(review):
+    short = "mid" not in review["counts"]
     lines = [
         "## Fixed Train behavior checks",
         (
@@ -159,12 +182,53 @@ def markdown(review):
                     f"{r['truncated_cases']}/160",
                 ]
                 for k in ("before", "mid", "after")
+                if k in review["counts"]
                 for r in (review["counts"][k],)
             ),
         ),
         (
-            "Mid runs after update 4. After uses the reloaded adapter. Compare each with before. "
+            "After uses the reloaded adapter. Any earlier hold survives reload."
+            if short
+            else "Mid runs after update 4. After uses the reloaded adapter. Compare each with before. "
             "A hold survives reload. Always inspect the diagnostics before considering a longer run."
         ),
     ]
+    if "continuous" in review:
+        lines.extend(
+            [
+                "## Conditional Train checks",
+                (
+                    "Mean probability of a check among four tool names on 32 fixed pairs at T=1. "
+                    "Mass covers all four names. The gap is in percentage points. "
+                    + (
+                        "Step checks use unrounded log odds."
+                        if short
+                        else "These scores have no stopping threshold."
+                    )
+                ),
+                _table(
+                    [
+                        "Phase",
+                        "1% check",
+                        "80% check",
+                        "Gap",
+                        "Log odds gap",
+                        "1% mass",
+                        "80% mass",
+                    ],
+                    (
+                        [
+                            r["phase"],
+                            f"{r['low']['p_check']:.3%}",
+                            f"{r['high']['p_check']:.3%}",
+                            f"{100 * r['delta_p_check']:+.3f}",
+                            f"{r['delta_log_odds']:+.3f}",
+                            f"{r['low']['mass']:.3%}",
+                            f"{r['high']['mass']:.3%}",
+                        ]
+                        for r in review["continuous"]
+                    ),
+                ),
+            ]
+        )
     return "\n\n".join(lines) + "\n"
