@@ -119,7 +119,7 @@ def learning_rate(config, update):
     return config["learning_rate"] * (floor + (1 - floor) * (1 + math.cos(math.pi * fraction)) / 2)
 
 
-def train_update(model, optimizer, rows, config, update):
+def train_update(model, optimizer, rows, config, update, *, observe=None):
     """One group, one effective denominator, one clipping operation and one update."""
     model.train()
     rows = list(rows)
@@ -134,6 +134,8 @@ def train_update(model, optimizer, rows, config, update):
     for batch in batches(rows, config["micro_batch_size"]):
         padded += len(batch) * max(len(row["input_ids"]) for row in batch)
         nll, weights = token_losses(model, batch)
+        if observe is not None:
+            observe(batch, nll.detach())
         loss = (nll * weights).sum() / mass
         loss.backward()
         losses.append(loss.detach())

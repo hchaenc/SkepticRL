@@ -210,7 +210,9 @@ unit weight. The second arm raises only the first discretionary tool-name
 token to weight 10. Check the [public plan](data/decision-sft-plan.json)
 with `PYTHONPATH=src python scripts/plan_decision_sft.py`. This comparison
 leaves the original SFT and GRPO results intact. Only a passing weighted
-continuation can join the five existing policies on Test.
+continuation can join the five existing policies on Test. The
+[4D.1 trainer](decision-sft.md#week-4d1-local-trainer) provides a CPU
+audit, a synthetic two-arm run and separate CUDA entry points.
 
 ## Evaluation protocol
 

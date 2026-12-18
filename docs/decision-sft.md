@@ -172,5 +172,80 @@ python scripts/plan_decision_sft.py --rebuild > /tmp/decision-sft-plan.json
 diff -u docs/data/decision-sft-plan.json /tmp/decision-sft-plan.json
 ```
 
-Neither command trains a model or evaluates Test. The continuation
-trainer and GPU execution are later stages.
+Neither command trains a model or evaluates Test.
+
+## Week 4D.1 local trainer
+
+Use the [continuation CLI](../scripts/run_decision_sft.py) from the repository
+root with the pinned `train` extra installed. The default command audits the
+private data on CPU. The separate `tiny` command needs only the public plan
+and diagnostic. It trains two randomly initialized, one-layer Qwen3 models
+with identical initial parameters on synthetic calls, then checks their
+artifacts. These runs exercise the software and provide no evidence about
+Full 238 or risk calibration.
+
+```bash
+export PYTHONPATH=src
+python scripts/run_decision_sft.py tiny --out "$(mktemp -d)"
+python scripts/run_decision_sft.py audit
+```
+
+The [data audit](../src/skepticrl/training/decision_data.py) rebuilds the
+frozen plan and compares each emitted training row with the original
+Full span. It verifies the ordered decision positions and the validation
+fingerprint. On the original export it covers all 5,110 calls in each arm,
+with 546 changes to the loss weights and identical labels and input tokens.
+The tests also compare gradients against an explicit next-token objective
+and interrupt a tiny run before step 11. Replaying from step 8 reproduces
+the uninterrupted CPU run's final weights and validation losses.
+
+### Running the frozen comparison on CUDA
+
+Both training commands require the original private SFT inputs used for
+the rebuild above, the Full 238 handoff under `artifacts/3d3`, and the
+pinned Qwen snapshot in the offline HF cache. Run the arms sequentially
+on one GPU in the same environment. These commands are for the separate
+GPU phase. No GPU continuation has run in 4D.1.
+
+```bash
+export PYTHONPATH=src
+python scripts/run_decision_sft.py train --arm continued_full
+python scripts/run_decision_sft.py train --arm decision_weighted
+python scripts/run_decision_sft.py check
+```
+
+The [loader](../src/skepticrl/training/decision_model.py) verifies the
+three base shards and the parent adapter files, then checks the exact
+FP32 LoRA tensors on the BF16 base. It scores all 16 fixed Full probes
+on this model before any update. The shared experiment record binds the
+pair to the same GPU UUID, runtime, starting weights, schedule and
+validation targets. Each arm creates its own optimizer. The CLI exposes
+no overrides for the multiplier, update count or learning rate.
+
+The [trainer](../src/skepticrl/training/decision_trainer.py) writes under
+`artifacts/training/v1/decision-sft/continuation/<arm>` by default. The
+synthetic runs use `tiny/<arm>` under their output root. Each update
+records target weight, number of decisions, gradient norm, timing and
+unweighted NLL sums over all targets and the first decision tokens.
+These sums reconstruct the weighted objective for that update. The two
+objectives use different weights. Compare the unweighted readouts and
+the later paired evaluations across arms. Training averages span changing
+parameters. The first-token loss also differs from the complete tool-name
+NLL measured on a fixed model in the [audit](sft-decision.md).
+
+Every eight updates the trainer saves an adapter, AdamW state, Torch RNG
+state, progress and a manifest in a single directory rename. For an
+interruption, repeat the affected `train` command with `--resume` and the
+same output root. The loader checks Full again before restoring the latest
+complete checkpoint. Incomplete work after that save is replayed. An
+existing summary must agree with the final checkpoint. There is no
+performance-based stopping or automatic switch to the other arm.
+
+Only step 48 includes unweighted validation on all 100 held-out dialogues.
+Keep the shared `experiment.json`, both arms' `config.json` and `summary.json`,
+and both complete `step-000048/` directories including `state.pt` for
+offline verification. With the original private audit inputs available,
+`check` replays the parent gates on CPU from saved scores, verifies file
+hashes and recomputes the update and validation accounting. It rejects
+unchanged or identical final adapters. A successful check establishes
+completion of the pair. Dev evaluation and Test admission remain separate.

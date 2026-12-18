@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Implement the [Week 4D.1 trainer](docs/decision-sft.md#week-4d1-local-trainer). Audit the two loss masks on the original data, exercise both arms on a tiny CPU model and verify checkpoint recovery. The GPU comparison remains pending.
+
 - Freeze the [Week 4D.0 comparison](docs/decision-sft.md). Two 48-update continuations from Full 238 will differ only in the weight on 546 discretionary tool-name tokens. Add CPU plan verification and a conditional sixth Test row. No continuation results yet.
 
 - Publish the [Full 238 first-decision audit](docs/sft-decision.md), [aggregate results](docs/data/sft-decision-audit.json) and [reproducible figure](docs/images/sft_decision.png). Replay 5,136 inputs and separate original prefix fit, edited risks and held-out histories.

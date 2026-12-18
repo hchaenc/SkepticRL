@@ -151,6 +151,11 @@ def protocol(audit, full, training, coverage):
 
 
 def rebuild(audit):
+    return prepare(audit)[0]
+
+
+def prepare(audit):
+    """Rebuild and expose the exact verified inputs for the continuation trainer."""
     plan = sft.load_plan(DEFAULT_OUT, TOKENS, "train")
     groups = plan.groups[:UPDATES]
     if any(g["epoch"] != 1 or len(g["indices"]) != DIALOGUES_PER_UPDATE for g in groups):
@@ -175,7 +180,7 @@ def rebuild(audit):
         warmup_steps=4,
         scheduler="linear_warmup_cosine_decay",
     )
-    return protocol(audit, full, training, coverage)
+    return protocol(audit, full, training, coverage), plan, positions
 
 
 def check_frozen(plan, audit):
