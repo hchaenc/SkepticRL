@@ -190,8 +190,16 @@ four faulty attempts. Center within each world and weight its loss by
 its probability. Use a constant learning rate of 2e-6. The [CPU checks](grpo-paired.md#week-4c1-cpu-comparison) cover the
 weighted gradient, per-update stops, adapter reload and offline replay.
 They also show that four draws per branch can miss the direct route
-when checking is frequent. The single GPU pilot is pending. Dev targets
-and Test selection rules stay fixed.
+when checking is frequent.
+
+The [paired pilot](grpo-paired.md#week-4c2-results) completed 384 attempts.
+The reloaded policy checked 51/64 low-risk Train histories, up from 30/64.
+The log odds gap fell from 0.839 to 0.671. All 16 recoveries and 16 valid
+refusals were preserved. The [offline audit](grpo-paired.md#week-4c3-offline-audit)
+confirmed **HOLD** on the two greedy alarms and the gap ordering rule.
+GRPO ends here. Keep Full 238 as the primary model and the paired step 3
+adapter as the negative comparison in the [ID Test plan](grpo-pilot.md#evaluation-after-pilot).
+No earlier GRPO checkpoint replaces it.
 
 ## Evaluation protocol
 
@@ -222,6 +230,7 @@ With the [plot extra installed](../README.md#try-it-locally), run from the repos
 ```bash
 python scripts/plot_results.py
 python scripts/plot_grpo_short.py
+python scripts/plot_grpo_paired.py
 ```
 
-The [GRPO figure](../scripts/plot_grpo_short.py) reads only the [public short-run audit](data/grpo-short-audit.json). The [baseline plotting script](../scripts/plot_results.py) reads the [remaining Dev](data/matched-remaining.json), [model comparison](data/strong-reference.json) and [teacher selection](data/teacher-selection.json) reports. Use `--out artifacts/figures` for a separate copy. The [teacher audit](teacher-selection.md#reproduction) can regenerate both Train reports from scratch. Regenerating the model aggregates requires the saved local inference archives or new model runs.
+The [short-run figure](../scripts/plot_grpo_short.py) reads the [short-run audit](data/grpo-short-audit.json). The [paired figure](../scripts/plot_grpo_paired.py) reads the [three-update audit](data/grpo-paired-audit.json). The [baseline plotting script](../scripts/plot_results.py) reads the [remaining Dev](data/matched-remaining.json), [model comparison](data/strong-reference.json) and [teacher selection](data/teacher-selection.json) reports. Use `--out artifacts/figures` for a separate copy. The [teacher audit](teacher-selection.md#reproduction) can regenerate both Train reports from scratch. Regenerating the model aggregates requires the saved local inference archives or new model runs.

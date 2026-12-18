@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Close the [paired GRPO pilot](docs/grpo-paired.md#week-4c2-results) on HOLD. Publish the [Train aggregates](docs/data/grpo-paired-audit.json), paired intervals and [figure](docs/images/grpo_paired.png). Add `--mode paired-audit` for offline verification. Retain Full 238 as the primary model and paired step 3 for comparison.
+
 - Implement the [paired GRPO pilot](docs/grpo-paired.md) with risk-weighted losses, independent branch baselines, per-update stops and offline verification. Publish the [512-fixture CPU comparison](docs/data/grpo-paired-cpu.json) and exercise the TRL optimizer on a tiny CPU model.
 
 - Reproduce the [two early stops](docs/grpo-short.md#week-4b4d-results) from sealed Train archives. Compare first-step check preferences and replay fixed routes across hidden worlds. Freeze a [paired pilot](docs/grpo-paired.md) from Full 238 with a three-update limit.

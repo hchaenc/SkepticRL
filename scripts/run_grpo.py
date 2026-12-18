@@ -20,6 +20,7 @@ def main(argv=None):
             "short-audit",
             "paired-plan",
             "paired-cpu",
+            "paired-audit",
             "paired",
             "smoke",
             "pilot",
@@ -63,7 +64,9 @@ def main(argv=None):
         parser.error("Short comparison writes to stdout")
     if not args.runs and not args.out:
         parser.error("Pass --out")
-    if (two_runs or args.mode in ("pilot", "short", "paired", "audit")) and not args.smoke:
+    if (
+        two_runs or args.mode in ("pilot", "short", "paired", "audit", "paired-audit")
+    ) and not args.smoke:
         parser.error("Pass --smoke for the verified two-update run")
     if args.mode == "smoke" and args.smoke:
         parser.error("Smoke always starts from Full")
@@ -80,8 +83,11 @@ def main(argv=None):
             a, b = (pilot.check(path, smoke=args.smoke) for path in args.runs)
             print(compare(a, b))
             return 0
-        if args.mode == "audit":
-            from skepticrl.training.grpo_audit import audit
+        if args.mode in ("audit", "paired-audit"):
+            if args.mode == "paired-audit":
+                from skepticrl.training.grpo_paired_audit import audit
+            else:
+                from skepticrl.training.grpo_audit import audit
 
             print(
                 json.dumps(audit(args.out, args.smoke), indent=2, sort_keys=True, allow_nan=False)

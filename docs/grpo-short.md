@@ -1,6 +1,6 @@
 # Week 4B.4C and 4B.4D · Two short GRPO runs
 
-**Both GPU runs ended on HOLD.** [Results and CPU replay](#week-4b4d-results) · [Paired pilot design](grpo-paired.md)
+**Both GPU runs ended on HOLD.** [Results and CPU replay](#week-4b4d-results) · [Paired pilot results](grpo-paired.md#week-4c2-results)
 
 ## Frozen Week 4B.4C.1 protocol
 
@@ -238,8 +238,9 @@ There is no step-1 greedy panel for A. In B, all 23 fault episodes with
 an independent receipt succeeded. The other nine yielded eight wrong
 answers and one invalid evidence submission. Missing receipts cannot
 tell us whether a check was attempted or what forced checking would
-have achieved. Keep both stops and evaluate the [paired design](grpo-paired.md)
-on CPU before further GPU work.
+have achieved. Both stops stand. We then tested the paired design on
+[CPU fixtures](grpo-paired.md#week-4c1-cpu-comparison) and completed the
+[three-update pilot](grpo-paired.md#week-4c2-results).
 
 ### Reproduce the audit
 

@@ -145,6 +145,7 @@ def test_trl_paired_run_stop_reload_and_replay(tmp_path, monkeypatch):
     from skepticrl.agents import risk_pairs
     from skepticrl.models.mock import MockBackend
     from skepticrl.training import grpo_gpu as gpu
+    from skepticrl.training import grpo_paired_audit as audit
     from skepticrl.training import grpo_paired_plan as design
     from skepticrl.training import grpo_paired_rollout as paired
     from skepticrl.training import grpo_panel as panel
@@ -220,6 +221,8 @@ def test_trl_paired_run_stop_reload_and_replay(tmp_path, monkeypatch):
         assert data["steps"][0]["adapter_changed"]
         assert data["steps"][0]["weighted"] != data["steps"][0]["raw"]
         if label == "HOLD":
+            with pytest.raises(ValueError, match="completed three-update"):
+                audit.audit(root, smoke)
             assert data["monitor"]["stopped_early"]
             assert "low_log_odds_rise" in data["monitor"]["reasons"]["step_1"]
             assert "reload_scores_changed" in data["monitor"]["reasons"]["after"]
@@ -227,6 +230,10 @@ def test_trl_paired_run_stop_reload_and_replay(tmp_path, monkeypatch):
             with pytest.raises(ValueError, match="without an update alarm"):
                 spec.check_steps(data)
             continue
+        result = audit.audit(root, smoke)
+        assert result["decision"] == "REVIEW"
+        assert result["history_stats"]["change"]["gap"]["log_odds"]["mean"] == pytest.approx(0.2)
+        assert result["post_hoc"]["all"]["weighted_covariance_by_step"][1] == 0
         assert data["steps"][1]["active_branches"] == 0
         assert not data["steps"][1]["adapter_changed"]
         assert data["steps"][2]["adapter_changed"]

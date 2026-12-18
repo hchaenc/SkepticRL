@@ -74,6 +74,9 @@ def test_paired_requires_separate_smoke_and_no_arm():
         ["paired", "--arm", "a"],
         ["paired-cpu", "--out", "missing"],
         ["paired-plan", "--smoke", "missing"],
+        ["paired-audit", "--out", "missing"],
+        ["paired-audit", "--smoke", "missing"],
+        ["paired-audit", "--runs", "a", "b", "--smoke", "missing"],
     ):
         result = subprocess.run(
             [sys.executable, "-B", "scripts/run_grpo.py", "--mode", *args],
