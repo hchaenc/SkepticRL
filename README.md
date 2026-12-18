@@ -9,6 +9,8 @@ An orders API returns 100 rows and no next page. All 100 rows are real. What if 
 
 ## Key findings
 
+**Excess checking starts on supervised examples.** At 1% risk, Full checked 48/111 original Train inputs and Adaptive+ (the SFT teacher) checked 4/111. After matching the Dev page mix, Full checked 57.1% of clean original inputs and 55.9% of clean Dev histories. Its conditional check probability was higher at 80% than at 1% on all 349 Dev histories. The [audit](docs/sft-decision.md) motivates a [frozen two-arm continuation](docs/decision-sft.md) to test whether weighting the first tool choice strengthens that response. The continuation has not run.
+
 **Paired GRPO increased checking most at low risk.** Each of 48 training tasks had four clean and four faulty attempts. After three updates, greedy checks on 64 held-aside Train histories rose from **30 to 51 at 1% risk** and from **62 to 64 at 80% risk**. Recovery and justified refusal each stayed at 16/16. The run failed the [predeclared criteria](docs/grpo-paired.md#decision-after-the-pilot), ending GRPO. We retain the final adapter as a negative comparison.
 
 ![Check log odds rose more at low risk, narrowing the gap from 0.839 to 0.671 on 32 paired Train histories.](docs/images/grpo_paired.png)

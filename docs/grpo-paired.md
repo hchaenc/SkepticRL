@@ -345,6 +345,8 @@ and Adaptive+ for the [locked ID Test comparison](grpo-pilot.md#evaluation-after
 Use the same HF greedy setup for the learned policies and replay Adaptive+
 on identical tasks. Report paired step 3 minus Full even if negative.
 Test and OOD have played no role in this decision.
+The subsequent [Week 4D.0 amendment](decision-sft.md#admission-to-the-locked-id-test)
+retains all five rows and conditionally adds one SFT correction.
 
 ## Local verification and GPU handoff
 

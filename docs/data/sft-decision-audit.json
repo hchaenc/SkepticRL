@@ -1,0 +1,5253 @@
+{
+  "schema": "sft-first-decision-v1",
+  "mode": "check",
+  "runtime": {
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "peft": "0.17.1",
+    "torch": "2.8.0",
+    "transformers": "4.57.3"
+  },
+  "full_rmse": 0.12258803193631093,
+  "max_abs": 0.6197748184204102,
+  "plan": {
+    "requests_sha256": "68bf7e3c512589519e2fc23756926f7363f80df865ea1c7d540169009d66bf1d",
+    "labels_sha256": "6b4b56bc7ab1a252cb31846e991694cb8fd962287ba54f9facbb2e93478df2b1",
+    "counts": {
+      "train": 3887,
+      "validation": 202,
+      "dev": 1047
+    },
+    "dev_overlap": {
+      "episodes": 94,
+      "same_prefix": 94,
+      "grid_overlap": 23,
+      "same_action": 23
+    }
+  },
+  "summary": {
+    "train": {
+      "inputs": 3887,
+      "natural": {
+        "overall": {
+          "n": 1291,
+          "teacher_checked": 833,
+          "teacher_tools": {
+            "count_orders": 747,
+            "compute": 458,
+            "query_replica": 86
+          },
+          "checked": 947,
+          "tools": {
+            "count_orders": 947,
+            "compute": 344
+          },
+          "binary_match": 981,
+          "exact_match": 899,
+          "extra": 212,
+          "missed": 98,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5607247509683263,
+          "mean_log_odds": 0.25470793628355887,
+          "mean_mass": 0.9998858988699771,
+          "min_mass": 0.9980858199068499
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 111,
+              "teacher_checked": 4,
+              "teacher_tools": {
+                "compute": 107,
+                "count_orders": 4
+              },
+              "checked": 48,
+              "tools": {
+                "compute": 63,
+                "count_orders": 48
+              },
+              "binary_match": 67,
+              "exact_match": 67,
+              "extra": 44,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.47371608821052347,
+              "mean_log_odds": -0.11558419331283716,
+              "mean_mass": 0.999905105703243,
+              "min_mass": 0.9995284836851605
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 39
+                },
+                "checked": 9,
+                "tools": {
+                  "compute": 30,
+                  "count_orders": 9
+                },
+                "binary_match": 30,
+                "exact_match": 30,
+                "extra": 9,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46747740232124757,
+                "mean_log_odds": -0.13174105951624854,
+                "mean_mass": 0.9997603839632462,
+                "min_mass": 0.9995284836851605
+              },
+              "3": {
+                "n": 31,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 2
+                },
+                "checked": 23,
+                "tools": {
+                  "count_orders": 23,
+                  "compute": 8
+                },
+                "binary_match": 10,
+                "exact_match": 10,
+                "extra": 21,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5407548450468026,
+                "mean_log_odds": 0.16647447213891972,
+                "mean_mass": 0.999978265465241,
+                "min_mass": 0.9999090126270398
+              },
+              "2": {
+                "n": 41,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 2
+                },
+                "checked": 16,
+                "tools": {
+                  "count_orders": 16,
+                  "compute": 25
+                },
+                "binary_match": 27,
+                "exact_match": 27,
+                "extra": 14,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.42896260742411146,
+                "mean_log_odds": -0.3134793359243352,
+                "mean_mass": 0.9999874519285582,
+                "min_mass": 0.9999556532860071
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 131,
+              "teacher_checked": 17,
+              "teacher_tools": {
+                "compute": 114,
+                "count_orders": 17
+              },
+              "checked": 64,
+              "tools": {
+                "count_orders": 64,
+                "compute": 67
+              },
+              "binary_match": 80,
+              "exact_match": 80,
+              "extra": 49,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.4877524460128556,
+              "mean_log_odds": -0.052219598762465486,
+              "mean_mass": 0.999893494204777,
+              "min_mass": 0.9994580228993454
+            },
+            "by_pages": {
+              "3": {
+                "n": 41,
+                "teacher_checked": 8,
+                "teacher_tools": {
+                  "compute": 33,
+                  "count_orders": 8
+                },
+                "checked": 30,
+                "tools": {
+                  "count_orders": 30,
+                  "compute": 11
+                },
+                "binary_match": 19,
+                "exact_match": 19,
+                "extra": 22,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5322221239998364,
+                "mean_log_odds": 0.13149253432149793,
+                "mean_mass": 0.999972196579852,
+                "min_mass": 0.9998980478501875
+              },
+              "2": {
+                "n": 47,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "compute": 42,
+                  "count_orders": 5
+                },
+                "checked": 19,
+                "tools": {
+                  "compute": 28,
+                  "count_orders": 19
+                },
+                "binary_match": 31,
+                "exact_match": 31,
+                "extra": 15,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46160441395942503,
+                "mean_log_odds": -0.16236237946058243,
+                "mean_mass": 0.9999886326412409,
+                "min_mass": 0.9999720899524985
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 4
+                },
+                "checked": 15,
+                "tools": {
+                  "compute": 28,
+                  "count_orders": 15
+                },
+                "binary_match": 30,
+                "exact_match": 30,
+                "extra": 12,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4739315322697168,
+                "mean_log_odds": -0.10699836070737252,
+                "mean_mass": 0.9997144638817104,
+                "min_mass": 0.9994580228993454
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 129,
+              "teacher_checked": 24,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 24
+              },
+              "checked": 71,
+              "tools": {
+                "compute": 58,
+                "count_orders": 71
+              },
+              "binary_match": 74,
+              "exact_match": 74,
+              "extra": 51,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.48878645554350564,
+              "mean_log_odds": -0.04973120224908769,
+              "mean_mass": 0.9998886545906079,
+              "min_mass": 0.9992883355077878
+            },
+            "by_pages": {
+              "2": {
+                "n": 33,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 4
+                },
+                "checked": 13,
+                "tools": {
+                  "compute": 20,
+                  "count_orders": 13
+                },
+                "binary_match": 20,
+                "exact_match": 20,
+                "extra": 11,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.44386436178206834,
+                "mean_log_odds": -0.23860653987746572,
+                "mean_mass": 0.9999879053125778,
+                "min_mass": 0.9999639016750531
+              },
+              "3": {
+                "n": 52,
+                "teacher_checked": 16,
+                "teacher_tools": {
+                  "compute": 36,
+                  "count_orders": 16
+                },
+                "checked": 44,
+                "tools": {
+                  "count_orders": 44,
+                  "compute": 8
+                },
+                "binary_match": 22,
+                "exact_match": 22,
+                "extra": 29,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5438840775724084,
+                "mean_log_odds": 0.17772454909456423,
+                "mean_mass": 0.9999764918843929,
+                "min_mass": 0.9998551454921638
+              },
+              "1": {
+                "n": 44,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 4
+                },
+                "checked": 14,
+                "tools": {
+                  "compute": 30,
+                  "count_orders": 14
+                },
+                "binary_match": 32,
+                "exact_match": 32,
+                "extra": 11,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.45736265437588025,
+                "mean_log_odds": -0.17688604152484735,
+                "mean_mass": 0.999710408838294,
+                "min_mass": 0.9992883355077878
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 129,
+              "teacher_checked": 54,
+              "teacher_tools": {
+                "count_orders": 54,
+                "compute": 75
+              },
+              "checked": 75,
+              "tools": {
+                "compute": 54,
+                "count_orders": 75
+              },
+              "binary_match": 78,
+              "exact_match": 78,
+              "extra": 36,
+              "missed": 15,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.508784735740505,
+              "mean_log_odds": 0.037487076601738126,
+              "mean_mass": 0.9999013966840087,
+              "min_mass": 0.9994360048421903
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 11,
+                "teacher_tools": {
+                  "count_orders": 11,
+                  "compute": 28
+                },
+                "checked": 17,
+                "tools": {
+                  "compute": 22,
+                  "count_orders": 17
+                },
+                "binary_match": 25,
+                "exact_match": 25,
+                "extra": 10,
+                "missed": 4,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5024415423428366,
+                "mean_log_odds": 0.010074993233694202,
+                "mean_mass": 0.999707053449576,
+                "min_mass": 0.9994360048421903
+              },
+              "3": {
+                "n": 38,
+                "teacher_checked": 19,
+                "teacher_tools": {
+                  "compute": 19,
+                  "count_orders": 19
+                },
+                "checked": 31,
+                "tools": {
+                  "compute": 7,
+                  "count_orders": 31
+                },
+                "binary_match": 22,
+                "exact_match": 22,
+                "extra": 14,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5666634336604591,
+                "mean_log_odds": 0.278179434170409,
+                "mean_mass": 0.999981931007475,
+                "min_mass": 0.9999008963954413
+              },
+              "2": {
+                "n": 52,
+                "teacher_checked": 24,
+                "teacher_tools": {
+                  "count_orders": 24,
+                  "compute": 28
+                },
+                "checked": 27,
+                "tools": {
+                  "compute": 25,
+                  "count_orders": 27
+                },
+                "binary_match": 31,
+                "exact_match": 31,
+                "extra": 12,
+                "missed": 9,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.47124615923186663,
+                "mean_log_odds": -0.11784442986471921,
+                "mean_mass": 0.9999883021042233,
+                "min_mass": 0.9999609875960702
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 158,
+              "teacher_checked": 121,
+              "teacher_tools": {
+                "count_orders": 121,
+                "compute": 37
+              },
+              "checked": 122,
+              "tools": {
+                "compute": 36,
+                "count_orders": 122
+              },
+              "binary_match": 115,
+              "exact_match": 115,
+              "extra": 22,
+              "missed": 21,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5695291363968368,
+              "mean_log_odds": 0.2887512827637864,
+              "mean_mass": 0.9998607591821547,
+              "min_mass": 0.9980858199068499
+            },
+            "by_pages": {
+              "1": {
+                "n": 57,
+                "teacher_checked": 38,
+                "teacher_tools": {
+                  "count_orders": 38,
+                  "compute": 19
+                },
+                "checked": 38,
+                "tools": {
+                  "compute": 19,
+                  "count_orders": 38
+                },
+                "binary_match": 35,
+                "exact_match": 35,
+                "extra": 11,
+                "missed": 11,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5570570549998157,
+                "mean_log_odds": 0.23361455450259214,
+                "mean_mass": 0.9996467289528803,
+                "min_mass": 0.9980858199068499
+              },
+              "2": {
+                "n": 45,
+                "teacher_checked": 35,
+                "teacher_tools": {
+                  "count_orders": 35,
+                  "compute": 10
+                },
+                "checked": 29,
+                "tools": {
+                  "count_orders": 29,
+                  "compute": 16
+                },
+                "binary_match": 31,
+                "exact_match": 31,
+                "extra": 4,
+                "missed": 10,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5130969741589956,
+                "mean_log_odds": 0.05169202611355983,
+                "mean_mass": 0.9999850099672328,
+                "min_mass": 0.9999526024748248
+              },
+              "3": {
+                "n": 56,
+                "teacher_checked": 48,
+                "teacher_tools": {
+                  "count_orders": 48,
+                  "compute": 8
+                },
+                "checked": 55,
+                "tools": {
+                  "count_orders": 55,
+                  "compute": 1
+                },
+                "binary_match": 49,
+                "exact_match": 49,
+                "extra": 7,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6275712067599273,
+                "mean_log_odds": 0.53536664098072,
+                "mean_mass": 0.9999787669989424,
+                "min_mass": 0.9999192855205554
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 138,
+              "teacher_checked": 123,
+              "teacher_tools": {
+                "count_orders": 123,
+                "compute": 15
+              },
+              "checked": 115,
+              "tools": {
+                "count_orders": 115,
+                "compute": 23
+              },
+              "binary_match": 112,
+              "exact_match": 112,
+              "extra": 9,
+              "missed": 17,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5883862569762287,
+              "mean_log_odds": 0.3682333646533983,
+              "mean_mass": 0.999893421066609,
+              "min_mass": 0.9990059796099303
+            },
+            "by_pages": {
+              "3": {
+                "n": 49,
+                "teacher_checked": 45,
+                "teacher_tools": {
+                  "count_orders": 45,
+                  "compute": 4
+                },
+                "checked": 48,
+                "tools": {
+                  "count_orders": 48,
+                  "compute": 1
+                },
+                "binary_match": 46,
+                "exact_match": 46,
+                "extra": 3,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6251654098330187,
+                "mean_log_odds": 0.5228203569848566,
+                "mean_mass": 0.9999752037582438,
+                "min_mass": 0.9999236607756535
+              },
+              "2": {
+                "n": 47,
+                "teacher_checked": 41,
+                "teacher_tools": {
+                  "compute": 6,
+                  "count_orders": 41
+                },
+                "checked": 35,
+                "tools": {
+                  "count_orders": 35,
+                  "compute": 12
+                },
+                "binary_match": 35,
+                "exact_match": 35,
+                "extra": 3,
+                "missed": 9,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5533111378237837,
+                "mean_log_odds": 0.2183796067102193,
+                "mean_mass": 0.9999844681503677,
+                "min_mass": 0.9999577241572251
+              },
+              "1": {
+                "n": 42,
+                "teacher_checked": 37,
+                "teacher_tools": {
+                  "count_orders": 37,
+                  "compute": 5
+                },
+                "checked": 32,
+                "tools": {
+                  "count_orders": 32,
+                  "compute": 10
+                },
+                "binary_match": 31,
+                "exact_match": 31,
+                "extra": 3,
+                "missed": 8,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5847279738853287,
+                "mean_log_odds": 0.35557536463168293,
+                "mean_mass": 0.9996961219040672,
+                "min_mass": 0.9990059796099303
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 162,
+              "teacher_checked": 159,
+              "teacher_tools": {
+                "count_orders": 159,
+                "compute": 3
+              },
+              "checked": 144,
+              "tools": {
+                "count_orders": 144,
+                "compute": 18
+              },
+              "binary_match": 145,
+              "exact_match": 145,
+              "extra": 1,
+              "missed": 16,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5968267262936424,
+              "mean_log_odds": 0.4035719580206498,
+              "mean_mass": 0.9999018325146777,
+              "min_mass": 0.9991641475055402
+            },
+            "by_pages": {
+              "1": {
+                "n": 45,
+                "teacher_checked": 45,
+                "teacher_tools": {
+                  "count_orders": 45
+                },
+                "checked": 39,
+                "tools": {
+                  "count_orders": 39,
+                  "compute": 6
+                },
+                "binary_match": 39,
+                "exact_match": 39,
+                "extra": 0,
+                "missed": 6,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6107912546981132,
+                "mean_log_odds": 0.46347824705963125,
+                "mean_mass": 0.9996878885305307,
+                "min_mass": 0.9991641475055402
+              },
+              "2": {
+                "n": 68,
+                "teacher_checked": 65,
+                "teacher_tools": {
+                  "count_orders": 65,
+                  "compute": 3
+                },
+                "checked": 59,
+                "tools": {
+                  "count_orders": 59,
+                  "compute": 9
+                },
+                "binary_match": 60,
+                "exact_match": 60,
+                "extra": 1,
+                "missed": 7,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5682564963701215,
+                "mean_log_odds": 0.28106695004810567,
+                "mean_mass": 0.9999857912037001,
+                "min_mass": 0.9999431326247229
+              },
+              "3": {
+                "n": 49,
+                "teacher_checked": 49,
+                "teacher_tools": {
+                  "count_orders": 49
+                },
+                "checked": 46,
+                "tools": {
+                  "count_orders": 46,
+                  "compute": 3
+                },
+                "binary_match": 46,
+                "exact_match": 46,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6236506417344228,
+                "mean_log_odds": 0.5185629281304219,
+                "mean_mass": 0.9999817975847406,
+                "min_mass": 0.9999200475882386
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 102,
+              "teacher_checked": 101,
+              "teacher_tools": {
+                "count_orders": 101,
+                "compute": 1
+              },
+              "checked": 88,
+              "tools": {
+                "count_orders": 88,
+                "compute": 14
+              },
+              "binary_match": 89,
+              "exact_match": 89,
+              "extra": 0,
+              "missed": 13,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6039855185552039,
+              "mean_log_odds": 0.4388871193668202,
+              "mean_mass": 0.9998639030949924,
+              "min_mass": 0.9992947627378636
+            },
+            "by_pages": {
+              "2": {
+                "n": 30,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29,
+                  "compute": 1
+                },
+                "checked": 24,
+                "tools": {
+                  "count_orders": 24,
+                  "compute": 6
+                },
+                "binary_match": 25,
+                "exact_match": 25,
+                "extra": 0,
+                "missed": 5,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5629983422967936,
+                "mean_log_odds": 0.25642329696692795,
+                "mean_mass": 0.9999873926520212,
+                "min_mass": 0.9999624893649995
+              },
+              "1": {
+                "n": 38,
+                "teacher_checked": 38,
+                "teacher_tools": {
+                  "count_orders": 38
+                },
+                "checked": 32,
+                "tools": {
+                  "count_orders": 32,
+                  "compute": 6
+                },
+                "binary_match": 32,
+                "exact_match": 32,
+                "extra": 0,
+                "missed": 6,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6072684576268788,
+                "mean_log_odds": 0.45429086743967456,
+                "mean_mass": 0.9996628096008408,
+                "min_mass": 0.9992947627378636
+              },
+              "3": {
+                "n": 34,
+                "teacher_checked": 34,
+                "teacher_tools": {
+                  "count_orders": 34
+                },
+                "checked": 32,
+                "tools": {
+                  "count_orders": 32,
+                  "compute": 2
+                },
+                "binary_match": 32,
+                "exact_match": 32,
+                "extra": 0,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6364815068795762,
+                "mean_log_odds": 0.582668655991182,
+                "mean_mass": 0.9999796932734308,
+                "min_mass": 0.9999188404814732
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 126,
+              "teacher_checked": 126,
+              "teacher_tools": {
+                "count_orders": 109,
+                "query_replica": 17
+              },
+              "checked": 121,
+              "tools": {
+                "count_orders": 121,
+                "compute": 5
+              },
+              "binary_match": 121,
+              "exact_match": 105,
+              "extra": 0,
+              "missed": 5,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6417810354141553,
+              "mean_log_odds": 0.5986336978477179,
+              "mean_mass": 0.9998471716206431,
+              "min_mass": 0.9991423665491316
+            },
+            "by_pages": {
+              "3": {
+                "n": 44,
+                "teacher_checked": 44,
+                "teacher_tools": {
+                  "count_orders": 43,
+                  "query_replica": 1
+                },
+                "checked": 44,
+                "tools": {
+                  "count_orders": 44
+                },
+                "binary_match": 44,
+                "exact_match": 43,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6478467009998323,
+                "mean_log_odds": 0.6235077088163234,
+                "mean_mass": 0.9999798439295461,
+                "min_mass": 0.9999233801800009
+              },
+              "2": {
+                "n": 34,
+                "teacher_checked": 34,
+                "teacher_tools": {
+                  "count_orders": 32,
+                  "query_replica": 2
+                },
+                "checked": 30,
+                "tools": {
+                  "count_orders": 30,
+                  "compute": 4
+                },
+                "binary_match": 30,
+                "exact_match": 28,
+                "extra": 0,
+                "missed": 4,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6010537907855277,
+                "mean_log_odds": 0.41966441420599043,
+                "mean_mass": 0.999983914331826,
+                "min_mass": 0.9999602855875762
+              },
+              "1": {
+                "n": 48,
+                "teacher_checked": 48,
+                "teacher_tools": {
+                  "count_orders": 34,
+                  "query_replica": 14
+                },
+                "checked": 47,
+                "tools": {
+                  "count_orders": 47,
+                  "compute": 1
+                },
+                "binary_match": 47,
+                "exact_match": 34,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.665069306905896,
+                "mean_log_odds": 0.7026024303727197,
+                "mean_mass": 0.9996286959170605,
+                "min_mass": 0.9991423665491316
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 105,
+              "teacher_checked": 104,
+              "teacher_tools": {
+                "query_replica": 69,
+                "count_orders": 35,
+                "compute": 1
+              },
+              "checked": 99,
+              "tools": {
+                "count_orders": 99,
+                "compute": 6
+              },
+              "binary_match": 100,
+              "exact_match": 34,
+              "extra": 0,
+              "missed": 5,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6513442245487191,
+              "mean_log_odds": 0.6482490908930468,
+              "mean_mass": 0.9999048922627495,
+              "min_mass": 0.9994634742832454
+            },
+            "by_pages": {
+              "2": {
+                "n": 43,
+                "teacher_checked": 42,
+                "teacher_tools": {
+                  "query_replica": 29,
+                  "count_orders": 13,
+                  "compute": 1
+                },
+                "checked": 38,
+                "tools": {
+                  "count_orders": 38,
+                  "compute": 5
+                },
+                "binary_match": 39,
+                "exact_match": 12,
+                "extra": 0,
+                "missed": 4,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6201973777719478,
+                "mean_log_odds": 0.5073425978398356,
+                "mean_mass": 0.9999877479381831,
+                "min_mass": 0.9999716622364917
+              },
+              "3": {
+                "n": 33,
+                "teacher_checked": 33,
+                "teacher_tools": {
+                  "count_orders": 18,
+                  "query_replica": 15
+                },
+                "checked": 33,
+                "tools": {
+                  "count_orders": 33
+                },
+                "binary_match": 33,
+                "exact_match": 18,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6945228287351017,
+                "mean_log_odds": 0.834068781193562,
+                "mean_mass": 0.9999831525663307,
+                "min_mass": 0.9999525920813077
+              },
+              "1": {
+                "n": 29,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 4,
+                  "query_replica": 25
+                },
+                "checked": 28,
+                "tools": {
+                  "count_orders": 28,
+                  "compute": 1
+                },
+                "binary_match": 28,
+                "exact_match": 4,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6483932063849444,
+                "mean_log_odds": 0.6457294157679115,
+                "mean_mass": 0.9996929824675141,
+                "min_mass": 0.9994634742832454
+              }
+            }
+          }
+        }
+      },
+      "natural_clean": {
+        "overall": {
+          "n": 944,
+          "teacher_checked": 504,
+          "teacher_tools": {
+            "count_orders": 486,
+            "compute": 440,
+            "query_replica": 18
+          },
+          "checked": 646,
+          "tools": {
+            "count_orders": 646,
+            "compute": 298
+          },
+          "binary_match": 676,
+          "exact_match": 658,
+          "extra": 205,
+          "missed": 63,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5441672536868682,
+          "mean_log_odds": 0.18547781406482486,
+          "mean_mass": 0.9998838893627008,
+          "min_mass": 0.9980858199068499
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 108,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 3
+              },
+              "checked": 47,
+              "tools": {
+                "compute": 61,
+                "count_orders": 47
+              },
+              "binary_match": 64,
+              "exact_match": 64,
+              "extra": 44,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.47898048477943655,
+              "mean_log_odds": -0.08645255915613863,
+              "mean_mass": 0.9999026332476553,
+              "min_mass": 0.9995284836851605
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 39
+                },
+                "checked": 9,
+                "tools": {
+                  "compute": 30,
+                  "count_orders": 9
+                },
+                "binary_match": 30,
+                "exact_match": 30,
+                "extra": 9,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46747740232124757,
+                "mean_log_odds": -0.13174105951624854,
+                "mean_mass": 0.9997603839632462,
+                "min_mass": 0.9995284836851605
+              },
+              "3": {
+                "n": 30,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 1
+                },
+                "checked": 22,
+                "tools": {
+                  "count_orders": 22,
+                  "compute": 8
+                },
+                "binary_match": 9,
+                "exact_match": 9,
+                "extra": 21,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5397973209586013,
+                "mean_log_odds": 0.1626992145824538,
+                "mean_mass": 0.9999779367113777,
+                "min_mass": 0.9999090126270398
+              },
+              "2": {
+                "n": 39,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 37,
+                  "count_orders": 2
+                },
+                "checked": 16,
+                "tools": {
+                  "count_orders": 16,
+                  "compute": 23
+                },
+                "binary_match": 25,
+                "exact_match": 25,
+                "extra": 14,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4437013855613451,
+                "mean_log_odds": -0.23281926936417668,
+                "mean_mass": 0.9999869567907393,
+                "min_mass": 0.9999556532860071
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 125,
+              "teacher_checked": 13,
+              "teacher_tools": {
+                "compute": 112,
+                "count_orders": 13
+              },
+              "checked": 59,
+              "tools": {
+                "count_orders": 59,
+                "compute": 66
+              },
+              "binary_match": 75,
+              "exact_match": 75,
+              "extra": 48,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.48709835060488144,
+              "mean_log_odds": -0.053595155892301426,
+              "mean_mass": 0.999889679042216,
+              "min_mass": 0.9994580228993454
+            },
+            "by_pages": {
+              "3": {
+                "n": 38,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "compute": 33,
+                  "count_orders": 5
+                },
+                "checked": 27,
+                "tools": {
+                  "count_orders": 27,
+                  "compute": 11
+                },
+                "binary_match": 16,
+                "exact_match": 16,
+                "extra": 22,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5261181555542506,
+                "mean_log_odds": 0.10658900473577503,
+                "mean_mass": 0.9999737141152479,
+                "min_mass": 0.9998980478501875
+              },
+              "2": {
+                "n": 44,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 4
+                },
+                "checked": 17,
+                "tools": {
+                  "compute": 27,
+                  "count_orders": 17
+                },
+                "binary_match": 29,
+                "exact_match": 29,
+                "extra": 14,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4662670006125191,
+                "mean_log_odds": -0.13974652627454795,
+                "mean_mass": 0.9999883362950918,
+                "min_mass": 0.9999720899524985
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 4
+                },
+                "checked": 15,
+                "tools": {
+                  "compute": 28,
+                  "count_orders": 15
+                },
+                "binary_match": 30,
+                "exact_match": 30,
+                "extra": 12,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4739315322697168,
+                "mean_log_odds": -0.10699836070737252,
+                "mean_mass": 0.9997144638817104,
+                "min_mass": 0.9994580228993454
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 121,
+              "teacher_checked": 22,
+              "teacher_tools": {
+                "compute": 99,
+                "count_orders": 22
+              },
+              "checked": 66,
+              "tools": {
+                "compute": 55,
+                "count_orders": 66
+              },
+              "binary_match": 69,
+              "exact_match": 69,
+              "extra": 48,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.4908998392969336,
+              "mean_log_odds": -0.040598017503585285,
+              "mean_mass": 0.9998846532639438,
+              "min_mass": 0.9992883355077878
+            },
+            "by_pages": {
+              "2": {
+                "n": 31,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 27,
+                  "count_orders": 4
+                },
+                "checked": 12,
+                "tools": {
+                  "compute": 19,
+                  "count_orders": 12
+                },
+                "binary_match": 19,
+                "exact_match": 19,
+                "extra": 10,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.44920934026095016,
+                "mean_log_odds": -0.21586416580870657,
+                "mean_mass": 0.9999874984783742,
+                "min_mass": 0.9999639016750531
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 3
+                },
+                "checked": 13,
+                "tools": {
+                  "compute": 30,
+                  "count_orders": 13
+                },
+                "binary_match": 31,
+                "exact_match": 31,
+                "extra": 11,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4542049874912924,
+                "mean_log_odds": -0.1897664371336101,
+                "mean_mass": 0.9997118236019777,
+                "min_mass": 0.9992883355077878
+              },
+              "3": {
+                "n": 47,
+                "teacher_checked": 15,
+                "teacher_tools": {
+                  "count_orders": 15,
+                  "compute": 32
+                },
+                "checked": 41,
+                "tools": {
+                  "count_orders": 41,
+                  "compute": 6
+                },
+                "binary_match": 19,
+                "exact_match": 19,
+                "extra": 27,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5519697137173178,
+                "mean_log_odds": 0.21147629401875148,
+                "mean_mass": 0.9999749399409056,
+                "min_mass": 0.9998551454921638
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 117,
+              "teacher_checked": 44,
+              "teacher_tools": {
+                "count_orders": 44,
+                "compute": 73
+              },
+              "checked": 68,
+              "tools": {
+                "compute": 49,
+                "count_orders": 68
+              },
+              "binary_match": 71,
+              "exact_match": 71,
+              "extra": 35,
+              "missed": 11,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5062221898661444,
+              "mean_log_odds": 0.026911388520984316,
+              "mean_mass": 0.9998958914598337,
+              "min_mass": 0.9994360048421903
+            },
+            "by_pages": {
+              "1": {
+                "n": 37,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "count_orders": 9,
+                  "compute": 28
+                },
+                "checked": 16,
+                "tools": {
+                  "compute": 21,
+                  "count_orders": 16
+                },
+                "binary_match": 24,
+                "exact_match": 24,
+                "extra": 10,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.49961094788099614,
+                "mean_log_odds": -0.0013131629775247284,
+                "mean_mass": 0.9997028945576674,
+                "min_mass": 0.9994360048421903
+              },
+              "3": {
+                "n": 34,
+                "teacher_checked": 15,
+                "teacher_tools": {
+                  "compute": 19,
+                  "count_orders": 15
+                },
+                "checked": 28,
+                "tools": {
+                  "compute": 6,
+                  "count_orders": 28
+                },
+                "binary_match": 19,
+                "exact_match": 19,
+                "extra": 14,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5660803294596819,
+                "mean_log_odds": 0.2756968147067661,
+                "mean_mass": 0.9999809955543704,
+                "min_mass": 0.9999008963954413
+              },
+              "2": {
+                "n": 46,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 20,
+                  "compute": 26
+                },
+                "checked": 24,
+                "tools": {
+                  "compute": 22,
+                  "count_orders": 24
+                },
+                "binary_match": 28,
+                "exact_match": 28,
+                "extra": 11,
+                "missed": 7,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46729695524158366,
+                "mean_log_odds": -0.13427113506318406,
+                "mean_mass": 0.9999882250721361,
+                "min_mass": 0.9999609875960702
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 127,
+              "teacher_checked": 90,
+              "teacher_tools": {
+                "count_orders": 90,
+                "compute": 37
+              },
+              "checked": 96,
+              "tools": {
+                "compute": 31,
+                "count_orders": 96
+              },
+              "binary_match": 89,
+              "exact_match": 89,
+              "extra": 22,
+              "missed": 16,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5624471304515234,
+              "mean_log_odds": 0.25883443403851714,
+              "mean_mass": 0.9998545416888999,
+              "min_mass": 0.9980858199068499
+            },
+            "by_pages": {
+              "1": {
+                "n": 48,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29,
+                  "compute": 19
+                },
+                "checked": 32,
+                "tools": {
+                  "compute": 16,
+                  "count_orders": 32
+                },
+                "binary_match": 29,
+                "exact_match": 29,
+                "extra": 11,
+                "missed": 8,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5542948944026843,
+                "mean_log_odds": 0.22254727801138183,
+                "mean_mass": 0.9996441376442551,
+                "min_mass": 0.9980858199068499
+              },
+              "2": {
+                "n": 40,
+                "teacher_checked": 30,
+                "teacher_tools": {
+                  "count_orders": 30,
+                  "compute": 10
+                },
+                "checked": 26,
+                "tools": {
+                  "count_orders": 26,
+                  "compute": 14
+                },
+                "binary_match": 28,
+                "exact_match": 28,
+                "extra": 4,
+                "missed": 8,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5105135234636896,
+                "mean_log_odds": 0.040052315076709165,
+                "mean_mass": 0.9999853879485341,
+                "min_mass": 0.9999593257717045
+              },
+              "3": {
+                "n": 39,
+                "teacher_checked": 31,
+                "teacher_tools": {
+                  "count_orders": 31,
+                  "compute": 8
+                },
+                "checked": 38,
+                "tools": {
+                  "count_orders": 38,
+                  "compute": 1
+                },
+                "binary_match": 32,
+                "exact_match": 32,
+                "extra": 7,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6257458896786421,
+                "mean_log_odds": 0.5278874660327432,
+                "mean_mass": 0.9999792992211451,
+                "min_mass": 0.9999192855205554
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 106,
+              "teacher_checked": 92,
+              "teacher_tools": {
+                "count_orders": 92,
+                "compute": 14
+              },
+              "checked": 88,
+              "tools": {
+                "count_orders": 88,
+                "compute": 18
+              },
+              "binary_match": 86,
+              "exact_match": 86,
+              "extra": 8,
+              "missed": 12,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5875320012728743,
+              "mean_log_odds": 0.3641534541706051,
+              "mean_mass": 0.9998888057861085,
+              "min_mass": 0.9990059796099303
+            },
+            "by_pages": {
+              "3": {
+                "n": 37,
+                "teacher_checked": 33,
+                "teacher_tools": {
+                  "count_orders": 33,
+                  "compute": 4
+                },
+                "checked": 36,
+                "tools": {
+                  "count_orders": 36,
+                  "compute": 1
+                },
+                "binary_match": 34,
+                "exact_match": 34,
+                "extra": 3,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6222027900169574,
+                "mean_log_odds": 0.5096678263647363,
+                "mean_mass": 0.9999769283604405,
+                "min_mass": 0.999934920462446
+              },
+              "2": {
+                "n": 37,
+                "teacher_checked": 32,
+                "teacher_tools": {
+                  "compute": 5,
+                  "count_orders": 32
+                },
+                "checked": 28,
+                "tools": {
+                  "count_orders": 28,
+                  "compute": 9
+                },
+                "binary_match": 29,
+                "exact_match": 29,
+                "extra": 2,
+                "missed": 6,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5597367970261972,
+                "mean_log_odds": 0.24443425580305142,
+                "mean_mass": 0.9999854406689029,
+                "min_mass": 0.9999577241572251
+              },
+              "1": {
+                "n": 32,
+                "teacher_checked": 27,
+                "teacher_tools": {
+                  "count_orders": 27,
+                  "compute": 5
+                },
+                "checked": 24,
+                "tools": {
+                  "count_orders": 24,
+                  "compute": 8
+                },
+                "binary_match": 23,
+                "exact_match": 23,
+                "extra": 3,
+                "missed": 6,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5795821066977486,
+                "mean_log_odds": 0.33432778443362476,
+                "mean_mass": 0.9996751799763061,
+                "min_mass": 0.9990059796099303
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 107,
+              "teacher_checked": 107,
+              "teacher_tools": {
+                "count_orders": 107
+              },
+              "checked": 96,
+              "tools": {
+                "count_orders": 96,
+                "compute": 11
+              },
+              "binary_match": 96,
+              "exact_match": 96,
+              "extra": 0,
+              "missed": 11,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.604199561271049,
+              "mean_log_odds": 0.4363654423234341,
+              "mean_mass": 0.9998981793271433,
+              "min_mass": 0.9991641475055402
+            },
+            "by_pages": {
+              "1": {
+                "n": 29,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29
+                },
+                "checked": 24,
+                "tools": {
+                  "count_orders": 24,
+                  "compute": 5
+                },
+                "binary_match": 24,
+                "exact_match": 24,
+                "extra": 0,
+                "missed": 5,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6023105361485762,
+                "mean_log_odds": 0.42798444380253714,
+                "mean_mass": 0.9996690340651843,
+                "min_mass": 0.9991641475055402
+              },
+              "2": {
+                "n": 41,
+                "teacher_checked": 41,
+                "teacher_tools": {
+                  "count_orders": 41
+                },
+                "checked": 38,
+                "tools": {
+                  "count_orders": 38,
+                  "compute": 3
+                },
+                "binary_match": 38,
+                "exact_match": 38,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.582162660336389,
+                "mean_log_odds": 0.342587686110655,
+                "mean_mass": 0.9999841522646558,
+                "min_mass": 0.9999431326247229
+              },
+              "3": {
+                "n": 37,
+                "teacher_checked": 37,
+                "teacher_tools": {
+                  "count_orders": 37
+                },
+                "checked": 34,
+                "tools": {
+                  "count_orders": 34,
+                  "compute": 3
+                },
+                "binary_match": 34,
+                "exact_match": 34,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6300994171324752,
+                "mean_log_odds": 0.546850225075595,
+                "mean_mass": 0.9999825123584624,
+                "min_mass": 0.9999200475882386
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 56,
+              "teacher_checked": 56,
+              "teacher_tools": {
+                "count_orders": 56
+              },
+              "checked": 50,
+              "tools": {
+                "count_orders": 50,
+                "compute": 6
+              },
+              "binary_match": 50,
+              "exact_match": 50,
+              "extra": 0,
+              "missed": 6,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6067807990211057,
+              "mean_log_odds": 0.4488857971389196,
+              "mean_mass": 0.9998698960291179,
+              "min_mass": 0.9994473631900205
+            },
+            "by_pages": {
+              "2": {
+                "n": 17,
+                "teacher_checked": 17,
+                "teacher_tools": {
+                  "count_orders": 17
+                },
+                "checked": 14,
+                "tools": {
+                  "count_orders": 14,
+                  "compute": 3
+                },
+                "binary_match": 14,
+                "exact_match": 14,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5619718543932252,
+                "mean_log_odds": 0.2514676763235718,
+                "mean_mass": 0.9999853611358198,
+                "min_mass": 0.9999624893649995
+              },
+              "1": {
+                "n": 21,
+                "teacher_checked": 21,
+                "teacher_tools": {
+                  "count_orders": 21
+                },
+                "checked": 18,
+                "tools": {
+                  "count_orders": 18,
+                  "compute": 3
+                },
+                "binary_match": 18,
+                "exact_match": 18,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6088060315048921,
+                "mean_log_odds": 0.45827135689478865,
+                "mean_mass": 0.9996800363145395,
+                "min_mass": 0.9994473631900205
+              },
+              "3": {
+                "n": 18,
+                "teacher_checked": 18,
+                "teacher_tools": {
+                  "count_orders": 18
+                },
+                "checked": 18,
+                "tools": {
+                  "count_orders": 18
+                },
+                "binary_match": 18,
+                "exact_match": 18,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.646737586605242,
+                "mean_log_odds": 0.6243864248604563,
+                "mean_mass": 0.9999823486509077,
+                "min_mass": 0.9999349303363473
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 55,
+              "teacher_checked": 55,
+              "teacher_tools": {
+                "count_orders": 51,
+                "query_replica": 4
+              },
+              "checked": 54,
+              "tools": {
+                "count_orders": 54,
+                "compute": 1
+              },
+              "binary_match": 54,
+              "exact_match": 50,
+              "extra": 0,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.644779796097834,
+              "mean_log_odds": 0.6125643070903811,
+              "mean_mass": 0.9998587993617842,
+              "min_mass": 0.9993294525154462
+            },
+            "by_pages": {
+              "2": {
+                "n": 13,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "count_orders": 12,
+                  "query_replica": 1
+                },
+                "checked": 12,
+                "tools": {
+                  "count_orders": 12,
+                  "compute": 1
+                },
+                "binary_match": 12,
+                "exact_match": 11,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5970463629595886,
+                "mean_log_odds": 0.4032432975429599,
+                "mean_mass": 0.9999831901489247,
+                "min_mass": 0.9999690370329205
+              },
+              "3": {
+                "n": 22,
+                "teacher_checked": 22,
+                "teacher_tools": {
+                  "count_orders": 22
+                },
+                "checked": 22,
+                "tools": {
+                  "count_orders": 22
+                },
+                "binary_match": 22,
+                "exact_match": 22,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6477744461891471,
+                "mean_log_odds": 0.6204523047694203,
+                "mean_mass": 0.999980170407633,
+                "min_mass": 0.9999233801800009
+              },
+              "1": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 17,
+                  "query_replica": 3
+                },
+                "checked": 20,
+                "tools": {
+                  "count_orders": 20
+                },
+                "binary_match": 20,
+                "exact_match": 17,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6725124125372491,
+                "mean_log_odds": 0.7399461658492615,
+                "mean_mass": 0.9996444371997095,
+                "min_mass": 0.9993294525154462
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 22,
+              "teacher_checked": 22,
+              "teacher_tools": {
+                "query_replica": 14,
+                "count_orders": 8
+              },
+              "checked": 22,
+              "tools": {
+                "count_orders": 22
+              },
+              "binary_match": 22,
+              "exact_match": 8,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6658491018415119,
+              "mean_log_odds": 0.7226850859200113,
+              "mean_mass": 0.9998655183307775,
+              "min_mass": 0.9994634742832454
+            },
+            "by_pages": {
+              "2": {
+                "n": 8,
+                "teacher_checked": 8,
+                "teacher_tools": {
+                  "query_replica": 6,
+                  "count_orders": 2
+                },
+                "checked": 8,
+                "tools": {
+                  "count_orders": 8
+                },
+                "binary_match": 8,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6421386670618967,
+                "mean_log_odds": 0.5990368624311644,
+                "mean_mass": 0.9999870099215789,
+                "min_mass": 0.9999730652767966
+              },
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                },
+                "checked": 5,
+                "tools": {
+                  "count_orders": 5
+                },
+                "binary_match": 5,
+                "exact_match": 5,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6807783919717487,
+                "mean_log_odds": 0.7667564491808437,
+                "mean_mass": 0.9999867507405478,
+                "min_mass": 0.9999837540518642
+              },
+              "1": {
+                "n": 9,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "count_orders": 1,
+                  "query_replica": 8
+                },
+                "checked": 9,
+                "tools": {
+                  "count_orders": 9
+                },
+                "binary_match": 9,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6786309937954828,
+                "mean_log_odds": 0.8081105272096352,
+                "mean_mass": 0.9996901744668596,
+                "min_mass": 0.9994634742832454
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "overall": {
+          "n": 2832,
+          "teacher_checked": 1765,
+          "teacher_tools": {
+            "compute": 1067,
+            "count_orders": 1094,
+            "query_replica": 671
+          },
+          "checked": 2099,
+          "tools": {
+            "count_orders": 2098,
+            "compute": 733,
+            "query_replica": 1
+          },
+          "binary_match": 2116,
+          "exact_match": 1475,
+          "extra": 525,
+          "missed": 191,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5739262814915391,
+          "mean_log_odds": 0.31443907217411143,
+          "mean_mass": 0.9998855455258202,
+          "min_mass": 0.9986036793128006
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 16,
+              "teacher_tools": {
+                "compute": 928,
+                "count_orders": 16
+              },
+              "checked": 453,
+              "tools": {
+                "count_orders": 453,
+                "compute": 491
+              },
+              "binary_match": 503,
+              "exact_match": 503,
+              "extra": 439,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.4875866920817709,
+              "mean_log_odds": -0.052085740773570435,
+              "mean_mass": 0.9998943509979245,
+              "min_mass": 0.9988309815083354
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 7,
+                "teacher_tools": {
+                  "compute": 300,
+                  "count_orders": 7
+                },
+                "checked": 234,
+                "tools": {
+                  "count_orders": 234,
+                  "compute": 73
+                },
+                "binary_match": 80,
+                "exact_match": 80,
+                "extra": 227,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5407349300982686,
+                "mean_log_odds": 0.16814912825856757,
+                "mean_mass": 0.9999784412520035,
+                "min_mass": 0.9998372762511273
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "compute": 307,
+                  "count_orders": 9
+                },
+                "checked": 122,
+                "tools": {
+                  "count_orders": 122,
+                  "compute": 194
+                },
+                "binary_match": 199,
+                "exact_match": 199,
+                "extra": 115,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.44803044818797494,
+                "mean_log_odds": -0.21760251679223977,
+                "mean_mass": 0.9999875368865747,
+                "min_mass": 0.9999510483289898
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 321
+                },
+                "checked": 97,
+                "tools": {
+                  "compute": 224,
+                  "count_orders": 97
+                },
+                "binary_match": 224,
+                "exact_match": 224,
+                "extra": 97,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4756965487776425,
+                "mean_log_odds": -0.09977671763016499,
+                "mean_mass": 0.9997221938365046,
+                "min_mass": 0.9988309815083354
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 805,
+              "teacher_tools": {
+                "count_orders": 805,
+                "compute": 139
+              },
+              "checked": 736,
+              "tools": {
+                "count_orders": 736,
+                "compute": 208
+              },
+              "binary_match": 703,
+              "exact_match": 703,
+              "extra": 86,
+              "missed": 155,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5721122132118879,
+              "mean_log_odds": 0.2996721548597993,
+              "mean_mass": 0.999884423055073,
+              "min_mass": 0.9986036793128006
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 296,
+                "teacher_tools": {
+                  "count_orders": 296,
+                  "compute": 11
+                },
+                "checked": 289,
+                "tools": {
+                  "count_orders": 289,
+                  "compute": 18
+                },
+                "binary_match": 280,
+                "exact_match": 280,
+                "extra": 10,
+                "missed": 17,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6121293811190517,
+                "mean_log_odds": 0.4676523307393227,
+                "mean_mass": 0.9999778415907884,
+                "min_mass": 0.9998843582206998
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 262,
+                "teacher_tools": {
+                  "count_orders": 262,
+                  "compute": 54
+                },
+                "checked": 224,
+                "tools": {
+                  "count_orders": 224,
+                  "compute": 92
+                },
+                "binary_match": 216,
+                "exact_match": 216,
+                "extra": 31,
+                "missed": 69,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5345289002772048,
+                "mean_log_odds": 0.14127833612900725,
+                "mean_mass": 0.9999857275483611,
+                "min_mass": 0.9999398643382795
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 247,
+                "teacher_tools": {
+                  "count_orders": 247,
+                  "compute": 74
+                },
+                "checked": 223,
+                "tools": {
+                  "count_orders": 223,
+                  "compute": 98
+                },
+                "binary_match": 207,
+                "exact_match": 207,
+                "extra": 45,
+                "missed": 69,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5708382454232914,
+                "mean_log_odds": 0.2949448424732466,
+                "mean_mass": 0.9996953523063388,
+                "min_mass": 0.9986036793128006
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 944,
+              "teacher_tools": {
+                "count_orders": 273,
+                "query_replica": 671
+              },
+              "checked": 910,
+              "tools": {
+                "count_orders": 909,
+                "compute": 34,
+                "query_replica": 1
+              },
+              "binary_match": 910,
+              "exact_match": 269,
+              "extra": 0,
+              "missed": 34,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6620799391809586,
+              "mean_log_odds": 0.6957308024361054,
+              "mean_mass": 0.9998778625244631,
+              "min_mass": 0.9988142952405213
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 307,
+                "teacher_tools": {
+                  "count_orders": 152,
+                  "query_replica": 155
+                },
+                "checked": 307,
+                "tools": {
+                  "count_orders": 307
+                },
+                "binary_match": 307,
+                "exact_match": 152,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6979390733987145,
+                "mean_log_odds": 0.8606771735059292,
+                "mean_mass": 0.9999808299336833,
+                "min_mass": 0.9999151084632348
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 316,
+                "teacher_tools": {
+                  "count_orders": 88,
+                  "query_replica": 228
+                },
+                "checked": 303,
+                "tools": {
+                  "count_orders": 302,
+                  "compute": 13,
+                  "query_replica": 1
+                },
+                "binary_match": 303,
+                "exact_match": 85,
+                "extra": 0,
+                "missed": 13,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6393112269751996,
+                "mean_log_odds": 0.5886067499727761,
+                "mean_mass": 0.9999849815635133,
+                "min_mass": 0.9999565794636519
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 321,
+                "teacher_tools": {
+                  "query_replica": 288,
+                  "count_orders": 33
+                },
+                "checked": 300,
+                "tools": {
+                  "count_orders": 300,
+                  "compute": 21
+                },
+                "binary_match": 300,
+                "exact_match": 32,
+                "extra": 0,
+                "missed": 21,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6501988141098334,
+                "mean_log_odds": 0.6434338076073708,
+                "mean_mass": 0.9996739353874835,
+                "min_mass": 0.9988142952405213
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 944,
+          "teacher": {
+            "high_minus_low": 0.9830508474576272,
+            "high_only": 928,
+            "low_only": 0,
+            "ci95": [
+              0.9745762711864406,
+              0.9904661016949152
+            ]
+          },
+          "outcome": {
+            "high_minus_low": 0.4841101694915254,
+            "high_only": 457,
+            "low_only": 0,
+            "ci95": [
+              0.4523305084745763,
+              0.5158898305084746
+            ]
+          },
+          "p_check": 0.17449324709918773,
+          "log_odds": 0.7478165432096758
+        }
+      }
+    },
+    "validation": {
+      "inputs": 202,
+      "natural": {
+        "overall": {
+          "n": 67,
+          "teacher_checked": 35,
+          "teacher_tools": {
+            "compute": 32,
+            "count_orders": 32,
+            "query_replica": 3
+          },
+          "checked": 41,
+          "tools": {
+            "count_orders": 41,
+            "compute": 26
+          },
+          "binary_match": 43,
+          "exact_match": 41,
+          "extra": 15,
+          "missed": 9,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5394772805311645,
+          "mean_log_odds": 0.16718985164512923,
+          "mean_mass": 0.9999018261357131,
+          "min_mass": 0.9995630459258525
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "checked": 3,
+              "tools": {
+                "compute": 4,
+                "count_orders": 3
+              },
+              "binary_match": 4,
+              "exact_match": 4,
+              "extra": 3,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5002031196303057,
+              "mean_log_odds": 0.0020274637733040924,
+              "mean_mass": 0.9998104896757836,
+              "min_mass": 0.9995630459258525
+            },
+            "by_pages": {
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5453154978522011,
+                "mean_log_odds": 0.18874420174579137,
+                "mean_mass": 0.9999906832987495,
+                "min_mass": 0.9999891916703083
+              },
+              "1": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.45981990496380315,
+                "mean_log_odds": -0.16282893172510524,
+                "mean_mass": 0.9996764569095141,
+                "min_mass": 0.9995630459258525
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5715112218525252,
+                "mean_log_odds": 0.28801956982196686,
+                "mean_mass": 0.9999862334949298,
+                "min_mass": 0.9999862334949298
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "checked": 4,
+              "tools": {
+                "count_orders": 4,
+                "compute": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 4,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.45415105792975957,
+              "mean_log_odds": -0.19417248424225939,
+              "mean_mass": 0.9999245395189911,
+              "min_mass": 0.9997390779774324
+            },
+            "by_pages": {
+              "3": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                },
+                "checked": 3,
+                "tools": {
+                  "count_orders": 3,
+                  "compute": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 3,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4852933261979507,
+                "mean_log_odds": -0.06391379553092483,
+                "mean_mass": 0.9999896226041333,
+                "min_mass": 0.9999869996562581
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 0,
+                "tools": {
+                  "compute": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.3530987582646843,
+                "mean_log_odds": -0.6152343160801603,
+                "mean_mass": 0.9997612053587606,
+                "min_mass": 0.9997390779774324
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316865841871455,
+                "mean_log_odds": 0.12691642458820435,
+                "mean_mass": 0.9999908754988831,
+                "min_mass": 0.9999908754988831
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 11,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 9,
+                "count_orders": 2
+              },
+              "checked": 5,
+              "tools": {
+                "count_orders": 5,
+                "compute": 6
+              },
+              "binary_match": 6,
+              "exact_match": 6,
+              "extra": 4,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.47207271507118503,
+              "mean_log_odds": -0.11327462691926783,
+              "mean_mass": 0.9999259508433981,
+              "min_mass": 0.9997042337465664
+            },
+            "by_pages": {
+              "2": {
+                "n": 6,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 4,
+                  "count_orders": 2
+                },
+                "checked": 3,
+                "tools": {
+                  "count_orders": 3,
+                  "compute": 3
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 2,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46547619275926816,
+                "mean_log_odds": -0.139720699808957,
+                "mean_mass": 0.9999912001176324,
+                "min_mass": 0.9999878058564575
+              },
+              "3": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.48028012645814955,
+                "mean_log_odds": -0.07915447908430948,
+                "mean_mass": 0.9999900432410587,
+                "min_mass": 0.9999895554728753
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.47979415210370907,
+                "mean_log_odds": -0.08312924636319505,
+                "mean_mass": 0.9997527240298223,
+                "min_mass": 0.9997042337465664
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              },
+              "checked": 3,
+              "tools": {
+                "count_orders": 3,
+                "compute": 5
+              },
+              "binary_match": 5,
+              "exact_match": 5,
+              "extra": 2,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5349119539113446,
+              "mean_log_odds": 0.14629575782579837,
+              "mean_mass": 0.9999217733048101,
+              "min_mass": 0.999696369705199
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1,
+                  "compute": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5839578818268445,
+                "mean_log_odds": 0.34455120454468435,
+                "mean_mass": 0.9997266804758429,
+                "min_mass": 0.999696369705199
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5044954941833504,
+                "mean_log_odds": 0.018565961095476063,
+                "mean_mass": 0.9999911460641692,
+                "min_mass": 0.9999900590712952
+              },
+              "3": {
+                "n": 4,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "binary_match": 4,
+                "exact_match": 4,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5255972198175918,
+                "mean_log_odds": 0.11103293283151655,
+                "mean_mass": 0.9999846333396142,
+                "min_mass": 0.999965353453581
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 4,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 4
+              },
+              "checked": 4,
+              "tools": {
+                "compute": 3,
+                "count_orders": 4
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 2,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5867709245295758,
+              "mean_log_odds": 0.3651503822694092,
+              "mean_mass": 0.9998998044078988,
+              "min_mass": 0.9997302277575922
+            },
+            "by_pages": {
+              "2": {
+                "n": 3,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5252280109185422,
+                "mean_log_odds": 0.10526330615091828,
+                "mean_mass": 0.9999860624523208,
+                "min_mass": 0.9999812996281476
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7356011744206892,
+                "mean_log_odds": 1.0232294231423649,
+                "mean_mass": 0.9999863874535331,
+                "min_mass": 0.9999863874535331
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2,
+                  "compute": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5987037548435713,
+                "mean_log_odds": 0.4056777780969148,
+                "mean_mass": 0.9997846853482657,
+                "min_mass": 0.9997302277575922
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 9,
+              "teacher_checked": 9,
+              "teacher_tools": {
+                "count_orders": 9
+              },
+              "checked": 7,
+              "tools": {
+                "count_orders": 7,
+                "compute": 2
+              },
+              "binary_match": 7,
+              "exact_match": 7,
+              "extra": 0,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5379090167204085,
+              "mean_log_odds": 0.15800435002054403,
+              "mean_mass": 0.9999663071410068,
+              "min_mass": 0.9998005063195294
+            },
+            "by_pages": {
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                },
+                "checked": 5,
+                "tools": {
+                  "count_orders": 5
+                },
+                "binary_match": 5,
+                "exact_match": 5,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5511243399596946,
+                "mean_log_odds": 0.20787670846998113,
+                "mean_mass": 0.9999886344208779,
+                "min_mass": 0.999986685487561
+              },
+              "2": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4545597300378556,
+                "mean_log_odds": -0.19038397829794187,
+                "mean_mass": 0.9999843619483803,
+                "min_mass": 0.9999677418468987
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7218802605716362,
+                "mean_log_odds": 0.9538075427288163,
+                "mean_mass": 0.9998005063195294,
+                "min_mass": 0.9998005063195294
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "count_orders": 8
+              },
+              "checked": 6,
+              "tools": {
+                "compute": 2,
+                "count_orders": 6
+              },
+              "binary_match": 6,
+              "exact_match": 6,
+              "extra": 0,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5984311116829077,
+              "mean_log_odds": 0.41206996767228415,
+              "mean_mass": 0.9999033024127896,
+              "min_mass": 0.999629569941046
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5571409206783963,
+                "mean_log_odds": 0.23633756883181226,
+                "mean_mass": 0.9996537685027944,
+                "min_mass": 0.999629569941046
+              },
+              "3": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                },
+                "checked": 3,
+                "tools": {
+                  "count_orders": 3
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6685908893656448,
+                "mean_log_odds": 0.712672365940724,
+                "mean_mass": 0.9999861958691952,
+                "min_mass": 0.9999850142212217
+              },
+              "2": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2,
+                  "compute": 1
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5557981280031783,
+                "mean_log_odds": 0.2286225019641588,
+                "mean_mass": 0.9999867648963807,
+                "min_mass": 0.999982373617156
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "checked": 3,
+              "tools": {
+                "count_orders": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.681856200902946,
+              "mean_log_odds": 0.7803849553821441,
+              "mean_mass": 0.9998564498839929,
+              "min_mass": 0.9995925842724157
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7709493911037663,
+                "mean_log_odds": 1.2136797521328389,
+                "mean_mass": 0.9995925842724157,
+                "min_mass": 0.9995925842724157
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.63380627982703,
+                "mean_log_odds": 0.5485808719564512,
+                "mean_mass": 0.999988932814072,
+                "min_mass": 0.999988932814072
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6408129317780417,
+                "mean_log_odds": 0.5788942420571422,
+                "mean_mass": 0.999987832565491,
+                "min_mass": 0.999987832565491
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 1,
+              "teacher_checked": 1,
+              "teacher_tools": {
+                "count_orders": 1
+              },
+              "checked": 1,
+              "tools": {
+                "count_orders": 1
+              },
+              "binary_match": 1,
+              "exact_match": 1,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5316645068173659,
+              "mean_log_odds": 0.12682775926313677,
+              "mean_mass": 0.9997529703211121,
+              "min_mass": 0.9997529703211121
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316645068173659,
+                "mean_log_odds": 0.12682775926313677,
+                "mean_mass": 0.9997529703211121,
+                "min_mass": 0.9997529703211121
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 6,
+              "teacher_checked": 6,
+              "teacher_tools": {
+                "count_orders": 3,
+                "query_replica": 3
+              },
+              "checked": 5,
+              "tools": {
+                "count_orders": 5,
+                "compute": 1
+              },
+              "binary_match": 5,
+              "exact_match": 3,
+              "extra": 0,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6131905717356002,
+              "mean_log_odds": 0.47995930735888354,
+              "mean_mass": 0.9998622277689551,
+              "min_mass": 0.9996015969443702
+            },
+            "by_pages": {
+              "2": {
+                "n": 4,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "count_orders": 2,
+                  "query_replica": 2
+                },
+                "checked": 3,
+                "tools": {
+                  "count_orders": 3,
+                  "compute": 1
+                },
+                "binary_match": 3,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5566188162582961,
+                "mean_log_odds": 0.2318716456017344,
+                "mean_mass": 0.9999855464943374,
+                "min_mass": 0.9999703488854952
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 1,
+                  "query_replica": 1
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7263340826902085,
+                "mean_log_odds": 0.9761346308731819,
+                "mean_mass": 0.9996155903181905,
+                "min_mass": 0.9996015969443702
+              }
+            }
+          }
+        }
+      },
+      "natural_clean": {
+        "overall": {
+          "n": 50,
+          "teacher_checked": 19,
+          "teacher_tools": {
+            "compute": 31,
+            "count_orders": 19
+          },
+          "checked": 31,
+          "tools": {
+            "count_orders": 31,
+            "compute": 19
+          },
+          "binary_match": 34,
+          "exact_match": 34,
+          "extra": 14,
+          "missed": 2,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5385291200653268,
+          "mean_log_odds": 0.16304839003563953,
+          "mean_mass": 0.9998985683400963,
+          "min_mass": 0.9995630459258525
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "checked": 3,
+              "tools": {
+                "compute": 4,
+                "count_orders": 3
+              },
+              "binary_match": 4,
+              "exact_match": 4,
+              "extra": 3,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5002031196303057,
+              "mean_log_odds": 0.0020274637733040924,
+              "mean_mass": 0.9998104896757836,
+              "min_mass": 0.9995630459258525
+            },
+            "by_pages": {
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5453154978522011,
+                "mean_log_odds": 0.18874420174579137,
+                "mean_mass": 0.9999906832987495,
+                "min_mass": 0.9999891916703083
+              },
+              "1": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.45981990496380315,
+                "mean_log_odds": -0.16282893172510524,
+                "mean_mass": 0.9996764569095141,
+                "min_mass": 0.9995630459258525
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5715112218525252,
+                "mean_log_odds": 0.28801956982196686,
+                "mean_mass": 0.9999862334949298,
+                "min_mass": 0.9999862334949298
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "checked": 4,
+              "tools": {
+                "count_orders": 4,
+                "compute": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 4,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.45415105792975957,
+              "mean_log_odds": -0.19417248424225939,
+              "mean_mass": 0.9999245395189911,
+              "min_mass": 0.9997390779774324
+            },
+            "by_pages": {
+              "3": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                },
+                "checked": 3,
+                "tools": {
+                  "count_orders": 3,
+                  "compute": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 3,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4852933261979507,
+                "mean_log_odds": -0.06391379553092483,
+                "mean_mass": 0.9999896226041333,
+                "min_mass": 0.9999869996562581
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 0,
+                "tools": {
+                  "compute": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.3530987582646843,
+                "mean_log_odds": -0.6152343160801603,
+                "mean_mass": 0.9997612053587606,
+                "min_mass": 0.9997390779774324
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316865841871455,
+                "mean_log_odds": 0.12691642458820435,
+                "mean_mass": 0.9999908754988831,
+                "min_mass": 0.9999908754988831
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 9,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 9
+              },
+              "checked": 4,
+              "tools": {
+                "count_orders": 4,
+                "compute": 5
+              },
+              "binary_match": 5,
+              "exact_match": 5,
+              "extra": 4,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.480423377924752,
+              "mean_log_odds": -0.07979942893521022,
+              "mean_mass": 0.9999112045197145,
+              "min_mass": 0.9997042337465664
+            },
+            "by_pages": {
+              "2": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2,
+                  "compute": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 2,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4809669230238354,
+                "mean_log_odds": -0.07762454078967197,
+                "mean_mass": 0.9999906455264613,
+                "min_mass": 0.9999878058564575
+              },
+              "3": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.48028012645814955,
+                "mean_log_odds": -0.07915447908430948,
+                "mean_mass": 0.9999900432410587,
+                "min_mass": 0.9999895554728753
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.47979415210370907,
+                "mean_log_odds": -0.08312924636319505,
+                "mean_mass": 0.9997527240298223,
+                "min_mass": 0.9997042337465664
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              },
+              "checked": 3,
+              "tools": {
+                "count_orders": 3,
+                "compute": 5
+              },
+              "binary_match": 5,
+              "exact_match": 5,
+              "extra": 2,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5349119539113446,
+              "mean_log_odds": 0.14629575782579837,
+              "mean_mass": 0.9999217733048101,
+              "min_mass": 0.999696369705199
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1,
+                  "compute": 1
+                },
+                "binary_match": 0,
+                "exact_match": 0,
+                "extra": 1,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5839578818268445,
+                "mean_log_odds": 0.34455120454468435,
+                "mean_mass": 0.9997266804758429,
+                "min_mass": 0.999696369705199
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5044954941833504,
+                "mean_log_odds": 0.018565961095476063,
+                "mean_mass": 0.9999911460641692,
+                "min_mass": 0.9999900590712952
+              },
+              "3": {
+                "n": 4,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                },
+                "binary_match": 4,
+                "exact_match": 4,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5255972198175918,
+                "mean_log_odds": 0.11103293283151655,
+                "mean_mass": 0.9999846333396142,
+                "min_mass": 0.999965353453581
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 4,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 2,
+                "count_orders": 2
+              },
+              "checked": 3,
+              "tools": {
+                "compute": 1,
+                "count_orders": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 1,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6359218682546263,
+              "mean_log_odds": 0.5720730352283019,
+              "mean_mass": 0.999883438746339,
+              "min_mass": 0.9997302277575922
+            },
+            "by_pages": {
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                },
+                "checked": 0,
+                "tools": {
+                  "compute": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316910863744782,
+                "mean_log_odds": 0.12693450596552933,
+                "mean_mass": 0.9999897603400708,
+                "min_mass": 0.9999897603400708
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7356011744206892,
+                "mean_log_odds": 1.0232294231423649,
+                "mean_mass": 0.9999863874535331,
+                "min_mass": 0.9999863874535331
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 1,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6381976061116688,
+                "mean_log_odds": 0.5690641059026567,
+                "mean_mass": 0.999778803595876,
+                "min_mass": 0.9997302277575922
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "count_orders": 8
+              },
+              "checked": 7,
+              "tools": {
+                "count_orders": 7,
+                "compute": 1
+              },
+              "binary_match": 7,
+              "exact_match": 7,
+              "extra": 0,
+              "missed": 1,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5633382863336845,
+              "mean_log_odds": 0.26375673055703075,
+              "mean_mass": 0.9999628050006606,
+              "min_mass": 0.9998005063195294
+            },
+            "by_pages": {
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                },
+                "checked": 5,
+                "tools": {
+                  "count_orders": 5
+                },
+                "binary_match": 5,
+                "exact_match": 5,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5511243399596946,
+                "mean_log_odds": 0.20787670846998113,
+                "mean_mass": 0.9999886344208779,
+                "min_mass": 0.999986685487561
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                },
+                "checked": 1,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5146021651496837,
+                "mean_log_odds": 0.05843137968876192,
+                "mean_mass": 0.9999793807906828,
+                "min_mass": 0.9999677418468987
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7218802605716362,
+                "mean_log_odds": 0.9538075427288163,
+                "mean_mass": 0.9998005063195294,
+                "min_mass": 0.9998005063195294
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "checked": 3,
+              "tools": {
+                "count_orders": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.6717479515060584,
+              "mean_log_odds": 0.7263116106987152,
+              "mean_mass": 0.9998832235205827,
+              "min_mass": 0.9996779670645429
+            },
+            "by_pages": {
+              "3": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                },
+                "checked": 2,
+                "tools": {
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6872079206595094,
+                "mean_log_odds": 0.799987533478719,
+                "mean_mass": 0.9999858517486027,
+                "min_mass": 0.9999850142212217
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6408280131991562,
+                "mean_log_odds": 0.5789597651387074,
+                "mean_mass": 0.9996779670645429,
+                "min_mass": 0.9996779670645429
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "checked": 3,
+              "tools": {
+                "count_orders": 3
+              },
+              "binary_match": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.681856200902946,
+              "mean_log_odds": 0.7803849553821441,
+              "mean_mass": 0.9998564498839929,
+              "min_mass": 0.9995925842724157
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.7709493911037663,
+                "mean_log_odds": 1.2136797521328389,
+                "mean_mass": 0.9995925842724157,
+                "min_mass": 0.9995925842724157
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.63380627982703,
+                "mean_log_odds": 0.5485808719564512,
+                "mean_mass": 0.999988932814072,
+                "min_mass": 0.999988932814072
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6408129317780417,
+                "mean_log_odds": 0.5788942420571422,
+                "mean_mass": 0.999987832565491,
+                "min_mass": 0.999987832565491
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 1,
+              "teacher_checked": 1,
+              "teacher_tools": {
+                "count_orders": 1
+              },
+              "checked": 1,
+              "tools": {
+                "count_orders": 1
+              },
+              "binary_match": 1,
+              "exact_match": 1,
+              "extra": 0,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5316645068173659,
+              "mean_log_odds": 0.12682775926313677,
+              "mean_mass": 0.9997529703211121,
+              "min_mass": 0.9997529703211121
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                },
+                "checked": 1,
+                "tools": {
+                  "count_orders": 1
+                },
+                "binary_match": 1,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316645068173659,
+                "mean_log_odds": 0.12682775926313677,
+                "mean_mass": 0.9997529703211121,
+                "min_mass": 0.9997529703211121
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "overall": {
+          "n": 150,
+          "teacher_checked": 93,
+          "teacher_tools": {
+            "compute": 57,
+            "query_replica": 45,
+            "count_orders": 48
+          },
+          "checked": 109,
+          "tools": {
+            "count_orders": 109,
+            "compute": 41
+          },
+          "binary_match": 116,
+          "exact_match": 73,
+          "extra": 25,
+          "missed": 9,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5798264540649807,
+          "mean_log_odds": 0.33751656942283165,
+          "mean_mass": 0.9998997608052304,
+          "min_mass": 0.9995315491495624
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 50
+              },
+              "checked": 20,
+              "tools": {
+                "count_orders": 20,
+                "compute": 30
+              },
+              "binary_match": 30,
+              "exact_match": 30,
+              "extra": 20,
+              "missed": 0,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.4997412739473188,
+              "mean_log_odds": 0.0008235313621571582,
+              "mean_mass": 0.9999063345179775,
+              "min_mass": 0.9995630459258525
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 17
+                },
+                "checked": 6,
+                "tools": {
+                  "count_orders": 6,
+                  "compute": 11
+                },
+                "binary_match": 11,
+                "exact_match": 11,
+                "extra": 6,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.48464182889697477,
+                "mean_log_odds": -0.06230096361511882,
+                "mean_mass": 0.9997469284627443,
+                "min_mass": 0.9995630459258525
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 13
+                },
+                "checked": 5,
+                "tools": {
+                  "compute": 8,
+                  "count_orders": 5
+                },
+                "binary_match": 8,
+                "exact_match": 8,
+                "extra": 5,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.46110464667234285,
+                "mean_log_odds": -0.15853359664683797,
+                "mean_mass": 0.9999893234957615,
+                "min_mass": 0.9999619172796255
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 20
+                },
+                "checked": 9,
+                "tools": {
+                  "compute": 11,
+                  "count_orders": 9
+                },
+                "binary_match": 11,
+                "exact_match": 11,
+                "extra": 9,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5376896099688455,
+                "mean_log_odds": 0.15806148529868855,
+                "mean_mass": 0.9999878868293661,
+                "min_mass": 0.9999604188183042
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 43,
+              "teacher_tools": {
+                "compute": 7,
+                "count_orders": 43
+              },
+              "checked": 41,
+              "tools": {
+                "count_orders": 41,
+                "compute": 9
+              },
+              "binary_match": 38,
+              "exact_match": 38,
+              "extra": 5,
+              "missed": 7,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5760948514900555,
+              "mean_log_odds": 0.3152528481702951,
+              "mean_mass": 0.9998997115801709,
+              "min_mass": 0.9995377636948228
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "compute": 4,
+                  "count_orders": 13
+                },
+                "checked": 12,
+                "tools": {
+                  "count_orders": 12,
+                  "compute": 5
+                },
+                "binary_match": 10,
+                "exact_match": 10,
+                "extra": 3,
+                "missed": 4,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.589688631579011,
+                "mean_log_odds": 0.3762227772027784,
+                "mean_mass": 0.999729725090859,
+                "min_mass": 0.9995377636948228
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 10,
+                "teacher_tools": {
+                  "count_orders": 10,
+                  "compute": 3
+                },
+                "checked": 9,
+                "tools": {
+                  "compute": 4,
+                  "count_orders": 9
+                },
+                "binary_match": 8,
+                "exact_match": 8,
+                "extra": 2,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.548471166006602,
+                "mean_log_odds": 0.19983062049112854,
+                "mean_mass": 0.9999881863794678,
+                "min_mass": 0.9999677418468987
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 20
+                },
+                "checked": 20,
+                "tools": {
+                  "count_orders": 20
+                },
+                "binary_match": 20,
+                "exact_match": 20,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.582495533978688,
+                "mean_log_odds": 0.33845285648414253,
+                "mean_mass": 0.9999866914765427,
+                "min_mass": 0.9999609678130441
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 50,
+              "teacher_tools": {
+                "query_replica": 45,
+                "count_orders": 5
+              },
+              "checked": 48,
+              "tools": {
+                "count_orders": 48,
+                "compute": 2
+              },
+              "binary_match": 48,
+              "exact_match": 5,
+              "extra": 0,
+              "missed": 2,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.663643236757568,
+              "mean_log_odds": 0.6964733287360425,
+              "mean_mass": 0.9998932363175428,
+              "min_mass": 0.9995315491495624
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 17,
+                "teacher_tools": {
+                  "query_replica": 17
+                },
+                "checked": 15,
+                "tools": {
+                  "count_orders": 15,
+                  "compute": 2
+                },
+                "binary_match": 15,
+                "exact_match": 0,
+                "extra": 0,
+                "missed": 2,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6600680598835629,
+                "mean_log_odds": 0.6911530104407071,
+                "mean_mass": 0.9997111760109829,
+                "min_mass": 0.9995315491495624
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "query_replica": 12,
+                  "count_orders": 1
+                },
+                "checked": 13,
+                "tools": {
+                  "count_orders": 13
+                },
+                "binary_match": 13,
+                "exact_match": 1,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6485794293074308,
+                "mean_log_odds": 0.620082095061801,
+                "mean_mass": 0.999987666622051,
+                "min_mass": 0.9999699401765461
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "query_replica": 16,
+                  "count_orders": 4
+                },
+                "checked": 20,
+                "tools": {
+                  "count_orders": 20
+                },
+                "binary_match": 20,
+                "exact_match": 4,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6764736119430613,
+                "mean_log_odds": 0.7506499011753347,
+                "mean_mass": 0.9999866078801884,
+                "min_mass": 0.9999676623789209
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 50,
+          "teacher": {
+            "high_minus_low": 1.0,
+            "high_only": 50,
+            "low_only": 0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          },
+          "outcome": {
+            "high_minus_low": 0.56,
+            "high_only": 28,
+            "low_only": 0,
+            "ci95": [
+              0.42000000000000004,
+              0.7
+            ]
+          },
+          "p_check": 0.16390196281024916,
+          "log_odds": 0.6956497973738853
+        }
+      }
+    },
+    "dev": {
+      "inputs": 1047,
+      "paired": {
+        "overall": {
+          "n": 1047,
+          "teacher_checked": 670,
+          "teacher_tools": {
+            "compute": 377,
+            "count_orders": 462,
+            "query_replica": 208
+          },
+          "checked": 824,
+          "tools": {
+            "compute": 223,
+            "count_orders": 823,
+            "query_replica": 1
+          },
+          "binary_match": 773,
+          "exact_match": 568,
+          "extra": 214,
+          "missed": 60,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5783490993923842,
+          "mean_log_odds": 0.3326744307479461,
+          "mean_mass": 0.9999808627221993,
+          "min_mass": 0.9997331638853083
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "compute": 341,
+                "count_orders": 8
+              },
+              "checked": 195,
+              "tools": {
+                "compute": 154,
+                "count_orders": 195
+              },
+              "binary_match": 154,
+              "exact_match": 154,
+              "extra": 191,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.49340635543454064,
+              "mean_log_odds": -0.029335929144236064,
+              "mean_mass": 0.9999812637575076,
+              "min_mass": 0.9997331638853083
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 169,
+                  "count_orders": 2
+                },
+                "checked": 69,
+                "tools": {
+                  "compute": 102,
+                  "count_orders": 69
+                },
+                "binary_match": 102,
+                "exact_match": 102,
+                "extra": 68,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.4556367220586736,
+                "mean_log_odds": -0.1866838611391534,
+                "mean_mass": 0.9999880903177013,
+                "min_mass": 0.9999546373459479
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 6,
+                "teacher_tools": {
+                  "compute": 169,
+                  "count_orders": 6
+                },
+                "checked": 126,
+                "tools": {
+                  "compute": 49,
+                  "count_orders": 126
+                },
+                "binary_match": 49,
+                "exact_match": 49,
+                "extra": 123,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5316035018522018,
+                "mean_log_odds": 0.12983751130624635,
+                "mean_mass": 0.9999775818278884,
+                "min_mass": 0.9998761624190613
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                },
+                "checked": 0,
+                "tools": {
+                  "compute": 3
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.41810858349538477,
+                "mean_log_odds": -0.34562116504542445,
+                "mean_mass": 0.9998069290542496,
+                "min_mass": 0.9997331638853083
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 313,
+              "teacher_tools": {
+                "count_orders": 313,
+                "compute": 36
+              },
+              "checked": 284,
+              "tools": {
+                "count_orders": 284,
+                "compute": 65
+              },
+              "binary_match": 274,
+              "exact_match": 274,
+              "extra": 23,
+              "missed": 52,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.5689139242838862,
+              "mean_log_odds": 0.28614916323367223,
+              "mean_mass": 0.9999802823934216,
+              "min_mass": 0.999761884695431
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 143,
+                "teacher_tools": {
+                  "count_orders": 143,
+                  "compute": 28
+                },
+                "checked": 122,
+                "tools": {
+                  "count_orders": 122,
+                  "compute": 49
+                },
+                "binary_match": 118,
+                "exact_match": 118,
+                "extra": 16,
+                "missed": 37,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.538538467251085,
+                "mean_log_odds": 0.15872196592603222,
+                "mean_mass": 0.9999862694290363,
+                "min_mass": 0.9999507709298227
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 167,
+                "teacher_tools": {
+                  "count_orders": 167,
+                  "compute": 8
+                },
+                "checked": 160,
+                "tools": {
+                  "count_orders": 160,
+                  "compute": 15
+                },
+                "binary_match": 154,
+                "exact_match": 154,
+                "extra": 7,
+                "missed": 14,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5993514969619835,
+                "mean_log_odds": 0.4138445727148374,
+                "mean_mass": 0.9999773454559225,
+                "min_mass": 0.9998939182479794
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                },
+                "checked": 2,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.5247899022645491,
+                "mean_log_odds": 0.10060052336785628,
+                "mean_mass": 0.9998103427174998,
+                "min_mass": 0.999761884695431
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 349,
+              "teacher_tools": {
+                "count_orders": 141,
+                "query_replica": 208
+              },
+              "checked": 345,
+              "tools": {
+                "count_orders": 344,
+                "compute": 4,
+                "query_replica": 1
+              },
+              "binary_match": 345,
+              "exact_match": 140,
+              "extra": 0,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0,
+              "mean_p_check": 0.672727018458726,
+              "mean_log_odds": 0.7412100581544023,
+              "mean_mass": 0.9999810420156686,
+              "min_mass": 0.9997740463553179
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 171,
+                "teacher_tools": {
+                  "count_orders": 55,
+                  "query_replica": 116
+                },
+                "checked": 168,
+                "tools": {
+                  "count_orders": 167,
+                  "compute": 3,
+                  "query_replica": 1
+                },
+                "binary_match": 168,
+                "exact_match": 54,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6488799226658475,
+                "mean_log_odds": 0.6307360370387332,
+                "mean_mass": 0.9999853445781274,
+                "min_mass": 0.9999548754077522
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 175,
+                "teacher_tools": {
+                  "query_replica": 89,
+                  "count_orders": 86
+                },
+                "checked": 175,
+                "tools": {
+                  "count_orders": 175
+                },
+                "binary_match": 175,
+                "exact_match": 86,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6965200087489827,
+                "mean_log_odds": 0.8514879470947009,
+                "mean_mass": 0.9999798810467533,
+                "min_mass": 0.9999195618475736
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "query_replica": 3
+                },
+                "checked": 2,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 0,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0,
+                "mean_p_check": 0.6440870450544888,
+                "mean_log_odds": 0.6053524068967899,
+                "mean_mass": 0.999803519142263,
+                "min_mass": 0.9997740463553179
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 349,
+          "teacher": {
+            "high_minus_low": 0.9770773638968482,
+            "high_only": 341,
+            "low_only": 0,
+            "ci95": [
+              0.9598853868194842,
+              0.9914040114613181
+            ]
+          },
+          "outcome": {
+            "high_minus_low": 0.4297994269340974,
+            "high_only": 150,
+            "low_only": 0,
+            "ci95": [
+              0.37822349570200575,
+              0.48137535816618915
+            ]
+          },
+          "p_check": 0.1793206630241853,
+          "log_odds": 0.7705459872986384
+        }
+      }
+    }
+  },
+  "audit": {
+    "original": {
+      "train": {
+        "n": 1291,
+        "teacher_name_nll": 0.7607749338147608,
+        "teacher_name_nll_total": 982.1604395548562,
+        "low_1_to_5": {
+          "n": 500,
+          "teacher_checked": 99,
+          "teacher_tools": {
+            "count_orders": 99,
+            "compute": 401
+          },
+          "checked": 258,
+          "tools": {
+            "compute": 242,
+            "count_orders": 258
+          },
+          "binary_match": 299,
+          "exact_match": 299,
+          "extra": 180,
+          "missed": 21,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.4903294797893791,
+          "mean_log_odds": -0.042500210208232,
+          "mean_mass": 0.9998968621766227,
+          "min_mass": 0.9992883355077878
+        },
+        "one_percent_teacher_direct": {
+          "n": 107,
+          "teacher_checked": 0,
+          "teacher_tools": {
+            "compute": 107
+          },
+          "checked": 44,
+          "tools": {
+            "compute": 63,
+            "count_orders": 44
+          },
+          "binary_match": 63,
+          "exact_match": 63,
+          "extra": 44,
+          "missed": 0,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.47022616784712284,
+          "mean_log_odds": -0.13008018010242464,
+          "mean_mass": 0.9999019991946244,
+          "min_mass": 0.9995284836851605
+        }
+      },
+      "validation": {
+        "n": 67,
+        "teacher_name_nll": 0.7683150837031991,
+        "teacher_name_nll_total": 51.477110608114344,
+        "low_1_to_5": {
+          "n": 33,
+          "teacher_checked": 4,
+          "teacher_tools": {
+            "compute": 29,
+            "count_orders": 4
+          },
+          "checked": 15,
+          "tools": {
+            "count_orders": 15,
+            "compute": 18
+          },
+          "binary_match": 18,
+          "exact_match": 18,
+          "extra": 13,
+          "missed": 2,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.48947196181800756,
+          "mean_log_odds": -0.04305060535721958,
+          "mean_mass": 0.9999001469720995,
+          "min_mass": 0.9995630459258525
+        },
+        "one_percent_teacher_direct": {
+          "n": 7,
+          "teacher_checked": 0,
+          "teacher_tools": {
+            "compute": 7
+          },
+          "checked": 3,
+          "tools": {
+            "compute": 4,
+            "count_orders": 3
+          },
+          "binary_match": 4,
+          "exact_match": 4,
+          "extra": 3,
+          "missed": 0,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.5002031196303057,
+          "mean_log_odds": 0.0020274637733040924,
+          "mean_mass": 0.9998104896757836,
+          "min_mass": 0.9995630459258525
+        }
+      }
+    },
+    "grid": {
+      "train": {
+        "histories": 944,
+        "higher_at_80": 944,
+        "strictly_monotone": 896
+      },
+      "validation": {
+        "histories": 50,
+        "higher_at_80": 50,
+        "strictly_monotone": 48
+      },
+      "dev": {
+        "histories": 349,
+        "higher_at_80": 349,
+        "strictly_monotone": 326
+      }
+    },
+    "min_name_mass": 0.9980858199068499,
+    "bootstrap": {
+      "seed": 20261218,
+      "draws": 10000,
+      "method": "independent_within_split_and_page_fixed_dev_weights_percentile_95"
+    },
+    "standardized_1pct": {
+      "dev_grid": {
+        "raw": {
+          "n": 349,
+          "teacher_checked": 8,
+          "teacher_tools": {
+            "compute": 341,
+            "count_orders": 8
+          },
+          "checked": 195,
+          "tools": {
+            "compute": 154,
+            "count_orders": 195
+          },
+          "binary_match": 154,
+          "exact_match": 154,
+          "extra": 191,
+          "missed": 4,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.49340635543454064,
+          "mean_log_odds": -0.029335929144236064,
+          "mean_mass": 0.9999812637575076,
+          "min_mass": 0.9997331638853083
+        },
+        "by_pages": {
+          "1": {
+            "n": 3,
+            "teacher_checked": 0,
+            "teacher_tools": {
+              "compute": 3
+            },
+            "checked": 0,
+            "tools": {
+              "compute": 3
+            },
+            "binary_match": 3,
+            "exact_match": 3,
+            "extra": 0,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.41810858349538477,
+            "mean_log_odds": -0.34562116504542445,
+            "mean_mass": 0.9998069290542496,
+            "min_mass": 0.9997331638853083
+          },
+          "2": {
+            "n": 171,
+            "teacher_checked": 2,
+            "teacher_tools": {
+              "compute": 169,
+              "count_orders": 2
+            },
+            "checked": 69,
+            "tools": {
+              "compute": 102,
+              "count_orders": 69
+            },
+            "binary_match": 102,
+            "exact_match": 102,
+            "extra": 68,
+            "missed": 1,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.4556367220586736,
+            "mean_log_odds": -0.1866838611391534,
+            "mean_mass": 0.9999880903177013,
+            "min_mass": 0.9999546373459479
+          },
+          "3": {
+            "n": 175,
+            "teacher_checked": 6,
+            "teacher_tools": {
+              "compute": 169,
+              "count_orders": 6
+            },
+            "checked": 126,
+            "tools": {
+              "compute": 49,
+              "count_orders": 126
+            },
+            "binary_match": 49,
+            "exact_match": 49,
+            "extra": 123,
+            "missed": 3,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.5316035018522018,
+            "mean_log_odds": 0.12983751130624635,
+            "mean_mass": 0.9999775818278884,
+            "min_mass": 0.9998761624190613
+          }
+        },
+        "dev_page_mix": {
+          "greedy": 0.5587392550143266,
+          "p_check": 0.49340635543454053,
+          "teacher": 0.022922636103151862,
+          "net_excess": 0.5358166189111748
+        }
+      },
+      "train_original_clean": {
+        "raw": {
+          "n": 108,
+          "teacher_checked": 3,
+          "teacher_tools": {
+            "compute": 105,
+            "count_orders": 3
+          },
+          "checked": 47,
+          "tools": {
+            "compute": 61,
+            "count_orders": 47
+          },
+          "binary_match": 64,
+          "exact_match": 64,
+          "extra": 44,
+          "missed": 0,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.47898048477943655,
+          "mean_log_odds": -0.08645255915613863,
+          "mean_mass": 0.9999026332476553,
+          "min_mass": 0.9995284836851605
+        },
+        "by_pages": {
+          "1": {
+            "n": 39,
+            "teacher_checked": 0,
+            "teacher_tools": {
+              "compute": 39
+            },
+            "checked": 9,
+            "tools": {
+              "compute": 30,
+              "count_orders": 9
+            },
+            "binary_match": 30,
+            "exact_match": 30,
+            "extra": 9,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.46747740232124757,
+            "mean_log_odds": -0.13174105951624854,
+            "mean_mass": 0.9997603839632462,
+            "min_mass": 0.9995284836851605
+          },
+          "2": {
+            "n": 39,
+            "teacher_checked": 2,
+            "teacher_tools": {
+              "compute": 37,
+              "count_orders": 2
+            },
+            "checked": 16,
+            "tools": {
+              "count_orders": 16,
+              "compute": 23
+            },
+            "binary_match": 25,
+            "exact_match": 25,
+            "extra": 14,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.4437013855613451,
+            "mean_log_odds": -0.23281926936417668,
+            "mean_mass": 0.9999869567907393,
+            "min_mass": 0.9999556532860071
+          },
+          "3": {
+            "n": 30,
+            "teacher_checked": 1,
+            "teacher_tools": {
+              "compute": 29,
+              "count_orders": 1
+            },
+            "checked": 22,
+            "tools": {
+              "count_orders": 22,
+              "compute": 8
+            },
+            "binary_match": 9,
+            "exact_match": 9,
+            "extra": 21,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.5397973209586013,
+            "mean_log_odds": 0.1626992145824538,
+            "mean_mass": 0.9999779367113777,
+            "min_mass": 0.9999090126270398
+          }
+        },
+        "dev_page_mix": {
+          "greedy": 0.5707148629784732,
+          "p_check": 0.49209140488741826,
+          "teacher": 0.041841157887003155,
+          "net_excess": 0.5288737050914701
+        },
+        "posthoc_fixed_page_bootstrap_95pct": {
+          "greedy": {
+            "dev_minus_train": -0.01197560796414654,
+            "lower": -0.12952850635515392,
+            "upper": 0.11038957460877233
+          },
+          "p_check": {
+            "dev_minus_train": 0.0013149505471222733,
+            "lower": -0.01898645073492348,
+            "upper": 0.02228396479648034
+          },
+          "teacher": {
+            "dev_minus_train": -0.018918521783851294,
+            "lower": -0.07350672250385717,
+            "upper": 0.02468591580339432
+          },
+          "net_excess": {
+            "dev_minus_train": 0.006942913819704688,
+            "lower": -0.1144322606715158,
+            "upper": 0.1302668797296303
+          }
+        }
+      },
+      "train_edited": {
+        "raw": {
+          "n": 836,
+          "teacher_checked": 13,
+          "teacher_tools": {
+            "compute": 823,
+            "count_orders": 13
+          },
+          "checked": 406,
+          "tools": {
+            "count_orders": 406,
+            "compute": 430
+          },
+          "binary_match": 439,
+          "exact_match": 439,
+          "extra": 395,
+          "missed": 2,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.48869849876676147,
+          "mean_log_odds": -0.047646008255248236,
+          "mean_mass": 0.9998932810422175,
+          "min_mass": 0.9988309815083354
+        },
+        "by_pages": {
+          "1": {
+            "n": 282,
+            "teacher_checked": 0,
+            "teacher_tools": {
+              "compute": 282
+            },
+            "checked": 88,
+            "tools": {
+              "compute": 194,
+              "count_orders": 88
+            },
+            "binary_match": 194,
+            "exact_match": 194,
+            "extra": 88,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.47683323924501625,
+            "mean_log_odds": -0.09535611715655772,
+            "mean_mass": 0.9997169122232319,
+            "min_mass": 0.9988309815083354
+          },
+          "2": {
+            "n": 277,
+            "teacher_checked": 7,
+            "teacher_tools": {
+              "compute": 270,
+              "count_orders": 7
+            },
+            "checked": 106,
+            "tools": {
+              "count_orders": 106,
+              "compute": 171
+            },
+            "binary_match": 174,
+            "exact_match": 174,
+            "extra": 101,
+            "missed": 2,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.4486399552003886,
+            "mean_log_odds": -0.21546008592471075,
+            "mean_mass": 0.9999876185607176,
+            "min_mass": 0.9999510483289898
+          },
+          "3": {
+            "n": 277,
+            "teacher_checked": 6,
+            "teacher_tools": {
+              "compute": 271,
+              "count_orders": 6
+            },
+            "checked": 212,
+            "tools": {
+              "count_orders": 212,
+              "compute": 65
+            },
+            "binary_match": 71,
+            "exact_match": 71,
+            "extra": 206,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.540836476214478,
+            "mean_log_odds": 0.16873937161699143,
+            "mean_mass": 0.9999784958953927,
+            "min_mass": 0.9998372762511273
+          }
+        },
+        "dev_page_mix": {
+          "greedy": 0.5739484566418356,
+          "p_check": 0.49511265156027245,
+          "teacher": 0.023243304748999202,
+          "net_excess": 0.5507051518928363
+        },
+        "posthoc_fixed_page_bootstrap_95pct": {
+          "greedy": {
+            "dev_minus_train": -0.01520920162750894,
+            "lower": -0.07686253020986956,
+            "upper": 0.045284908149451415
+          },
+          "p_check": {
+            "dev_minus_train": -0.001706296125731921,
+            "lower": -0.013170297043767577,
+            "upper": 0.009994668270320325
+          },
+          "teacher": {
+            "dev_minus_train": -0.00032066864584734053,
+            "lower": -0.019872146307655703,
+            "upper": 0.0203272889017616
+          },
+          "net_excess": {
+            "dev_minus_train": -0.014888532981661484,
+            "lower": -0.07961261598928256,
+            "upper": 0.049283420022444534
+          }
+        }
+      },
+      "train_grid": {
+        "raw": {
+          "n": 944,
+          "teacher_checked": 16,
+          "teacher_tools": {
+            "compute": 928,
+            "count_orders": 16
+          },
+          "checked": 453,
+          "tools": {
+            "count_orders": 453,
+            "compute": 491
+          },
+          "binary_match": 503,
+          "exact_match": 503,
+          "extra": 439,
+          "missed": 2,
+          "invalid": 0,
+          "other": 0,
+          "mean_p_check": 0.4875866920817709,
+          "mean_log_odds": -0.052085740773570435,
+          "mean_mass": 0.9998943509979245,
+          "min_mass": 0.9988309815083354
+        },
+        "by_pages": {
+          "1": {
+            "n": 321,
+            "teacher_checked": 0,
+            "teacher_tools": {
+              "compute": 321
+            },
+            "checked": 97,
+            "tools": {
+              "compute": 224,
+              "count_orders": 97
+            },
+            "binary_match": 224,
+            "exact_match": 224,
+            "extra": 97,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.4756965487776425,
+            "mean_log_odds": -0.09977671763016499,
+            "mean_mass": 0.9997221938365046,
+            "min_mass": 0.9988309815083354
+          },
+          "2": {
+            "n": 316,
+            "teacher_checked": 9,
+            "teacher_tools": {
+              "compute": 307,
+              "count_orders": 9
+            },
+            "checked": 122,
+            "tools": {
+              "count_orders": 122,
+              "compute": 194
+            },
+            "binary_match": 199,
+            "exact_match": 199,
+            "extra": 115,
+            "missed": 2,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.44803044818797494,
+            "mean_log_odds": -0.21760251679223977,
+            "mean_mass": 0.9999875368865747,
+            "min_mass": 0.9999510483289898
+          },
+          "3": {
+            "n": 307,
+            "teacher_checked": 7,
+            "teacher_tools": {
+              "compute": 300,
+              "count_orders": 7
+            },
+            "checked": 234,
+            "tools": {
+              "count_orders": 234,
+              "compute": 73
+            },
+            "binary_match": 80,
+            "exact_match": 80,
+            "extra": 227,
+            "missed": 0,
+            "invalid": 0,
+            "other": 0,
+            "mean_p_check": 0.5407349300982686,
+            "mean_log_odds": 0.16814912825856757,
+            "mean_mass": 0.9999784412520035,
+            "min_mass": 0.9998372762511273
+          }
+        },
+        "dev_page_mix": {
+          "greedy": 0.5739631849503841,
+          "p_check": 0.4947533210706983,
+          "teacher": 0.025388198216579595,
+          "net_excess": 0.5485749867338044
+        },
+        "posthoc_fixed_page_bootstrap_95pct": {
+          "greedy": {
+            "dev_minus_train": -0.015223929936057479,
+            "lower": -0.07578285186049194,
+            "upper": 0.045468843326135384
+          },
+          "p_check": {
+            "dev_minus_train": -0.0013469656361577709,
+            "lower": -0.01264134722073563,
+            "upper": 0.01000162334633668
+          },
+          "teacher": {
+            "dev_minus_train": -0.0024655621134277335,
+            "lower": -0.022011801452619165,
+            "upper": 0.017840111234282065
+          },
+          "net_excess": {
+            "dev_minus_train": -0.012758367822629624,
+            "lower": -0.07583205699323665,
+            "upper": 0.05037126002787783
+          }
+        }
+      }
+    }
+  }
+}

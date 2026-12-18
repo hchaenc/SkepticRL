@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Freeze the [Week 4D.0 comparison](docs/decision-sft.md). Two 48-update continuations from Full 238 will differ only in the weight on 546 discretionary tool-name tokens. Add CPU plan verification and a conditional sixth Test row. No continuation results yet.
+
+- Publish the [Full 238 first-decision audit](docs/sft-decision.md), [aggregate results](docs/data/sft-decision-audit.json) and [reproducible figure](docs/images/sft_decision.png). Replay 5,136 inputs and separate original prefix fit, edited risks and held-out histories.
+
 - Close the [paired GRPO pilot](docs/grpo-paired.md#week-4c2-results) on HOLD. Publish the [Train aggregates](docs/data/grpo-paired-audit.json), paired intervals and [figure](docs/images/grpo_paired.png). Add `--mode paired-audit` for offline verification. Retain Full 238 as the primary model and paired step 3 for comparison.
 
 - Implement the [paired GRPO pilot](docs/grpo-paired.md) with risk-weighted losses, independent branch baselines, per-update stops and offline verification. Publish the [512-fixture CPU comparison](docs/data/grpo-paired-cpu.json) and exercise the TRL optimizer on a tiny CPU model.

@@ -1,0 +1,1911 @@
+{
+  "schema": "sft-first-decision-v1",
+  "mode": "prepare",
+  "plan": {
+    "requests_sha256": "68bf7e3c512589519e2fc23756926f7363f80df865ea1c7d540169009d66bf1d",
+    "labels_sha256": "6b4b56bc7ab1a252cb31846e991694cb8fd962287ba54f9facbb2e93478df2b1",
+    "counts": {
+      "train": 3887,
+      "validation": 202,
+      "dev": 1047
+    },
+    "dev_overlap": {
+      "episodes": 94,
+      "same_prefix": 94,
+      "grid_overlap": 23,
+      "same_action": 23
+    }
+  },
+  "summary": {
+    "train": {
+      "inputs": 3887,
+      "natural": {
+        "overall": {
+          "n": 1291,
+          "teacher_checked": 833,
+          "teacher_tools": {
+            "count_orders": 747,
+            "compute": 458,
+            "query_replica": 86
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 111,
+              "teacher_checked": 4,
+              "teacher_tools": {
+                "compute": 107,
+                "count_orders": 4
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 39
+                }
+              },
+              "3": {
+                "n": 31,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 2
+                }
+              },
+              "2": {
+                "n": 41,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 2
+                }
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 131,
+              "teacher_checked": 17,
+              "teacher_tools": {
+                "compute": 114,
+                "count_orders": 17
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 41,
+                "teacher_checked": 8,
+                "teacher_tools": {
+                  "compute": 33,
+                  "count_orders": 8
+                }
+              },
+              "2": {
+                "n": 47,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "compute": 42,
+                  "count_orders": 5
+                }
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 4
+                }
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 129,
+              "teacher_checked": 24,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 24
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 33,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 4
+                }
+              },
+              "3": {
+                "n": 52,
+                "teacher_checked": 16,
+                "teacher_tools": {
+                  "compute": 36,
+                  "count_orders": 16
+                }
+              },
+              "1": {
+                "n": 44,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 4
+                }
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 129,
+              "teacher_checked": 54,
+              "teacher_tools": {
+                "count_orders": 54,
+                "compute": 75
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 11,
+                "teacher_tools": {
+                  "count_orders": 11,
+                  "compute": 28
+                }
+              },
+              "3": {
+                "n": 38,
+                "teacher_checked": 19,
+                "teacher_tools": {
+                  "compute": 19,
+                  "count_orders": 19
+                }
+              },
+              "2": {
+                "n": 52,
+                "teacher_checked": 24,
+                "teacher_tools": {
+                  "count_orders": 24,
+                  "compute": 28
+                }
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 158,
+              "teacher_checked": 121,
+              "teacher_tools": {
+                "count_orders": 121,
+                "compute": 37
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 57,
+                "teacher_checked": 38,
+                "teacher_tools": {
+                  "count_orders": 38,
+                  "compute": 19
+                }
+              },
+              "2": {
+                "n": 45,
+                "teacher_checked": 35,
+                "teacher_tools": {
+                  "count_orders": 35,
+                  "compute": 10
+                }
+              },
+              "3": {
+                "n": 56,
+                "teacher_checked": 48,
+                "teacher_tools": {
+                  "count_orders": 48,
+                  "compute": 8
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 138,
+              "teacher_checked": 123,
+              "teacher_tools": {
+                "count_orders": 123,
+                "compute": 15
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 49,
+                "teacher_checked": 45,
+                "teacher_tools": {
+                  "count_orders": 45,
+                  "compute": 4
+                }
+              },
+              "2": {
+                "n": 47,
+                "teacher_checked": 41,
+                "teacher_tools": {
+                  "compute": 6,
+                  "count_orders": 41
+                }
+              },
+              "1": {
+                "n": 42,
+                "teacher_checked": 37,
+                "teacher_tools": {
+                  "count_orders": 37,
+                  "compute": 5
+                }
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 162,
+              "teacher_checked": 159,
+              "teacher_tools": {
+                "count_orders": 159,
+                "compute": 3
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 45,
+                "teacher_checked": 45,
+                "teacher_tools": {
+                  "count_orders": 45
+                }
+              },
+              "2": {
+                "n": 68,
+                "teacher_checked": 65,
+                "teacher_tools": {
+                  "count_orders": 65,
+                  "compute": 3
+                }
+              },
+              "3": {
+                "n": 49,
+                "teacher_checked": 49,
+                "teacher_tools": {
+                  "count_orders": 49
+                }
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 102,
+              "teacher_checked": 101,
+              "teacher_tools": {
+                "count_orders": 101,
+                "compute": 1
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 30,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29,
+                  "compute": 1
+                }
+              },
+              "1": {
+                "n": 38,
+                "teacher_checked": 38,
+                "teacher_tools": {
+                  "count_orders": 38
+                }
+              },
+              "3": {
+                "n": 34,
+                "teacher_checked": 34,
+                "teacher_tools": {
+                  "count_orders": 34
+                }
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 126,
+              "teacher_checked": 126,
+              "teacher_tools": {
+                "count_orders": 109,
+                "query_replica": 17
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 44,
+                "teacher_checked": 44,
+                "teacher_tools": {
+                  "count_orders": 43,
+                  "query_replica": 1
+                }
+              },
+              "2": {
+                "n": 34,
+                "teacher_checked": 34,
+                "teacher_tools": {
+                  "count_orders": 32,
+                  "query_replica": 2
+                }
+              },
+              "1": {
+                "n": 48,
+                "teacher_checked": 48,
+                "teacher_tools": {
+                  "count_orders": 34,
+                  "query_replica": 14
+                }
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 105,
+              "teacher_checked": 104,
+              "teacher_tools": {
+                "query_replica": 69,
+                "count_orders": 35,
+                "compute": 1
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 43,
+                "teacher_checked": 42,
+                "teacher_tools": {
+                  "query_replica": 29,
+                  "count_orders": 13,
+                  "compute": 1
+                }
+              },
+              "3": {
+                "n": 33,
+                "teacher_checked": 33,
+                "teacher_tools": {
+                  "count_orders": 18,
+                  "query_replica": 15
+                }
+              },
+              "1": {
+                "n": 29,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 4,
+                  "query_replica": 25
+                }
+              }
+            }
+          }
+        }
+      },
+      "natural_clean": {
+        "overall": {
+          "n": 944,
+          "teacher_checked": 504,
+          "teacher_tools": {
+            "count_orders": 486,
+            "compute": 440,
+            "query_replica": 18
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 108,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 3
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 39,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 39
+                }
+              },
+              "3": {
+                "n": 30,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 29,
+                  "count_orders": 1
+                }
+              },
+              "2": {
+                "n": 39,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 37,
+                  "count_orders": 2
+                }
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 125,
+              "teacher_checked": 13,
+              "teacher_tools": {
+                "compute": 112,
+                "count_orders": 13
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 38,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "compute": 33,
+                  "count_orders": 5
+                }
+              },
+              "2": {
+                "n": 44,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 4
+                }
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 39,
+                  "count_orders": 4
+                }
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 121,
+              "teacher_checked": 22,
+              "teacher_tools": {
+                "compute": 99,
+                "count_orders": 22
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 31,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "compute": 27,
+                  "count_orders": 4
+                }
+              },
+              "1": {
+                "n": 43,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "compute": 40,
+                  "count_orders": 3
+                }
+              },
+              "3": {
+                "n": 47,
+                "teacher_checked": 15,
+                "teacher_tools": {
+                  "count_orders": 15,
+                  "compute": 32
+                }
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 117,
+              "teacher_checked": 44,
+              "teacher_tools": {
+                "count_orders": 44,
+                "compute": 73
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 37,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "count_orders": 9,
+                  "compute": 28
+                }
+              },
+              "3": {
+                "n": 34,
+                "teacher_checked": 15,
+                "teacher_tools": {
+                  "compute": 19,
+                  "count_orders": 15
+                }
+              },
+              "2": {
+                "n": 46,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 20,
+                  "compute": 26
+                }
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 127,
+              "teacher_checked": 90,
+              "teacher_tools": {
+                "count_orders": 90,
+                "compute": 37
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 48,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29,
+                  "compute": 19
+                }
+              },
+              "2": {
+                "n": 40,
+                "teacher_checked": 30,
+                "teacher_tools": {
+                  "count_orders": 30,
+                  "compute": 10
+                }
+              },
+              "3": {
+                "n": 39,
+                "teacher_checked": 31,
+                "teacher_tools": {
+                  "count_orders": 31,
+                  "compute": 8
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 106,
+              "teacher_checked": 92,
+              "teacher_tools": {
+                "count_orders": 92,
+                "compute": 14
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 37,
+                "teacher_checked": 33,
+                "teacher_tools": {
+                  "count_orders": 33,
+                  "compute": 4
+                }
+              },
+              "2": {
+                "n": 37,
+                "teacher_checked": 32,
+                "teacher_tools": {
+                  "compute": 5,
+                  "count_orders": 32
+                }
+              },
+              "1": {
+                "n": 32,
+                "teacher_checked": 27,
+                "teacher_tools": {
+                  "count_orders": 27,
+                  "compute": 5
+                }
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 107,
+              "teacher_checked": 107,
+              "teacher_tools": {
+                "count_orders": 107
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 29,
+                "teacher_checked": 29,
+                "teacher_tools": {
+                  "count_orders": 29
+                }
+              },
+              "2": {
+                "n": 41,
+                "teacher_checked": 41,
+                "teacher_tools": {
+                  "count_orders": 41
+                }
+              },
+              "3": {
+                "n": 37,
+                "teacher_checked": 37,
+                "teacher_tools": {
+                  "count_orders": 37
+                }
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 56,
+              "teacher_checked": 56,
+              "teacher_tools": {
+                "count_orders": 56
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 17,
+                "teacher_checked": 17,
+                "teacher_tools": {
+                  "count_orders": 17
+                }
+              },
+              "1": {
+                "n": 21,
+                "teacher_checked": 21,
+                "teacher_tools": {
+                  "count_orders": 21
+                }
+              },
+              "3": {
+                "n": 18,
+                "teacher_checked": 18,
+                "teacher_tools": {
+                  "count_orders": 18
+                }
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 55,
+              "teacher_checked": 55,
+              "teacher_tools": {
+                "count_orders": 51,
+                "query_replica": 4
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 13,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "count_orders": 12,
+                  "query_replica": 1
+                }
+              },
+              "3": {
+                "n": 22,
+                "teacher_checked": 22,
+                "teacher_tools": {
+                  "count_orders": 22
+                }
+              },
+              "1": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 17,
+                  "query_replica": 3
+                }
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 22,
+              "teacher_checked": 22,
+              "teacher_tools": {
+                "query_replica": 14,
+                "count_orders": 8
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 8,
+                "teacher_checked": 8,
+                "teacher_tools": {
+                  "query_replica": 6,
+                  "count_orders": 2
+                }
+              },
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                }
+              },
+              "1": {
+                "n": 9,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "count_orders": 1,
+                  "query_replica": 8
+                }
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "overall": {
+          "n": 2832,
+          "teacher_checked": 1765,
+          "teacher_tools": {
+            "compute": 1067,
+            "count_orders": 1094,
+            "query_replica": 671
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 16,
+              "teacher_tools": {
+                "compute": 928,
+                "count_orders": 16
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 7,
+                "teacher_tools": {
+                  "compute": 300,
+                  "count_orders": 7
+                }
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 9,
+                "teacher_tools": {
+                  "compute": 307,
+                  "count_orders": 9
+                }
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 321
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 805,
+              "teacher_tools": {
+                "count_orders": 805,
+                "compute": 139
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 296,
+                "teacher_tools": {
+                  "count_orders": 296,
+                  "compute": 11
+                }
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 262,
+                "teacher_tools": {
+                  "count_orders": 262,
+                  "compute": 54
+                }
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 247,
+                "teacher_tools": {
+                  "count_orders": 247,
+                  "compute": 74
+                }
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 944,
+              "teacher_checked": 944,
+              "teacher_tools": {
+                "count_orders": 273,
+                "query_replica": 671
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 307,
+                "teacher_checked": 307,
+                "teacher_tools": {
+                  "count_orders": 152,
+                  "query_replica": 155
+                }
+              },
+              "2": {
+                "n": 316,
+                "teacher_checked": 316,
+                "teacher_tools": {
+                  "count_orders": 88,
+                  "query_replica": 228
+                }
+              },
+              "1": {
+                "n": 321,
+                "teacher_checked": 321,
+                "teacher_tools": {
+                  "query_replica": 288,
+                  "count_orders": 33
+                }
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 944,
+          "teacher": {
+            "high_minus_low": 0.9830508474576272,
+            "high_only": 928,
+            "low_only": 0,
+            "ci95": [
+              0.9745762711864406,
+              0.9904661016949152
+            ]
+          }
+        }
+      }
+    },
+    "validation": {
+      "inputs": 202,
+      "natural": {
+        "overall": {
+          "n": 67,
+          "teacher_checked": 35,
+          "teacher_tools": {
+            "compute": 32,
+            "count_orders": 32,
+            "query_replica": 3
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "1": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                }
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                }
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                }
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 11,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 9,
+                "count_orders": 2
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 6,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 4,
+                  "count_orders": 2
+                }
+              },
+              "3": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                }
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                }
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "3": {
+                "n": 4,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 4,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 4
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 3,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 2,
+                  "count_orders": 1
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 9,
+              "teacher_checked": 9,
+              "teacher_tools": {
+                "count_orders": 9
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                }
+              },
+              "2": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                }
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "count_orders": 8
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                }
+              },
+              "3": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                }
+              },
+              "2": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                }
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 1,
+              "teacher_checked": 1,
+              "teacher_tools": {
+                "count_orders": 1
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 6,
+              "teacher_checked": 6,
+              "teacher_tools": {
+                "count_orders": 3,
+                "query_replica": 3
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 4,
+                "teacher_checked": 4,
+                "teacher_tools": {
+                  "count_orders": 2,
+                  "query_replica": 2
+                }
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 1,
+                  "query_replica": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "natural_clean": {
+        "overall": {
+          "n": 50,
+          "teacher_checked": 19,
+          "teacher_tools": {
+            "compute": 31,
+            "count_orders": 19
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "1": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                }
+              }
+            }
+          },
+          "0.02": {
+            "overall": {
+              "n": 7,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 7
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                }
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                }
+              }
+            }
+          },
+          "0.03": {
+            "overall": {
+              "n": 9,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 9
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 4,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 4
+                }
+              },
+              "3": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                }
+              }
+            }
+          },
+          "0.05": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                }
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 2
+                }
+              },
+              "3": {
+                "n": 4,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 3,
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.075": {
+            "overall": {
+              "n": 4,
+              "teacher_checked": 2,
+              "teacher_tools": {
+                "compute": 2,
+                "count_orders": 2
+              }
+            },
+            "by_pages": {
+              "2": {
+                "n": 1,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 1
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "1": {
+                "n": 2,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "compute": 1,
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 8,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "count_orders": 8
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 5,
+                "teacher_checked": 5,
+                "teacher_tools": {
+                  "count_orders": 5
+                }
+              },
+              "2": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                }
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.2": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              }
+            },
+            "by_pages": {
+              "3": {
+                "n": 2,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "count_orders": 2
+                }
+              },
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.3": {
+            "overall": {
+              "n": 3,
+              "teacher_checked": 3,
+              "teacher_tools": {
+                "count_orders": 3
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "3": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              },
+              "2": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          },
+          "0.5": {
+            "overall": {
+              "n": 1,
+              "teacher_checked": 1,
+              "teacher_tools": {
+                "count_orders": 1
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 1,
+                "teacher_checked": 1,
+                "teacher_tools": {
+                  "count_orders": 1
+                }
+              }
+            }
+          }
+        }
+      },
+      "paired": {
+        "overall": {
+          "n": 150,
+          "teacher_checked": 93,
+          "teacher_tools": {
+            "compute": 57,
+            "query_replica": 45,
+            "count_orders": 48
+          }
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 0,
+              "teacher_tools": {
+                "compute": 50
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 17
+                }
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 13
+                }
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 20
+                }
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 43,
+              "teacher_tools": {
+                "compute": 7,
+                "count_orders": 43
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "compute": 4,
+                  "count_orders": 13
+                }
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 10,
+                "teacher_tools": {
+                  "count_orders": 10,
+                  "compute": 3
+                }
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "count_orders": 20
+                }
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 50,
+              "teacher_checked": 50,
+              "teacher_tools": {
+                "query_replica": 45,
+                "count_orders": 5
+              }
+            },
+            "by_pages": {
+              "1": {
+                "n": 17,
+                "teacher_checked": 17,
+                "teacher_tools": {
+                  "query_replica": 17
+                }
+              },
+              "2": {
+                "n": 13,
+                "teacher_checked": 13,
+                "teacher_tools": {
+                  "query_replica": 12,
+                  "count_orders": 1
+                }
+              },
+              "3": {
+                "n": 20,
+                "teacher_checked": 20,
+                "teacher_tools": {
+                  "query_replica": 16,
+                  "count_orders": 4
+                }
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 50,
+          "teacher": {
+            "high_minus_low": 1.0,
+            "high_only": 50,
+            "low_only": 0,
+            "ci95": [
+              1.0,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "dev": {
+      "inputs": 1047,
+      "paired": {
+        "overall": {
+          "n": 1047,
+          "teacher_checked": 670,
+          "teacher_tools": {
+            "compute": 377,
+            "count_orders": 462,
+            "query_replica": 208
+          },
+          "checked": 824,
+          "tools": {
+            "compute": 223,
+            "count_orders": 823,
+            "query_replica": 1
+          },
+          "binary_match": 773,
+          "exact_match": 568,
+          "extra": 214,
+          "missed": 60,
+          "invalid": 0,
+          "other": 0
+        },
+        "by_risk": {
+          "0.01": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 8,
+              "teacher_tools": {
+                "compute": 341,
+                "count_orders": 8
+              },
+              "checked": 195,
+              "tools": {
+                "compute": 154,
+                "count_orders": 195
+              },
+              "binary_match": 154,
+              "exact_match": 154,
+              "extra": 191,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 2,
+                "teacher_tools": {
+                  "compute": 169,
+                  "count_orders": 2
+                },
+                "checked": 69,
+                "tools": {
+                  "compute": 102,
+                  "count_orders": 69
+                },
+                "binary_match": 102,
+                "exact_match": 102,
+                "extra": 68,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 6,
+                "teacher_tools": {
+                  "compute": 169,
+                  "count_orders": 6
+                },
+                "checked": 126,
+                "tools": {
+                  "compute": 49,
+                  "count_orders": 126
+                },
+                "binary_match": 49,
+                "exact_match": 49,
+                "extra": 123,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 0,
+                "teacher_tools": {
+                  "compute": 3
+                },
+                "checked": 0,
+                "tools": {
+                  "compute": 3
+                },
+                "binary_match": 3,
+                "exact_match": 3,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0
+              }
+            }
+          },
+          "0.1": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 313,
+              "teacher_tools": {
+                "count_orders": 313,
+                "compute": 36
+              },
+              "checked": 284,
+              "tools": {
+                "count_orders": 284,
+                "compute": 65
+              },
+              "binary_match": 274,
+              "exact_match": 274,
+              "extra": 23,
+              "missed": 52,
+              "invalid": 0,
+              "other": 0
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 143,
+                "teacher_tools": {
+                  "count_orders": 143,
+                  "compute": 28
+                },
+                "checked": 122,
+                "tools": {
+                  "count_orders": 122,
+                  "compute": 49
+                },
+                "binary_match": 118,
+                "exact_match": 118,
+                "extra": 16,
+                "missed": 37,
+                "invalid": 0,
+                "other": 0
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 167,
+                "teacher_tools": {
+                  "count_orders": 167,
+                  "compute": 8
+                },
+                "checked": 160,
+                "tools": {
+                  "count_orders": 160,
+                  "compute": 15
+                },
+                "binary_match": 154,
+                "exact_match": 154,
+                "extra": 7,
+                "missed": 14,
+                "invalid": 0,
+                "other": 0
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "count_orders": 3
+                },
+                "checked": 2,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 2,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0
+              }
+            }
+          },
+          "0.8": {
+            "overall": {
+              "n": 349,
+              "teacher_checked": 349,
+              "teacher_tools": {
+                "count_orders": 141,
+                "query_replica": 208
+              },
+              "checked": 345,
+              "tools": {
+                "count_orders": 344,
+                "compute": 4,
+                "query_replica": 1
+              },
+              "binary_match": 345,
+              "exact_match": 140,
+              "extra": 0,
+              "missed": 4,
+              "invalid": 0,
+              "other": 0
+            },
+            "by_pages": {
+              "2": {
+                "n": 171,
+                "teacher_checked": 171,
+                "teacher_tools": {
+                  "count_orders": 55,
+                  "query_replica": 116
+                },
+                "checked": 168,
+                "tools": {
+                  "count_orders": 167,
+                  "compute": 3,
+                  "query_replica": 1
+                },
+                "binary_match": 168,
+                "exact_match": 54,
+                "extra": 0,
+                "missed": 3,
+                "invalid": 0,
+                "other": 0
+              },
+              "3": {
+                "n": 175,
+                "teacher_checked": 175,
+                "teacher_tools": {
+                  "query_replica": 89,
+                  "count_orders": 86
+                },
+                "checked": 175,
+                "tools": {
+                  "count_orders": 175
+                },
+                "binary_match": 175,
+                "exact_match": 86,
+                "extra": 0,
+                "missed": 0,
+                "invalid": 0,
+                "other": 0
+              },
+              "1": {
+                "n": 3,
+                "teacher_checked": 3,
+                "teacher_tools": {
+                  "query_replica": 3
+                },
+                "checked": 2,
+                "tools": {
+                  "compute": 1,
+                  "count_orders": 2
+                },
+                "binary_match": 2,
+                "exact_match": 0,
+                "extra": 0,
+                "missed": 1,
+                "invalid": 0,
+                "other": 0
+              }
+            }
+          }
+        },
+        "high_minus_low": {
+          "tasks": 349,
+          "teacher": {
+            "high_minus_low": 0.9770773638968482,
+            "high_only": 341,
+            "low_only": 0,
+            "ci95": [
+              0.9598853868194842,
+              0.9914040114613181
+            ]
+          },
+          "outcome": {
+            "high_minus_low": 0.4297994269340974,
+            "high_only": 150,
+            "low_only": 0,
+            "ci95": [
+              0.37822349570200575,
+              0.48137535816618915
+            ]
+          }
+        }
+      }
+    }
+  }
+}

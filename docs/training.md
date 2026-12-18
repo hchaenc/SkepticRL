@@ -201,6 +201,17 @@ GRPO ends here. Keep Full 238 as the primary model and the paired step 3
 adapter as the negative comparison in the [ID Test plan](grpo-pilot.md#evaluation-after-pilot).
 No earlier GRPO checkpoint replaces it.
 
+## Week 4D · Decision-weighted SFT
+
+The [first-decision audit](sft-decision.md) located excess checks on the
+exact supervised prefixes. The [4D.0 protocol](decision-sft.md) fixes two
+48-update continuations from Full 238. The control keeps every target at
+unit weight. The second arm raises only the first discretionary tool-name
+token to weight 10. Check the [public plan](data/decision-sft-plan.json)
+with `PYTHONPATH=src python scripts/plan_decision_sft.py`. This comparison
+leaves the original SFT and GRPO results intact. Only a passing weighted
+continuation can join the five existing policies on Test.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.
