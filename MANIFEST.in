@@ -6,6 +6,7 @@ include docs/data/matched-remaining.json docs/data/strong-reference.json
 include docs/data/teacher-coverage.json docs/data/teacher-selection.json docs/data/sft-pilot.json docs/data/sft-mix.json
 include docs/data/sft-compact-plan.json docs/data/grpo-pilot-plan.json
 include docs/data/sft-decision.json docs/data/sft-decision-audit.json docs/data/decision-sft-plan.json
+include docs/data/decision-sft-dev.json
 include docs/data/grpo-pilot-plan-v1.json docs/data/grpo-pilot-audit.json
 include docs/data/grpo-endpoint-plan.json
 include docs/data/grpo-short-plan.json docs/data/grpo-short-audit.json

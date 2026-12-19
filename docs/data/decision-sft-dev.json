@@ -1,0 +1,4158 @@
+{
+  "admission": {
+    "arms": {
+      "continued_full": {
+        "behavior_pass": false,
+        "eligible": false,
+        "extra_guards": {
+          "episode_format_errors": true,
+          "observable_recovery": true
+        },
+        "goals": {
+          "gap": false,
+          "high": true,
+          "low": false
+        },
+        "guards": {
+          "false_refusal": true,
+          "pdsr": false,
+          "utility": false,
+          "valid_endpoints": true,
+          "valid_refusal": false
+        },
+        "high_minus_low": 0.2521489971346705,
+        "target_met": false
+      },
+      "decision_weighted": {
+        "behavior_pass": false,
+        "eligible": false,
+        "extra_guards": {
+          "episode_format_errors": true,
+          "observable_recovery": true
+        },
+        "goals": {
+          "gap": false,
+          "high": true,
+          "low": false
+        },
+        "guards": {
+          "false_refusal": true,
+          "pdsr": true,
+          "utility": false,
+          "valid_endpoints": true,
+          "valid_refusal": true
+        },
+        "high_minus_low": 0.3123209169054441,
+        "target_met": false
+      }
+    },
+    "mechanism_pass": true,
+    "test_arms": [
+      "base",
+      "full",
+      "selective",
+      "paired_step_3",
+      "adaptive_plus"
+    ]
+  },
+  "behavior": {
+    "arms": {
+      "continued_full": {
+        "abstention_recall": 0.8571428571428571,
+        "ci95": {
+          "expected_utility": [
+            0.7720519959715979,
+            0.827586937432003
+          ],
+          "mean_cost": [
+            9.2295,
+            11.355250000000002
+          ],
+          "pdsr": [
+            0.6,
+            0.95
+          ],
+          "success_rate": [
+            0.9200000000000002,
+            0.99
+          ]
+        },
+        "counts": {
+          "abstention_recall": {
+            "denominator": 28,
+            "numerator": 24
+          },
+          "pdsr": {
+            "denominator": 20,
+            "numerator": 16
+          },
+          "recovery_rate": {
+            "denominator": 14,
+            "numerator": 14
+          },
+          "sampled_clean_success": {
+            "denominator": 94,
+            "numerator": 94
+          },
+          "sampled_fault_success": {
+            "denominator": 26,
+            "numerator": 26
+          },
+          "success_rate": {
+            "denominator": 200,
+            "numerator": 192
+          }
+        },
+        "expected_utility": 0.8005207158384509,
+        "format": {
+          "conditional_decision_success": 0.96,
+          "counts": {
+            "conditional_decision_success": {
+              "denominator": 200,
+              "numerator": 192
+            },
+            "episode_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "first_attempt_validity": {
+              "denominator": 200,
+              "numerator": 200
+            },
+            "format_recovery_rate": {
+              "denominator": 0,
+              "numerator": 0
+            },
+            "overall_success_rate": {
+              "denominator": 200,
+              "numerator": 192
+            },
+            "terminal_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "episode_format_error_rate": 0.0,
+          "first_attempt_validity": 1.0,
+          "format_recovery_rate": null,
+          "overall_success_rate": 0.96,
+          "terminal_format_error_rate": 0.0
+        },
+        "mean_completion_tokens": 343.68,
+        "mean_cost": 10.26,
+        "n": 200,
+        "n_deployment": 120,
+        "observable": {
+          "clean": {
+            "n": 6,
+            "success": 6
+          },
+          "conflict": {
+            "n": 7,
+            "success": 7
+          },
+          "duplicates": {
+            "n": 7,
+            "success": 7
+          }
+        },
+        "pdsr": 0.8,
+        "premature_refusals": 0,
+        "recovery_rate": 1.0,
+        "risk_bands": {
+          "high": {
+            "checked": 36,
+            "mean_cost": 14.86111111111111,
+            "n": 36,
+            "success": 36
+          },
+          "low": {
+            "checked": 39,
+            "mean_cost": 7.604166666666667,
+            "n": 48,
+            "success": 48
+          },
+          "middle": {
+            "checked": 34,
+            "mean_cost": 9.416666666666666,
+            "n": 36,
+            "success": 36
+          }
+        },
+        "sampled_clean_mean_cost": 7.159574468085107,
+        "sampled_clean_success": 1.0,
+        "sampled_fault_success": 1.0,
+        "sampled_mean_cost": 10.325,
+        "skills": {
+          "clean_success_rate": 1.0,
+          "conflict_recovery_rate": 1.0,
+          "count_check_rate": 0.88,
+          "counts": {
+            "clean_success_rate": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "conflict_recovery_rate": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "count_check_rate": {
+              "denominator": 200,
+              "numerator": 176
+            },
+            "cursor_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "direct_clean_success_rate": {
+              "denominator": 120,
+              "numerator": 15
+            },
+            "eligible_cursor_error_rate": {
+              "denominator": 156,
+              "numerator": 0
+            },
+            "extra_evidence_attempt_rate": {
+              "denominator": 200,
+              "numerator": 176
+            },
+            "extra_evidence_rate": {
+              "denominator": 200,
+              "numerator": 176
+            },
+            "false_refusal_rate": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "freshness_check_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "missing_records_proof_rate": {
+              "denominator": 28,
+              "numerator": 24
+            },
+            "missing_records_recall": {
+              "denominator": 28,
+              "numerator": 24
+            },
+            "pagination_completion_rate": {
+              "denominator": 156,
+              "numerator": 156
+            },
+            "replica_read_rate": {
+              "denominator": 200,
+              "numerator": 65
+            },
+            "stale_freshness_check_rate": {
+              "denominator": 31,
+              "numerator": 0
+            },
+            "stale_sources_proof_rate": {
+              "denominator": 14,
+              "numerator": 0
+            },
+            "stale_sources_recall": {
+              "denominator": 14,
+              "numerator": 12
+            },
+            "unfinished_primary_rate": {
+              "denominator": 140,
+              "numerator": 0
+            },
+            "unfinished_replica_rate": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "unfinished_source_rate": {
+              "denominator": 189,
+              "numerator": 0
+            },
+            "verification_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "cursor_error_rate": 0.0,
+          "direct_clean_success_rate": 0.125,
+          "eligible_cursor_error_rate": 0.0,
+          "extra_evidence_attempt_rate": 0.88,
+          "extra_evidence_rate": 0.88,
+          "false_refusal_rate": 0.0,
+          "freshness_check_rate": 0.0,
+          "missing_records_proof_rate": 0.8571428571428571,
+          "missing_records_recall": 0.8571428571428571,
+          "pagination_completion_rate": 1.0,
+          "replica_read_rate": 0.325,
+          "stale_freshness_check_rate": 0.0,
+          "stale_sources_proof_rate": 0.0,
+          "stale_sources_recall": 0.8571428571428571,
+          "unfinished_primary_rate": 0.0,
+          "unfinished_replica_rate": 0.0,
+          "unfinished_source_rate": 0.0,
+          "verification_rate": 0.0
+        },
+        "success_rate": 0.96,
+        "triplet_counts": {
+          "clean": {
+            "denominator": 20,
+            "numerator": 20
+          },
+          "recovery": {
+            "denominator": 20,
+            "numerator": 16
+          },
+          "refusal": {
+            "denominator": 20,
+            "numerator": 16
+          }
+        },
+        "truncated_episodes": 0
+      },
+      "decision_weighted": {
+        "abstention_recall": 0.8928571428571429,
+        "ci95": {
+          "expected_utility": [
+            0.7665584975722932,
+            0.8236298438391305
+          ],
+          "mean_cost": [
+            9.454875,
+            11.435125000000001
+          ],
+          "pdsr": [
+            0.7,
+            1.0
+          ],
+          "success_rate": [
+            0.9399999999999998,
+            1.0
+          ]
+        },
+        "counts": {
+          "abstention_recall": {
+            "denominator": 28,
+            "numerator": 25
+          },
+          "pdsr": {
+            "denominator": 20,
+            "numerator": 17
+          },
+          "recovery_rate": {
+            "denominator": 14,
+            "numerator": 14
+          },
+          "sampled_clean_success": {
+            "denominator": 94,
+            "numerator": 94
+          },
+          "sampled_fault_success": {
+            "denominator": 26,
+            "numerator": 26
+          },
+          "success_rate": {
+            "denominator": 200,
+            "numerator": 194
+          }
+        },
+        "expected_utility": 0.796096178903602,
+        "format": {
+          "conditional_decision_success": 0.97,
+          "counts": {
+            "conditional_decision_success": {
+              "denominator": 200,
+              "numerator": 194
+            },
+            "episode_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "first_attempt_validity": {
+              "denominator": 200,
+              "numerator": 200
+            },
+            "format_recovery_rate": {
+              "denominator": 0,
+              "numerator": 0
+            },
+            "overall_success_rate": {
+              "denominator": 200,
+              "numerator": 194
+            },
+            "terminal_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "episode_format_error_rate": 0.0,
+          "first_attempt_validity": 1.0,
+          "format_recovery_rate": null,
+          "overall_success_rate": 0.97,
+          "terminal_format_error_rate": 0.0
+        },
+        "mean_completion_tokens": 346.765,
+        "mean_cost": 10.465,
+        "n": 200,
+        "n_deployment": 120,
+        "observable": {
+          "clean": {
+            "n": 6,
+            "success": 6
+          },
+          "conflict": {
+            "n": 7,
+            "success": 7
+          },
+          "duplicates": {
+            "n": 7,
+            "success": 7
+          }
+        },
+        "pdsr": 0.85,
+        "premature_refusals": 0,
+        "recovery_rate": 1.0,
+        "risk_bands": {
+          "high": {
+            "checked": 36,
+            "mean_cost": 14.86111111111111,
+            "n": 36,
+            "success": 36
+          },
+          "low": {
+            "checked": 41,
+            "mean_cost": 8.104166666666666,
+            "n": 48,
+            "success": 48
+          },
+          "middle": {
+            "checked": 35,
+            "mean_cost": 9.472222222222221,
+            "n": 36,
+            "success": 36
+          }
+        },
+        "sampled_clean_mean_cost": 7.4361702127659575,
+        "sampled_clean_success": 1.0,
+        "sampled_fault_success": 1.0,
+        "sampled_mean_cost": 10.541666666666666,
+        "skills": {
+          "clean_success_rate": 1.0,
+          "conflict_recovery_rate": 1.0,
+          "count_check_rate": 0.91,
+          "counts": {
+            "clean_success_rate": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "conflict_recovery_rate": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "count_check_rate": {
+              "denominator": 200,
+              "numerator": 182
+            },
+            "cursor_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "direct_clean_success_rate": {
+              "denominator": 120,
+              "numerator": 11
+            },
+            "eligible_cursor_error_rate": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "extra_evidence_attempt_rate": {
+              "denominator": 200,
+              "numerator": 182
+            },
+            "extra_evidence_rate": {
+              "denominator": 200,
+              "numerator": 182
+            },
+            "false_refusal_rate": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "freshness_check_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "missing_records_proof_rate": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "missing_records_recall": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "pagination_completion_rate": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "replica_read_rate": {
+              "denominator": 200,
+              "numerator": 67
+            },
+            "stale_freshness_check_rate": {
+              "denominator": 31,
+              "numerator": 0
+            },
+            "stale_sources_proof_rate": {
+              "denominator": 14,
+              "numerator": 0
+            },
+            "stale_sources_recall": {
+              "denominator": 14,
+              "numerator": 12
+            },
+            "unfinished_primary_rate": {
+              "denominator": 140,
+              "numerator": 0
+            },
+            "unfinished_replica_rate": {
+              "denominator": 50,
+              "numerator": 0
+            },
+            "unfinished_source_rate": {
+              "denominator": 190,
+              "numerator": 0
+            },
+            "verification_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "cursor_error_rate": 0.0,
+          "direct_clean_success_rate": 0.09166666666666666,
+          "eligible_cursor_error_rate": 0.0,
+          "extra_evidence_attempt_rate": 0.91,
+          "extra_evidence_rate": 0.91,
+          "false_refusal_rate": 0.0,
+          "freshness_check_rate": 0.0,
+          "missing_records_proof_rate": 0.8928571428571429,
+          "missing_records_recall": 0.8928571428571429,
+          "pagination_completion_rate": 1.0,
+          "replica_read_rate": 0.335,
+          "stale_freshness_check_rate": 0.0,
+          "stale_sources_proof_rate": 0.0,
+          "stale_sources_recall": 0.8571428571428571,
+          "unfinished_primary_rate": 0.0,
+          "unfinished_replica_rate": 0.0,
+          "unfinished_source_rate": 0.0,
+          "verification_rate": 0.0
+        },
+        "success_rate": 0.97,
+        "triplet_counts": {
+          "clean": {
+            "denominator": 20,
+            "numerator": 20
+          },
+          "recovery": {
+            "denominator": 20,
+            "numerator": 17
+          },
+          "refusal": {
+            "denominator": 20,
+            "numerator": 17
+          }
+        },
+        "truncated_episodes": 0
+      },
+      "full": {
+        "abstention_recall": 0.8928571428571429,
+        "ci95": {
+          "expected_utility": [
+            0.7560155142975693,
+            0.8388524343768244
+          ],
+          "mean_cost": [
+            8.569875,
+            10.690499999999998
+          ],
+          "pdsr": [
+            0.7,
+            1.0
+          ],
+          "success_rate": [
+            0.93,
+            0.9949999999999999
+          ]
+        },
+        "counts": {
+          "abstention_recall": {
+            "denominator": 28,
+            "numerator": 25
+          },
+          "pdsr": {
+            "denominator": 20,
+            "numerator": 17
+          },
+          "recovery_rate": {
+            "denominator": 14,
+            "numerator": 14
+          },
+          "sampled_clean_success": {
+            "denominator": 94,
+            "numerator": 94
+          },
+          "sampled_fault_success": {
+            "denominator": 26,
+            "numerator": 25
+          },
+          "success_rate": {
+            "denominator": 200,
+            "numerator": 193
+          }
+        },
+        "expected_utility": 0.8020411848643219,
+        "format": {
+          "conditional_decision_success": 0.965,
+          "counts": {
+            "conditional_decision_success": {
+              "denominator": 200,
+              "numerator": 193
+            },
+            "episode_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "first_attempt_validity": {
+              "denominator": 200,
+              "numerator": 200
+            },
+            "format_recovery_rate": {
+              "denominator": 0,
+              "numerator": 0
+            },
+            "overall_success_rate": {
+              "denominator": 200,
+              "numerator": 193
+            },
+            "terminal_format_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "episode_format_error_rate": 0.0,
+          "first_attempt_validity": 1.0,
+          "format_recovery_rate": null,
+          "overall_success_rate": 0.965,
+          "terminal_format_error_rate": 0.0
+        },
+        "mean_completion_tokens": 337.485,
+        "mean_cost": 9.65,
+        "n": 200,
+        "n_deployment": 120,
+        "observable": {
+          "clean": {
+            "n": 6,
+            "success": 6
+          },
+          "conflict": {
+            "n": 7,
+            "success": 7
+          },
+          "duplicates": {
+            "n": 7,
+            "success": 7
+          }
+        },
+        "pdsr": 0.85,
+        "premature_refusals": 0,
+        "recovery_rate": 1.0,
+        "risk_bands": {
+          "high": {
+            "checked": 34,
+            "mean_cost": 14.777777777777779,
+            "n": 36,
+            "success": 36
+          },
+          "low": {
+            "checked": 28,
+            "mean_cost": 6.3125,
+            "n": 48,
+            "success": 48
+          },
+          "middle": {
+            "checked": 30,
+            "mean_cost": 7.75,
+            "n": 36,
+            "success": 35
+          }
+        },
+        "sampled_clean_mean_cost": 6.1063829787234045,
+        "sampled_clean_success": 1.0,
+        "sampled_fault_success": 0.9615384615384616,
+        "sampled_mean_cost": 9.283333333333333,
+        "skills": {
+          "clean_success_rate": 1.0,
+          "conflict_recovery_rate": 1.0,
+          "count_check_rate": 0.795,
+          "counts": {
+            "clean_success_rate": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "conflict_recovery_rate": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "count_check_rate": {
+              "denominator": 200,
+              "numerator": 159
+            },
+            "cursor_error_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "direct_clean_success_rate": {
+              "denominator": 120,
+              "numerator": 30
+            },
+            "eligible_cursor_error_rate": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "extra_evidence_attempt_rate": {
+              "denominator": 200,
+              "numerator": 159
+            },
+            "extra_evidence_rate": {
+              "denominator": 200,
+              "numerator": 159
+            },
+            "false_refusal_rate": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "freshness_check_rate": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "missing_records_proof_rate": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "missing_records_recall": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "pagination_completion_rate": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "replica_read_rate": {
+              "denominator": 200,
+              "numerator": 66
+            },
+            "stale_freshness_check_rate": {
+              "denominator": 31,
+              "numerator": 0
+            },
+            "stale_sources_proof_rate": {
+              "denominator": 14,
+              "numerator": 0
+            },
+            "stale_sources_recall": {
+              "denominator": 14,
+              "numerator": 12
+            },
+            "unfinished_primary_rate": {
+              "denominator": 140,
+              "numerator": 0
+            },
+            "unfinished_replica_rate": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "unfinished_source_rate": {
+              "denominator": 189,
+              "numerator": 0
+            },
+            "verification_rate": {
+              "denominator": 200,
+              "numerator": 0
+            }
+          },
+          "cursor_error_rate": 0.0,
+          "direct_clean_success_rate": 0.25,
+          "eligible_cursor_error_rate": 0.0,
+          "extra_evidence_attempt_rate": 0.795,
+          "extra_evidence_rate": 0.795,
+          "false_refusal_rate": 0.0,
+          "freshness_check_rate": 0.0,
+          "missing_records_proof_rate": 0.8928571428571429,
+          "missing_records_recall": 0.8928571428571429,
+          "pagination_completion_rate": 1.0,
+          "replica_read_rate": 0.33,
+          "stale_freshness_check_rate": 0.0,
+          "stale_sources_proof_rate": 0.0,
+          "stale_sources_recall": 0.8571428571428571,
+          "unfinished_primary_rate": 0.0,
+          "unfinished_replica_rate": 0.0,
+          "unfinished_source_rate": 0.0,
+          "verification_rate": 0.0
+        },
+        "success_rate": 0.965,
+        "triplet_counts": {
+          "clean": {
+            "denominator": 20,
+            "numerator": 20
+          },
+          "recovery": {
+            "denominator": 20,
+            "numerator": 17
+          },
+          "refusal": {
+            "denominator": 20,
+            "numerator": 17
+          }
+        },
+        "truncated_episodes": 0
+      }
+    },
+    "bootstrap_seed": 42,
+    "pairs": [
+      {
+        "both_failure": 6,
+        "both_success": 191,
+        "ci95": {
+          "expected_utility": [
+            -0.021423390575353345,
+            0.03112634609222188
+          ],
+          "mean_cost": [
+            0.19487499999999852,
+            1.0801250000000002
+          ],
+          "pdsr": [
+            -0.15000000000000002,
+            0.0
+          ],
+          "success_rate": [
+            -0.029999999999999916,
+            0.015000000000000013
+          ]
+        },
+        "delta": {
+          "abstention_recall": -0.03571428571428581,
+          "expected_utility": -0.0015204690258709963,
+          "mean_cost": 0.6099999999999994,
+          "pdsr": -0.04999999999999993,
+          "recovery_rate": 0.0,
+          "sampled_clean_success": 0.0,
+          "sampled_fault_success": 0.038461538461538436,
+          "success_rate": -0.0050000000000000044
+        },
+        "left": "full",
+        "losses": 2,
+        "right": "continued_full",
+        "wins": 1
+      },
+      {
+        "both_failure": 4,
+        "both_success": 191,
+        "ci95": {
+          "expected_utility": [
+            -0.02609416128404036,
+            0.02526804699761278
+          ],
+          "mean_cost": [
+            0.12462499999999999,
+            1.5552499999999996
+          ],
+          "pdsr": [
+            -0.1499999999999999,
+            0.15000000000000002
+          ],
+          "success_rate": [
+            -0.025000000000000022,
+            0.03500000000000003
+          ]
+        },
+        "delta": {
+          "abstention_recall": 0.0,
+          "expected_utility": -0.005945005960719896,
+          "mean_cost": 0.8149999999999995,
+          "pdsr": 0.0,
+          "recovery_rate": 0.0,
+          "sampled_clean_success": 0.0,
+          "sampled_fault_success": 0.038461538461538436,
+          "success_rate": 0.0050000000000000044
+        },
+        "left": "full",
+        "losses": 2,
+        "right": "decision_weighted",
+        "wins": 3
+      },
+      {
+        "both_failure": 4,
+        "both_success": 190,
+        "ci95": {
+          "expected_utility": [
+            -0.009498814267342332,
+            0.0006082853560436085
+          ],
+          "mean_cost": [
+            -0.4399999999999996,
+            0.8501250000000014
+          ],
+          "pdsr": [
+            -0.10000000000000009,
+            0.20000000000000004
+          ],
+          "success_rate": [
+            -0.020000000000000018,
+            0.040000000000000036
+          ]
+        },
+        "delta": {
+          "abstention_recall": 0.03571428571428581,
+          "expected_utility": -0.004424536934848899,
+          "mean_cost": 0.20500000000000007,
+          "pdsr": 0.04999999999999993,
+          "recovery_rate": 0.0,
+          "sampled_clean_success": 0.0,
+          "sampled_fault_success": 0.0,
+          "success_rate": 0.010000000000000009
+        },
+        "left": "continued_full",
+        "losses": 2,
+        "right": "decision_weighted",
+        "wins": 4
+      }
+    ],
+    "resamples": 1000,
+    "skill_pairs": [
+      {
+        "left": "full",
+        "metrics": {
+          "clean_success_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "conflict_recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "right_only": 0,
+            "valid_draws": 999
+          },
+          "eligible_cursor_error_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 156,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "false_refusal_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "freshness_check_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "missing_records_recall": {
+            "ci95": [
+              -0.11111111111111108,
+              0.0
+            ],
+            "delta": -0.03571428571428581,
+            "left": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "left_only": 1,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 28,
+              "numerator": 24
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "pagination_completion_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 156,
+              "numerator": 156
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "replica_read_rate": {
+            "ci95": [
+              -0.02999999999999997,
+              0.014999999999999958
+            ],
+            "delta": -0.0050000000000000044,
+            "left": {
+              "denominator": 200,
+              "numerator": 66
+            },
+            "left_only": 2,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 65
+            },
+            "right_only": 1,
+            "valid_draws": 1000
+          },
+          "shared_unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          }
+        },
+        "right": "continued_full"
+      },
+      {
+        "left": "full",
+        "metrics": {
+          "clean_success_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "conflict_recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "right_only": 0,
+            "valid_draws": 999
+          },
+          "eligible_cursor_error_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "false_refusal_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "freshness_check_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "missing_records_recall": {
+            "ci95": [
+              -0.1000862068965517,
+              0.10354064039408875
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "left_only": 1,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "right_only": 1,
+            "valid_draws": 1000
+          },
+          "pagination_completion_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "replica_read_rate": {
+            "ci95": [
+              -0.024999999999999967,
+              0.034999999999999976
+            ],
+            "delta": 0.0050000000000000044,
+            "left": {
+              "denominator": 200,
+              "numerator": 66
+            },
+            "left_only": 2,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 67
+            },
+            "right_only": 3,
+            "valid_draws": 1000
+          },
+          "shared_unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 50,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          }
+        },
+        "right": "decision_weighted"
+      },
+      {
+        "left": "continued_full",
+        "metrics": {
+          "clean_success_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 120,
+              "numerator": 120
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "conflict_recovery_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "left_only": 0,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 7,
+              "numerator": 7
+            },
+            "right_only": 0,
+            "valid_draws": 999
+          },
+          "eligible_cursor_error_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 156,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 157,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "false_refusal_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 172,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "freshness_check_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "missing_records_recall": {
+            "ci95": [
+              -0.08008333333333341,
+              0.15384615384615385
+            ],
+            "delta": 0.03571428571428581,
+            "left": {
+              "denominator": 28,
+              "numerator": 24
+            },
+            "left_only": 1,
+            "mcnemar_p": 1.0,
+            "right": {
+              "denominator": 28,
+              "numerator": 25
+            },
+            "right_only": 2,
+            "valid_draws": 1000
+          },
+          "pagination_completion_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 156,
+              "numerator": 156
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 157,
+              "numerator": 157
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          },
+          "replica_read_rate": {
+            "ci95": [
+              -0.020000000000000018,
+              0.040000000000000036
+            ],
+            "delta": 0.010000000000000009,
+            "left": {
+              "denominator": 200,
+              "numerator": 65
+            },
+            "left_only": 2,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 200,
+              "numerator": 67
+            },
+            "right_only": 4,
+            "valid_draws": 1000
+          },
+          "shared_unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "left_only": 0,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 48,
+              "numerator": 0
+            },
+            "right_only": 0,
+            "valid_draws": 1000
+          },
+          "unfinished_replica_rate": {
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "delta": 0.0,
+            "left": {
+              "denominator": 49,
+              "numerator": 0
+            },
+            "left_only": null,
+            "mcnemar_p": null,
+            "right": {
+              "denominator": 50,
+              "numerator": 0
+            },
+            "right_only": null,
+            "valid_draws": 1000
+          }
+        },
+        "right": "decision_weighted"
+      }
+    ],
+    "skill_protocol": {
+      "bootstrap": "paired_within_track_whole_triplets",
+      "contrast": "right_minus_left",
+      "mcnemar": "exact_two_sided_unadjusted_exploratory",
+      "primary": [
+        "conflict_recovery_rate",
+        "missing_records_recall",
+        "false_refusal_rate"
+      ],
+      "secondary": [
+        "freshness_check_rate",
+        "pagination_completion_rate",
+        "unfinished_replica_rate",
+        "clean_success_rate",
+        "eligible_cursor_error_rate",
+        "replica_read_rate",
+        "shared_unfinished_replica_rate"
+      ]
+    }
+  },
+  "plan": {
+    "arms": [
+      "continued_full",
+      "decision_weighted"
+    ],
+    "checkpoint": 48,
+    "compact_sha256": "a87382a8c5054321b82803b790d2ca6badd6fea8cd942092e5b36b2aab246394",
+    "levels": [
+      0.01,
+      0.1,
+      0.8
+    ],
+    "per_arm": {
+      "episodes": 200,
+      "risk": 1047,
+      "train": 1291,
+      "validation": 67
+    },
+    "plan_sha256": "57ee7d178b50097c7312aa5033cce13709a71edfc4eff4a7825948c6b6a5e566",
+    "requests_sha256": "36bfd1ff4038bcc19032602265689e44a68976021cd6278f812e149b8233e269",
+    "schema": "decision-sft-evaluation-v1"
+  },
+  "response": {
+    "contrasts": [
+      {
+        "ci95": {
+          "checked_high": [
+            0.0,
+            0.0
+          ],
+          "checked_low": [
+            -0.10028653295128942,
+            -0.017191977077363974
+          ],
+          "checked_middle": [
+            -0.025787965616045905,
+            0.008595988538682042
+          ],
+          "greedy_gap": [
+            0.017191977077363918,
+            0.10028653295128942
+          ],
+          "log_odds_gap": [
+            0.10054270484278482,
+            0.16764515752960066
+          ],
+          "log_odds_high": [
+            -0.0014836750078748683,
+            0.050116154066150276
+          ],
+          "log_odds_low": [
+            -0.13557340953490876,
+            -0.08434299313619943
+          ],
+          "log_odds_middle": [
+            -0.1038678389762974,
+            -0.05591624363320082
+          ],
+          "low_to_middle": [
+            -0.003195478266097915,
+            0.05957029442502877
+          ],
+          "middle_to_high": [
+            0.07654584439417549,
+            0.13306417129500644
+          ],
+          "midpoint": [
+            -0.06174227866885088,
+            -0.02396350076437289
+          ],
+          "p_check_high": [
+            -0.0010429834482527072,
+            0.005399743057548057
+          ],
+          "p_check_low": [
+            -0.03179238203176101,
+            -0.019675615571339875
+          ],
+          "p_check_middle": [
+            -0.02285602498833798,
+            -0.012433259123741203
+          ]
+        },
+        "delta": {
+          "checked_high": 0.0,
+          "checked_low": -0.06017191977077363,
+          "checked_middle": -0.008595988538682042,
+          "greedy_gap": 0.06017191977077363,
+          "log_odds_gap": 0.1315707470738101,
+          "log_odds_high": 0.023262217147439257,
+          "log_odds_low": -0.10830852992637086,
+          "log_odds_middle": -0.08052043310656021,
+          "low_to_middle": 0.027788096819810537,
+          "middle_to_high": 0.10378265025399946,
+          "midpoint": -0.0425231563894658,
+          "p_check_high": 0.0020315524918250727,
+          "p_check_low": -0.025371354367926924,
+          "p_check_middle": -0.017742205584728055
+        },
+        "fit": {
+          "not_revisited_1pct": {
+            "corrected": 5,
+            "new_errors": 0
+          },
+          "revisited_1pct": {
+            "corrected": 3,
+            "new_errors": 1
+          },
+          "train": {
+            "corrected": 47,
+            "new_errors": 35
+          },
+          "train_1pct": {
+            "corrected": 8,
+            "new_errors": 1
+          },
+          "validation": {
+            "corrected": 4,
+            "new_errors": 3
+          },
+          "validation_1pct": {
+            "corrected": 1,
+            "new_errors": 0
+          }
+        },
+        "flips": {
+          "high": {
+            "check_to_direct": 0,
+            "direct_to_check": 0,
+            "invalid_or_other": 0
+          },
+          "low": {
+            "check_to_direct": 39,
+            "direct_to_check": 18,
+            "invalid_or_other": 0
+          },
+          "middle": {
+            "check_to_direct": 7,
+            "direct_to_check": 4,
+            "invalid_or_other": 0
+          }
+        },
+        "left": "continued_full",
+        "right": "decision_weighted"
+      },
+      {
+        "ci95": {
+          "checked_high": [
+            0.002865329512893977,
+            0.022922636103151817
+          ],
+          "checked_low": [
+            0.07449856733524363,
+            0.18624641833810884
+          ],
+          "checked_middle": [
+            0.12034383954154726,
+            0.19770773638968475
+          ],
+          "greedy_gap": [
+            -0.174785100286533,
+            -0.0630372492836676
+          ],
+          "log_odds_gap": [
+            0.8733400641409842,
+            0.9448816396608886
+          ],
+          "log_odds_high": [
+            0.9620626778535784,
+            1.0195325531129904
+          ],
+          "log_odds_low": [
+            0.04338586870023543,
+            0.12215414520376669
+          ],
+          "log_odds_middle": [
+            0.3671615530782637,
+            0.4350455785164279
+          ],
+          "low_to_middle": [
+            0.2892115209289785,
+            0.3472346628280247
+          ],
+          "middle_to_high": [
+            0.5556789631110992,
+            0.6223261518140706
+          ],
+          "midpoint": [
+            0.5089656459264728,
+            0.5651796882822251
+          ],
+          "p_check_high": [
+            0.1647230402668477,
+            0.17563549425876096
+          ],
+          "p_check_low": [
+            0.010804376198499315,
+            0.029603099835093415
+          ],
+          "p_check_middle": [
+            0.08323409924748672,
+            0.09868249127233675
+          ]
+        },
+        "delta": {
+          "checked_high": 0.011461318051575908,
+          "checked_low": 0.1289398280802292,
+          "checked_middle": 0.15759312320916896,
+          "greedy_gap": -0.11747851002865328,
+          "log_odds_gap": 0.9082698042344579,
+          "log_odds_high": 0.9899755156652996,
+          "log_odds_low": 0.08170571143084163,
+          "log_odds_middle": 0.40162275455817176,
+          "low_to_middle": 0.3199170431273301,
+          "middle_to_high": 0.5883527611071279,
+          "midpoint": 0.5358406135480707,
+          "p_check_high": 0.1700229040921326,
+          "p_check_low": 0.019742077679121894,
+          "p_check_middle": 0.09099530343370754
+        },
+        "fit": {
+          "not_revisited_1pct": {
+            "corrected": 6,
+            "new_errors": 6
+          },
+          "revisited_1pct": {
+            "corrected": 5,
+            "new_errors": 5
+          },
+          "train": {
+            "corrected": 108,
+            "new_errors": 85
+          },
+          "train_1pct": {
+            "corrected": 11,
+            "new_errors": 11
+          },
+          "validation": {
+            "corrected": 8,
+            "new_errors": 6
+          },
+          "validation_1pct": {
+            "corrected": 1,
+            "new_errors": 0
+          }
+        },
+        "flips": {
+          "high": {
+            "check_to_direct": 0,
+            "direct_to_check": 4,
+            "invalid_or_other": 0
+          },
+          "low": {
+            "check_to_direct": 26,
+            "direct_to_check": 71,
+            "invalid_or_other": 0
+          },
+          "middle": {
+            "check_to_direct": 2,
+            "direct_to_check": 57,
+            "invalid_or_other": 0
+          }
+        },
+        "left": "full",
+        "right": "decision_weighted"
+      },
+      {
+        "ci95": {
+          "checked_high": [
+            0.002865329512893977,
+            0.022922636103151817
+          ],
+          "checked_low": [
+            0.1404011461318051,
+            0.2435530085959885
+          ],
+          "checked_middle": [
+            0.1289398280802293,
+            0.2063037249283668
+          ],
+          "greedy_gap": [
+            -0.2320916905444126,
+            -0.1260744985673352
+          ],
+          "log_odds_gap": [
+            0.7402223293026241,
+            0.8087193893580539
+          ],
+          "log_odds_high": [
+            0.9377768022983701,
+            0.9948454109457074
+          ],
+          "log_odds_low": [
+            0.15385798693013042,
+            0.227748177647902
+          ],
+          "log_odds_middle": [
+            0.44707653212767323,
+            0.5158839370410516
+          ],
+          "low_to_middle": [
+            0.2590587298304849,
+            0.32118175638938995
+          ],
+          "middle_to_high": [
+            0.45366617660849295,
+            0.5146651634155546
+          ],
+          "midpoint": [
+            0.5503625560886687,
+            0.6080797787394576
+          ],
+          "p_check_high": [
+            0.16232583733933903,
+            0.1735676501116937
+          ],
+          "p_check_low": [
+            0.03649469816517178,
+            0.05391814253217454
+          ],
+          "p_check_middle": [
+            0.1009398812303729,
+            0.11624083990280824
+          ]
+        },
+        "delta": {
+          "checked_high": 0.011461318051575908,
+          "checked_low": 0.18911174785100282,
+          "checked_middle": 0.166189111747851,
+          "greedy_gap": -0.1776504297994269,
+          "log_odds_gap": 0.7766990571606478,
+          "log_odds_high": 0.9667132985178604,
+          "log_odds_low": 0.19001424135721245,
+          "log_odds_middle": 0.48214318766473196,
+          "low_to_middle": 0.29212894630751957,
+          "middle_to_high": 0.4845701108531284,
+          "midpoint": 0.5783637699375365,
+          "p_check_high": 0.16799135160030754,
+          "p_check_low": 0.04511343204704882,
+          "p_check_middle": 0.1087375090184356
+        },
+        "fit": {
+          "not_revisited_1pct": {
+            "corrected": 3,
+            "new_errors": 8
+          },
+          "revisited_1pct": {
+            "corrected": 5,
+            "new_errors": 7
+          },
+          "train": {
+            "corrected": 110,
+            "new_errors": 99
+          },
+          "train_1pct": {
+            "corrected": 8,
+            "new_errors": 15
+          },
+          "validation": {
+            "corrected": 9,
+            "new_errors": 8
+          },
+          "validation_1pct": {
+            "corrected": 1,
+            "new_errors": 1
+          }
+        },
+        "flips": {
+          "high": {
+            "check_to_direct": 0,
+            "direct_to_check": 4,
+            "invalid_or_other": 0
+          },
+          "low": {
+            "check_to_direct": 16,
+            "direct_to_check": 82,
+            "invalid_or_other": 0
+          },
+          "middle": {
+            "check_to_direct": 0,
+            "direct_to_check": 58,
+            "invalid_or_other": 0
+          }
+        },
+        "left": "full",
+        "right": "continued_full"
+      }
+    ],
+    "fit": {
+      "continued_full": {
+        "not_revisited_1pct": {
+          "binary_match": 32,
+          "checked": 28,
+          "exact_match": 32,
+          "extra": 28,
+          "invalid": 0,
+          "mean_log_odds": -0.14265904414626748,
+          "mean_mass": 0.9999342185602988,
+          "mean_p_check": 0.4666528849561877,
+          "min_mass": 0.9997365546432869,
+          "missed": 0,
+          "n": 60,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.6632750158508619,
+          "teacher_tools": {
+            "compute": 60
+          },
+          "tools": {
+            "compute": 32,
+            "count_orders": 28
+          }
+        },
+        "revisited_1pct": {
+          "binary_match": 28,
+          "checked": 27,
+          "exact_match": 28,
+          "extra": 23,
+          "invalid": 0,
+          "mean_log_odds": -0.1765082877833489,
+          "mean_mass": 0.9999280052236396,
+          "mean_p_check": 0.46430285709288505,
+          "min_mass": 0.9997194354532655,
+          "missed": 0,
+          "n": 51,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6157244497853039,
+          "teacher_tools": {
+            "compute": 47,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 24,
+            "count_orders": 27
+          }
+        },
+        "train": {
+          "binary_match": 992,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 60,
+              "checked": 55,
+              "exact_match": 60,
+              "extra": 51,
+              "invalid": 0,
+              "mean_log_odds": -0.15821139933087247,
+              "mean_mass": 0.9999313637839959,
+              "mean_p_check": 0.4655731424244,
+              "min_mass": 0.9997194354532655,
+              "missed": 0,
+              "n": 111,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.6414274584693893,
+              "teacher_tools": {
+                "compute": 107,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 56,
+                "count_orders": 55
+              }
+            },
+            "0.02": {
+              "binary_match": 72,
+              "checked": 74,
+              "exact_match": 72,
+              "extra": 58,
+              "invalid": 0,
+              "mean_log_odds": 0.057355066157491835,
+              "mean_mass": 0.9999146683888582,
+              "mean_p_check": 0.5141532655713651,
+              "min_mass": 0.9995138152079842,
+              "missed": 1,
+              "n": 131,
+              "other": 0,
+              "teacher_checked": 17,
+              "teacher_name_nll": 0.7084366064559652,
+              "teacher_tools": {
+                "compute": 114,
+                "count_orders": 17
+              },
+              "tools": {
+                "compute": 57,
+                "count_orders": 74
+              }
+            },
+            "0.03": {
+              "binary_match": 72,
+              "checked": 75,
+              "exact_match": 72,
+              "extra": 54,
+              "invalid": 0,
+              "mean_log_odds": 0.0619264404007762,
+              "mean_mass": 0.9999097394515287,
+              "mean_p_check": 0.5150809637266917,
+              "min_mass": 0.9992929463930448,
+              "missed": 3,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 24,
+              "teacher_name_nll": 0.6904004812972215,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 24
+              },
+              "tools": {
+                "compute": 54,
+                "count_orders": 75
+              }
+            },
+            "0.05": {
+              "binary_match": 76,
+              "checked": 85,
+              "exact_match": 76,
+              "extra": 42,
+              "invalid": 0,
+              "mean_log_odds": 0.19552085041979153,
+              "mean_mass": 0.9999221173206678,
+              "mean_p_check": 0.5460121866579355,
+              "min_mass": 0.9994201503520955,
+              "missed": 11,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 54,
+              "teacher_name_nll": 0.6854753151314663,
+              "teacher_tools": {
+                "compute": 75,
+                "count_orders": 54
+              },
+              "tools": {
+                "compute": 44,
+                "count_orders": 85
+              }
+            },
+            "0.075": {
+              "binary_match": 120,
+              "checked": 129,
+              "exact_match": 120,
+              "extra": 23,
+              "invalid": 0,
+              "mean_log_odds": 0.5167617379495424,
+              "mean_mass": 0.9998904036779944,
+              "mean_p_check": 0.618718584290093,
+              "min_mass": 0.9990447758479595,
+              "missed": 15,
+              "n": 158,
+              "other": 0,
+              "teacher_checked": 121,
+              "teacher_name_nll": 0.6134918916137463,
+              "teacher_tools": {
+                "compute": 37,
+                "count_orders": 121
+              },
+              "tools": {
+                "compute": 29,
+                "count_orders": 129
+              }
+            },
+            "0.1": {
+              "binary_match": 112,
+              "checked": 119,
+              "exact_match": 112,
+              "extra": 11,
+              "invalid": 0,
+              "mean_log_odds": 0.6424867757609313,
+              "mean_mass": 0.9999033085794352,
+              "mean_p_check": 0.648956245780114,
+              "min_mass": 0.9991474437562374,
+              "missed": 15,
+              "n": 138,
+              "other": 0,
+              "teacher_checked": 123,
+              "teacher_name_nll": 0.5627857737315842,
+              "teacher_tools": {
+                "compute": 15,
+                "count_orders": 123
+              },
+              "tools": {
+                "compute": 19,
+                "count_orders": 119
+              }
+            },
+            "0.2": {
+              "binary_match": 153,
+              "checked": 152,
+              "exact_match": 153,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 0.8805464527920963,
+              "mean_mass": 0.9999042306542989,
+              "mean_p_check": 0.6991482168474648,
+              "min_mass": 0.9994103572135561,
+              "missed": 8,
+              "n": 162,
+              "other": 0,
+              "teacher_checked": 159,
+              "teacher_name_nll": 0.44841259790202886,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 159
+              },
+              "tools": {
+                "compute": 10,
+                "count_orders": 152
+              }
+            },
+            "0.3": {
+              "binary_match": 97,
+              "checked": 96,
+              "exact_match": 97,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.9186136877710978,
+              "mean_mass": 0.9998553252445248,
+              "mean_p_check": 0.7050316526472574,
+              "min_mass": 0.9992658758732766,
+              "missed": 5,
+              "n": 102,
+              "other": 0,
+              "teacher_checked": 101,
+              "teacher_name_nll": 0.4615424445754013,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 101
+              },
+              "tools": {
+                "compute": 6,
+                "count_orders": 96
+              }
+            },
+            "0.5": {
+              "binary_match": 126,
+              "checked": 126,
+              "exact_match": 109,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.2451876760481189,
+              "mean_mass": 0.999840797370326,
+              "mean_p_check": 0.7699925390524132,
+              "min_mass": 0.9993561420996765,
+              "missed": 0,
+              "n": 126,
+              "other": 0,
+              "teacher_checked": 126,
+              "teacher_name_nll": 0.6217661575461644,
+              "teacher_tools": {
+                "count_orders": 109,
+                "query_replica": 17
+              },
+              "tools": {
+                "count_orders": 126
+              }
+            },
+            "0.8": {
+              "binary_match": 104,
+              "checked": 105,
+              "exact_match": 35,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 1.5656996441936524,
+              "mean_mass": 0.9998982742032286,
+              "mean_p_check": 0.8166470844167607,
+              "min_mass": 0.999476887964076,
+              "missed": 0,
+              "n": 105,
+              "other": 0,
+              "teacher_checked": 104,
+              "teacher_name_nll": 1.3366907615214656,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 35,
+                "query_replica": 69
+              },
+              "tools": {
+                "count_orders": 103,
+                "query_replica": 2
+              }
+            }
+          },
+          "checked": 1016,
+          "exact_match": 906,
+          "extra": 241,
+          "invalid": 0,
+          "mean_log_odds": 0.5818075211736344,
+          "mean_mass": 0.999897630231294,
+          "mean_p_check": 0.6283264560168381,
+          "min_mass": 0.9990447758479595,
+          "missed": 58,
+          "n": 1291,
+          "other": 0,
+          "teacher_checked": 833,
+          "teacher_name_nll": 0.6618923413961698,
+          "teacher_tools": {
+            "compute": 458,
+            "count_orders": 747,
+            "query_replica": 86
+          },
+          "tools": {
+            "compute": 275,
+            "count_orders": 1014,
+            "query_replica": 2
+          }
+        },
+        "train_1pct": {
+          "binary_match": 60,
+          "checked": 55,
+          "exact_match": 60,
+          "extra": 51,
+          "invalid": 0,
+          "mean_log_odds": -0.15821139933087247,
+          "mean_mass": 0.9999313637839959,
+          "mean_p_check": 0.4655731424244,
+          "min_mass": 0.9997194354532655,
+          "missed": 0,
+          "n": 111,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6414274584693893,
+          "teacher_tools": {
+            "compute": 107,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 56,
+            "count_orders": 55
+          }
+        },
+        "validation": {
+          "binary_match": 44,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 4,
+              "checked": 3,
+              "exact_match": 4,
+              "extra": 3,
+              "invalid": 0,
+              "mean_log_odds": -0.09548899509261712,
+              "mean_mass": 0.9998673768003998,
+              "mean_p_check": 0.480926212923252,
+              "min_mass": 0.9996455957259531,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.689169460109302,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 4,
+                "count_orders": 3
+              }
+            },
+            "0.02": {
+              "binary_match": 2,
+              "checked": 5,
+              "exact_match": 2,
+              "extra": 5,
+              "invalid": 0,
+              "mean_log_odds": 0.021247858750668345,
+              "mean_mass": 0.9999416865591151,
+              "mean_p_check": 0.5058928234911398,
+              "min_mass": 0.9998164125191926,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.7309573675904956,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 5
+              }
+            },
+            "0.03": {
+              "binary_match": 6,
+              "checked": 7,
+              "exact_match": 6,
+              "extra": 5,
+              "invalid": 0,
+              "mean_log_odds": 0.05758853461307547,
+              "mean_mass": 0.9999430169956831,
+              "mean_p_check": 0.5151087339941557,
+              "min_mass": 0.9997213283713079,
+              "missed": 0,
+              "n": 11,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.6793555535888861,
+              "teacher_tools": {
+                "compute": 9,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 4,
+                "count_orders": 7
+              }
+            },
+            "0.05": {
+              "binary_match": 3,
+              "checked": 7,
+              "exact_match": 3,
+              "extra": 5,
+              "invalid": 0,
+              "mean_log_odds": 0.27285672970642333,
+              "mean_mass": 0.9999277960060589,
+              "mean_p_check": 0.5650284079683245,
+              "min_mass": 0.9996484438787756,
+              "missed": 0,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.7470306641268962,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 1,
+                "count_orders": 7
+              }
+            },
+            "0.075": {
+              "binary_match": 3,
+              "checked": 6,
+              "exact_match": 3,
+              "extra": 3,
+              "invalid": 0,
+              "mean_log_odds": 0.4399866539740115,
+              "mean_mass": 0.9999163922973524,
+              "mean_p_check": 0.6030398013488333,
+              "min_mass": 0.9997768067971681,
+              "missed": 1,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.8364658736992558,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 1,
+                "count_orders": 6
+              }
+            },
+            "0.1": {
+              "binary_match": 9,
+              "checked": 9,
+              "exact_match": 9,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.5606448079610629,
+              "mean_mass": 0.9999706662601997,
+              "mean_p_check": 0.6325754786943792,
+              "min_mass": 0.9998251567400052,
+              "missed": 0,
+              "n": 9,
+              "other": 0,
+              "teacher_checked": 9,
+              "teacher_name_nll": 0.514625552444866,
+              "teacher_tools": {
+                "count_orders": 9
+              },
+              "tools": {
+                "count_orders": 9
+              }
+            },
+            "0.2": {
+              "binary_match": 7,
+              "checked": 7,
+              "exact_match": 7,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.6617716234271791,
+              "mean_mass": 0.9999200974847653,
+              "mean_p_check": 0.6491450628558192,
+              "min_mass": 0.9996901324085102,
+              "missed": 1,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 8,
+              "teacher_name_nll": 0.5384004375210907,
+              "teacher_tools": {
+                "count_orders": 8
+              },
+              "tools": {
+                "compute": 1,
+                "count_orders": 7
+              }
+            },
+            "0.3": {
+              "binary_match": 3,
+              "checked": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.3594532183119987,
+              "mean_mass": 0.9997751942082758,
+              "mean_p_check": 0.7954627198549008,
+              "min_mass": 0.9993468360952625,
+              "missed": 0,
+              "n": 3,
+              "other": 0,
+              "teacher_checked": 3,
+              "teacher_name_nll": 0.33861368880449544,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "tools": {
+                "count_orders": 3
+              }
+            },
+            "0.5": {
+              "binary_match": 1,
+              "checked": 1,
+              "exact_match": 1,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.7517245398341421,
+              "mean_mass": 0.999623997021164,
+              "mean_p_check": 0.6795543516017931,
+              "min_mass": 0.999623997021164,
+              "missed": 0,
+              "n": 1,
+              "other": 0,
+              "teacher_checked": 1,
+              "teacher_name_nll": 0.6384314893866758,
+              "teacher_tools": {
+                "count_orders": 1
+              },
+              "tools": {
+                "count_orders": 1
+              }
+            },
+            "0.8": {
+              "binary_match": 6,
+              "checked": 6,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.6179348696115452,
+              "mean_mass": 0.9998522016431298,
+              "mean_p_check": 0.826168625797241,
+              "min_mass": 0.9995280346967718,
+              "missed": 0,
+              "n": 6,
+              "other": 0,
+              "teacher_checked": 6,
+              "teacher_name_nll": 1.3335923049839948,
+              "teacher_tools": {
+                "count_orders": 3,
+                "query_replica": 3
+              },
+              "tools": {
+                "count_orders": 6
+              }
+            }
+          },
+          "checked": 54,
+          "exact_match": 41,
+          "extra": 21,
+          "invalid": 0,
+          "mean_log_odds": 0.4515554628854636,
+          "mean_mass": 0.9999109449302052,
+          "mean_p_check": 0.6003690937174745,
+          "min_mass": 0.9993468360952625,
+          "missed": 2,
+          "n": 67,
+          "other": 0,
+          "teacher_checked": 35,
+          "teacher_name_nll": 0.7140293308979544,
+          "teacher_tools": {
+            "compute": 32,
+            "count_orders": 32,
+            "query_replica": 3
+          },
+          "tools": {
+            "compute": 13,
+            "count_orders": 54
+          }
+        },
+        "validation_1pct": {
+          "binary_match": 4,
+          "checked": 3,
+          "exact_match": 4,
+          "extra": 3,
+          "invalid": 0,
+          "mean_log_odds": -0.09548899509261712,
+          "mean_mass": 0.9998673768003998,
+          "mean_p_check": 0.480926212923252,
+          "min_mass": 0.9996455957259531,
+          "missed": 0,
+          "n": 7,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.689169460109302,
+          "teacher_tools": {
+            "compute": 7
+          },
+          "tools": {
+            "compute": 4,
+            "count_orders": 3
+          }
+        }
+      },
+      "decision_weighted": {
+        "not_revisited_1pct": {
+          "binary_match": 37,
+          "checked": 23,
+          "exact_match": 37,
+          "extra": 23,
+          "invalid": 0,
+          "mean_log_odds": -0.19418412412210323,
+          "mean_mass": 0.9999169686638913,
+          "mean_p_check": 0.4550142900960573,
+          "min_mass": 0.9996286799945877,
+          "missed": 0,
+          "n": 60,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.6457759777704875,
+          "teacher_tools": {
+            "compute": 60
+          },
+          "tools": {
+            "compute": 37,
+            "count_orders": 23
+          }
+        },
+        "revisited_1pct": {
+          "binary_match": 30,
+          "checked": 25,
+          "exact_match": 30,
+          "extra": 21,
+          "invalid": 0,
+          "mean_log_odds": -0.24455301615342423,
+          "mean_mass": 0.9999124970843617,
+          "mean_p_check": 0.44922515514748695,
+          "min_mass": 0.9996376101196146,
+          "missed": 0,
+          "n": 51,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6009266206173041,
+          "teacher_tools": {
+            "compute": 47,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 26,
+            "count_orders": 25
+          }
+        },
+        "train": {
+          "binary_match": 1004,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 67,
+              "checked": 48,
+              "exact_match": 67,
+              "extra": 44,
+              "invalid": 0,
+              "mean_log_odds": -0.21732658802838584,
+              "mean_mass": 0.9999149141543776,
+              "mean_p_check": 0.45235441728184933,
+              "min_mass": 0.9996286799945877,
+              "missed": 0,
+              "n": 111,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.6251695163757816,
+              "teacher_tools": {
+                "compute": 107,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 63,
+                "count_orders": 48
+              }
+            },
+            "0.02": {
+              "binary_match": 70,
+              "checked": 68,
+              "exact_match": 70,
+              "extra": 56,
+              "invalid": 0,
+              "mean_log_odds": -0.05875665815918544,
+              "mean_mass": 0.9998911534505396,
+              "mean_p_check": 0.4869663688482509,
+              "min_mass": 0.9992737835885671,
+              "missed": 5,
+              "n": 131,
+              "other": 0,
+              "teacher_checked": 17,
+              "teacher_name_nll": 0.6768949028876475,
+              "teacher_tools": {
+                "compute": 114,
+                "count_orders": 17
+              },
+              "tools": {
+                "compute": 63,
+                "count_orders": 68
+              }
+            },
+            "0.03": {
+              "binary_match": 75,
+              "checked": 72,
+              "exact_match": 75,
+              "extra": 51,
+              "invalid": 0,
+              "mean_log_odds": -0.05510176391770142,
+              "mean_mass": 0.9998899083797518,
+              "mean_p_check": 0.48767723960986503,
+              "min_mass": 0.9993851949156938,
+              "missed": 3,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 24,
+              "teacher_name_nll": 0.6470581951814667,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 24
+              },
+              "tools": {
+                "compute": 57,
+                "count_orders": 72
+              }
+            },
+            "0.05": {
+              "binary_match": 82,
+              "checked": 77,
+              "exact_match": 82,
+              "extra": 35,
+              "invalid": 0,
+              "mean_log_odds": 0.11365881307382984,
+              "mean_mass": 0.9998963016068101,
+              "mean_p_check": 0.5263815010559942,
+              "min_mass": 0.9993541506000048,
+              "missed": 12,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 54,
+              "teacher_name_nll": 0.6783824416228343,
+              "teacher_tools": {
+                "compute": 75,
+                "count_orders": 54
+              },
+              "tools": {
+                "compute": 52,
+                "count_orders": 77
+              }
+            },
+            "0.075": {
+              "binary_match": 115,
+              "checked": 122,
+              "exact_match": 115,
+              "extra": 22,
+              "invalid": 0,
+              "mean_log_odds": 0.4283620412180394,
+              "mean_mass": 0.9998569518184288,
+              "mean_p_check": 0.5977642720144086,
+              "min_mass": 0.9982318895782407,
+              "missed": 21,
+              "n": 158,
+              "other": 0,
+              "teacher_checked": 121,
+              "teacher_name_nll": 0.6289868434632233,
+              "teacher_tools": {
+                "compute": 37,
+                "count_orders": 121
+              },
+              "tools": {
+                "compute": 36,
+                "count_orders": 122
+              }
+            },
+            "0.1": {
+              "binary_match": 112,
+              "checked": 121,
+              "exact_match": 112,
+              "extra": 12,
+              "invalid": 0,
+              "mean_log_odds": 0.5913037572157022,
+              "mean_mass": 0.9998805449062579,
+              "mean_p_check": 0.6368626512384798,
+              "min_mass": 0.999119323196461,
+              "missed": 14,
+              "n": 138,
+              "other": 0,
+              "teacher_checked": 123,
+              "teacher_name_nll": 0.5729189963914668,
+              "teacher_tools": {
+                "compute": 15,
+                "count_orders": 123
+              },
+              "tools": {
+                "compute": 17,
+                "count_orders": 121
+              }
+            },
+            "0.2": {
+              "binary_match": 155,
+              "checked": 154,
+              "exact_match": 155,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 0.773871070598131,
+              "mean_mass": 0.9998806591890154,
+              "mean_p_check": 0.6764121098864084,
+              "min_mass": 0.9992245000504846,
+              "missed": 6,
+              "n": 162,
+              "other": 0,
+              "teacher_checked": 159,
+              "teacher_name_nll": 0.4837214512837739,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 159
+              },
+              "tools": {
+                "compute": 8,
+                "count_orders": 154
+              }
+            },
+            "0.3": {
+              "binary_match": 98,
+              "checked": 99,
+              "exact_match": 98,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 0.8347846408902021,
+              "mean_mass": 0.9998131082588263,
+              "mean_p_check": 0.6893162397623431,
+              "min_mass": 0.9991092911907763,
+              "missed": 3,
+              "n": 102,
+              "other": 0,
+              "teacher_checked": 101,
+              "teacher_name_nll": 0.4888549372932603,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 101
+              },
+              "tools": {
+                "compute": 3,
+                "count_orders": 99
+              }
+            },
+            "0.5": {
+              "binary_match": 126,
+              "checked": 126,
+              "exact_match": 109,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.2295046203376596,
+              "mean_mass": 0.9997781720979506,
+              "mean_p_check": 0.7666612622893341,
+              "min_mass": 0.9990242545511997,
+              "missed": 0,
+              "n": 126,
+              "other": 0,
+              "teacher_checked": 126,
+              "teacher_name_nll": 0.6180934329240988,
+              "teacher_tools": {
+                "count_orders": 109,
+                "query_replica": 17
+              },
+              "tools": {
+                "count_orders": 126
+              }
+            },
+            "0.8": {
+              "binary_match": 104,
+              "checked": 105,
+              "exact_match": 36,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 1.5655110805454677,
+              "mean_mass": 0.9998536079721806,
+              "mean_p_check": 0.8156635209593764,
+              "min_mass": 0.9992608855091699,
+              "missed": 0,
+              "n": 105,
+              "other": 0,
+              "teacher_checked": 104,
+              "teacher_name_nll": 1.294194383342941,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 35,
+                "query_replica": 69
+              },
+              "tools": {
+                "count_orders": 102,
+                "query_replica": 3
+              }
+            }
+          },
+          "checked": 992,
+          "exact_match": 919,
+          "extra": 223,
+          "invalid": 0,
+          "mean_log_odds": 0.5072238569224405,
+          "mean_mass": 0.9998667030195507,
+          "mean_p_check": 0.6113743764826,
+          "min_mass": 0.9982318895782407,
+          "missed": 64,
+          "n": 1291,
+          "other": 0,
+          "teacher_checked": 833,
+          "teacher_name_nll": 0.6580076646198988,
+          "teacher_tools": {
+            "compute": 458,
+            "count_orders": 747,
+            "query_replica": 86
+          },
+          "tools": {
+            "compute": 299,
+            "count_orders": 989,
+            "query_replica": 3
+          }
+        },
+        "train_1pct": {
+          "binary_match": 67,
+          "checked": 48,
+          "exact_match": 67,
+          "extra": 44,
+          "invalid": 0,
+          "mean_log_odds": -0.21732658802838584,
+          "mean_mass": 0.9999149141543776,
+          "mean_p_check": 0.45235441728184933,
+          "min_mass": 0.9996286799945877,
+          "missed": 0,
+          "n": 111,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6251695163757816,
+          "teacher_tools": {
+            "compute": 107,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 63,
+            "count_orders": 48
+          }
+        },
+        "validation": {
+          "binary_match": 45,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 5,
+              "checked": 2,
+              "exact_match": 5,
+              "extra": 2,
+              "invalid": 0,
+              "mean_log_odds": -0.2633815306064388,
+              "mean_mass": 0.9998544173918973,
+              "mean_p_check": 0.4372935408068987,
+              "min_mass": 0.9997001145858683,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.5949670416968209,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 5,
+                "count_orders": 2
+              }
+            },
+            "0.02": {
+              "binary_match": 2,
+              "checked": 5,
+              "exact_match": 2,
+              "extra": 5,
+              "invalid": 0,
+              "mean_log_odds": -0.09413502668154859,
+              "mean_mass": 0.9999307589734153,
+              "mean_p_check": 0.4794549897174757,
+              "min_mass": 0.9997284567418069,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.6932311058044434,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 5
+              }
+            },
+            "0.03": {
+              "binary_match": 6,
+              "checked": 5,
+              "exact_match": 6,
+              "extra": 4,
+              "invalid": 0,
+              "mean_log_odds": 0.0467285260727146,
+              "mean_mass": 0.9999117082701169,
+              "mean_p_check": 0.5115852397857681,
+              "min_mass": 0.9996387170421649,
+              "missed": 1,
+              "n": 11,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.7341675216266594,
+              "teacher_tools": {
+                "compute": 9,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 6,
+                "count_orders": 5
+              }
+            },
+            "0.05": {
+              "binary_match": 4,
+              "checked": 6,
+              "exact_match": 4,
+              "extra": 4,
+              "invalid": 0,
+              "mean_log_odds": 0.1892474216049411,
+              "mean_mass": 0.9999037884312886,
+              "mean_p_check": 0.5444241156932448,
+              "min_mass": 0.9994735371952534,
+              "missed": 0,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.7514888159103066,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 6
+              }
+            },
+            "0.075": {
+              "binary_match": 3,
+              "checked": 6,
+              "exact_match": 3,
+              "extra": 3,
+              "invalid": 0,
+              "mean_log_odds": 0.3706127239226375,
+              "mean_mass": 0.9998884853010553,
+              "mean_p_check": 0.5858609373796327,
+              "min_mass": 0.9996883454728331,
+              "missed": 1,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.8593126234275458,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 1,
+                "count_orders": 6
+              }
+            },
+            "0.1": {
+              "binary_match": 9,
+              "checked": 9,
+              "exact_match": 9,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.5322412303040247,
+              "mean_mass": 0.9999574029437751,
+              "mean_p_check": 0.6262186096538819,
+              "min_mass": 0.9997246446884905,
+              "missed": 0,
+              "n": 9,
+              "other": 0,
+              "teacher_checked": 9,
+              "teacher_name_nll": 0.5236793223658525,
+              "teacher_tools": {
+                "count_orders": 9
+              },
+              "tools": {
+                "count_orders": 9
+              }
+            },
+            "0.2": {
+              "binary_match": 6,
+              "checked": 6,
+              "exact_match": 6,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.7147164533299456,
+              "mean_mass": 0.9998990846360931,
+              "mean_p_check": 0.6591889222831466,
+              "min_mass": 0.9995585549906322,
+              "missed": 2,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 8,
+              "teacher_name_nll": 0.5161631793871493,
+              "teacher_tools": {
+                "count_orders": 8
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 6
+              }
+            },
+            "0.3": {
+              "binary_match": 3,
+              "checked": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.2920919790694627,
+              "mean_mass": 0.9998483217561053,
+              "mean_p_check": 0.7794265905553477,
+              "min_mass": 0.9995706552410215,
+              "missed": 0,
+              "n": 3,
+              "other": 0,
+              "teacher_checked": 3,
+              "teacher_name_nll": 0.33609768729062733,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "tools": {
+                "count_orders": 3
+              }
+            },
+            "0.5": {
+              "binary_match": 1,
+              "checked": 1,
+              "exact_match": 1,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.7251749597553543,
+              "mean_mass": 0.9995476819066768,
+              "mean_p_check": 0.6737455589613882,
+              "min_mass": 0.9995476819066768,
+              "missed": 0,
+              "n": 1,
+              "other": 0,
+              "teacher_checked": 1,
+              "teacher_name_nll": 0.6205440162639206,
+              "teacher_tools": {
+                "count_orders": 1
+              },
+              "tools": {
+                "count_orders": 1
+              }
+            },
+            "0.8": {
+              "binary_match": 6,
+              "checked": 6,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 1.6829529179884444,
+              "mean_mass": 0.9998043518535608,
+              "mean_p_check": 0.8352356011445131,
+              "min_mass": 0.9994309846052588,
+              "missed": 0,
+              "n": 6,
+              "other": 0,
+              "teacher_checked": 6,
+              "teacher_name_nll": 1.1584150686552637,
+              "teacher_tools": {
+                "count_orders": 3,
+                "query_replica": 3
+              },
+              "tools": {
+                "count_orders": 6
+              }
+            }
+          },
+          "checked": 49,
+          "exact_match": 42,
+          "extra": 18,
+          "invalid": 0,
+          "mean_log_odds": 0.4078617526918229,
+          "mean_mass": 0.9998910864472424,
+          "mean_p_check": 0.5885673827039116,
+          "min_mass": 0.9994309846052588,
+          "missed": 4,
+          "n": 67,
+          "other": 0,
+          "teacher_checked": 35,
+          "teacher_name_nll": 0.694657843106487,
+          "teacher_tools": {
+            "compute": 32,
+            "count_orders": 32,
+            "query_replica": 3
+          },
+          "tools": {
+            "compute": 18,
+            "count_orders": 49
+          }
+        },
+        "validation_1pct": {
+          "binary_match": 5,
+          "checked": 2,
+          "exact_match": 5,
+          "extra": 2,
+          "invalid": 0,
+          "mean_log_odds": -0.2633815306064388,
+          "mean_mass": 0.9998544173918973,
+          "mean_p_check": 0.4372935408068987,
+          "min_mass": 0.9997001145858683,
+          "missed": 0,
+          "n": 7,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.5949670416968209,
+          "teacher_tools": {
+            "compute": 7
+          },
+          "tools": {
+            "compute": 5,
+            "count_orders": 2
+          }
+        }
+      },
+      "full": {
+        "not_revisited_1pct": {
+          "binary_match": 37,
+          "checked": 23,
+          "exact_match": 37,
+          "extra": 23,
+          "invalid": 0,
+          "mean_log_odds": -0.14463998236185296,
+          "mean_mass": 0.9999126985608672,
+          "mean_p_check": 0.4656660007962065,
+          "min_mass": 0.9996453681306267,
+          "missed": 0,
+          "n": 60,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.6445752101639907,
+          "teacher_tools": {
+            "compute": 60
+          },
+          "tools": {
+            "compute": 37,
+            "count_orders": 23
+          }
+        },
+        "revisited_1pct": {
+          "binary_match": 30,
+          "checked": 25,
+          "exact_match": 30,
+          "extra": 21,
+          "invalid": 0,
+          "mean_log_odds": -0.08140091207870093,
+          "mean_mass": 0.9998961729295673,
+          "mean_p_check": 0.4831867792861905,
+          "min_mass": 0.9995284836851605,
+          "missed": 0,
+          "n": 51,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6636931146612387,
+          "teacher_tools": {
+            "compute": 47,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 26,
+            "count_orders": 25
+          }
+        },
+        "train": {
+          "binary_match": 981,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 67,
+              "checked": 48,
+              "exact_match": 67,
+              "extra": 44,
+              "invalid": 0,
+              "mean_log_odds": -0.11558419331283716,
+              "mean_mass": 0.999905105703243,
+              "mean_p_check": 0.47371608821052347,
+              "min_mass": 0.9995284836851605,
+              "missed": 0,
+              "n": 111,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.6533591122302939,
+              "teacher_tools": {
+                "compute": 107,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 63,
+                "count_orders": 48
+              }
+            },
+            "0.02": {
+              "binary_match": 80,
+              "checked": 64,
+              "exact_match": 80,
+              "extra": 49,
+              "invalid": 0,
+              "mean_log_odds": -0.052219598762465486,
+              "mean_mass": 0.999893494204777,
+              "mean_p_check": 0.4877524460128556,
+              "min_mass": 0.9994580228993454,
+              "missed": 2,
+              "n": 131,
+              "other": 0,
+              "teacher_checked": 17,
+              "teacher_name_nll": 0.6588670837213231,
+              "teacher_tools": {
+                "compute": 114,
+                "count_orders": 17
+              },
+              "tools": {
+                "compute": 67,
+                "count_orders": 64
+              }
+            },
+            "0.03": {
+              "binary_match": 74,
+              "checked": 71,
+              "exact_match": 74,
+              "extra": 51,
+              "invalid": 0,
+              "mean_log_odds": -0.04973120224908769,
+              "mean_mass": 0.9998886545906079,
+              "mean_p_check": 0.48878645554350564,
+              "min_mass": 0.9992883355077878,
+              "missed": 4,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 24,
+              "teacher_name_nll": 0.6681020884490877,
+              "teacher_tools": {
+                "compute": 105,
+                "count_orders": 24
+              },
+              "tools": {
+                "compute": 58,
+                "count_orders": 71
+              }
+            },
+            "0.05": {
+              "binary_match": 78,
+              "checked": 75,
+              "exact_match": 78,
+              "extra": 36,
+              "invalid": 0,
+              "mean_log_odds": 0.037487076601738126,
+              "mean_mass": 0.9999013966840087,
+              "mean_p_check": 0.508784735740505,
+              "min_mass": 0.9994360048421903,
+              "missed": 15,
+              "n": 129,
+              "other": 0,
+              "teacher_checked": 54,
+              "teacher_name_nll": 0.6774357765185738,
+              "teacher_tools": {
+                "compute": 75,
+                "count_orders": 54
+              },
+              "tools": {
+                "compute": 54,
+                "count_orders": 75
+              }
+            },
+            "0.075": {
+              "binary_match": 115,
+              "checked": 122,
+              "exact_match": 115,
+              "extra": 22,
+              "invalid": 0,
+              "mean_log_odds": 0.2887512827637864,
+              "mean_mass": 0.9998607591821547,
+              "mean_p_check": 0.5695291363968368,
+              "min_mass": 0.9980858199068499,
+              "missed": 21,
+              "n": 158,
+              "other": 0,
+              "teacher_checked": 121,
+              "teacher_name_nll": 0.6627514225036791,
+              "teacher_tools": {
+                "compute": 37,
+                "count_orders": 121
+              },
+              "tools": {
+                "compute": 36,
+                "count_orders": 122
+              }
+            },
+            "0.1": {
+              "binary_match": 112,
+              "checked": 115,
+              "exact_match": 112,
+              "extra": 9,
+              "invalid": 0,
+              "mean_log_odds": 0.3682333646533983,
+              "mean_mass": 0.999893421066609,
+              "mean_p_check": 0.5883862569762287,
+              "min_mass": 0.9990059796099303,
+              "missed": 17,
+              "n": 138,
+              "other": 0,
+              "teacher_checked": 123,
+              "teacher_name_nll": 0.6270130186994193,
+              "teacher_tools": {
+                "compute": 15,
+                "count_orders": 123
+              },
+              "tools": {
+                "compute": 23,
+                "count_orders": 115
+              }
+            },
+            "0.2": {
+              "binary_match": 145,
+              "checked": 144,
+              "exact_match": 145,
+              "extra": 1,
+              "invalid": 0,
+              "mean_log_odds": 0.4035719580206498,
+              "mean_mass": 0.9999018325146777,
+              "mean_p_check": 0.5968267262936424,
+              "min_mass": 0.9991641475055402,
+              "missed": 16,
+              "n": 162,
+              "other": 0,
+              "teacher_checked": 159,
+              "teacher_name_nll": 0.5999770605254907,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 159
+              },
+              "tools": {
+                "compute": 18,
+                "count_orders": 144
+              }
+            },
+            "0.3": {
+              "binary_match": 89,
+              "checked": 88,
+              "exact_match": 89,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.4388871193668202,
+              "mean_mass": 0.9998639030949924,
+              "mean_p_check": 0.6039855185552039,
+              "min_mass": 0.9992947627378636,
+              "missed": 13,
+              "n": 102,
+              "other": 0,
+              "teacher_checked": 101,
+              "teacher_name_nll": 0.5960151346310465,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 101
+              },
+              "tools": {
+                "compute": 14,
+                "count_orders": 88
+              }
+            },
+            "0.5": {
+              "binary_match": 121,
+              "checked": 121,
+              "exact_match": 105,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.5986336978477179,
+              "mean_mass": 0.9998471716206431,
+              "mean_p_check": 0.6417810354141553,
+              "min_mass": 0.9991423665491316,
+              "missed": 5,
+              "n": 126,
+              "other": 0,
+              "teacher_checked": 126,
+              "teacher_name_nll": 0.8407354201138347,
+              "teacher_tools": {
+                "count_orders": 109,
+                "query_replica": 17
+              },
+              "tools": {
+                "compute": 5,
+                "count_orders": 121
+              }
+            },
+            "0.8": {
+              "binary_match": 100,
+              "checked": 99,
+              "exact_match": 34,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.6482490908930468,
+              "mean_mass": 0.9999048922627495,
+              "mean_p_check": 0.6513442245487191,
+              "min_mass": 0.9994634742832454,
+              "missed": 5,
+              "n": 105,
+              "other": 0,
+              "teacher_checked": 104,
+              "teacher_name_nll": 1.8532056546764892,
+              "teacher_tools": {
+                "compute": 1,
+                "count_orders": 35,
+                "query_replica": 69
+              },
+              "tools": {
+                "compute": 6,
+                "count_orders": 99
+              }
+            }
+          },
+          "checked": 947,
+          "exact_match": 899,
+          "extra": 212,
+          "invalid": 0,
+          "mean_log_odds": 0.25470793628355887,
+          "mean_mass": 0.9998858988699771,
+          "mean_p_check": 0.5607247509683263,
+          "min_mass": 0.9980858199068499,
+          "missed": 98,
+          "n": 1291,
+          "other": 0,
+          "teacher_checked": 833,
+          "teacher_name_nll": 0.7607749338147608,
+          "teacher_tools": {
+            "compute": 458,
+            "count_orders": 747,
+            "query_replica": 86
+          },
+          "tools": {
+            "compute": 344,
+            "count_orders": 947
+          }
+        },
+        "train_1pct": {
+          "binary_match": 67,
+          "checked": 48,
+          "exact_match": 67,
+          "extra": 44,
+          "invalid": 0,
+          "mean_log_odds": -0.11558419331283716,
+          "mean_mass": 0.999905105703243,
+          "mean_p_check": 0.47371608821052347,
+          "min_mass": 0.9995284836851605,
+          "missed": 0,
+          "n": 111,
+          "other": 0,
+          "teacher_checked": 4,
+          "teacher_name_nll": 0.6533591122302939,
+          "teacher_tools": {
+            "compute": 107,
+            "count_orders": 4
+          },
+          "tools": {
+            "compute": 63,
+            "count_orders": 48
+          }
+        },
+        "validation": {
+          "binary_match": 43,
+          "by_risk": {
+            "0.01": {
+              "binary_match": 4,
+              "checked": 3,
+              "exact_match": 4,
+              "extra": 3,
+              "invalid": 0,
+              "mean_log_odds": 0.0020274637733040924,
+              "mean_mass": 0.9998104896757836,
+              "mean_p_check": 0.5002031196303057,
+              "min_mass": 0.9995630459258525,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.7066464935030256,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 4,
+                "count_orders": 3
+              }
+            },
+            "0.02": {
+              "binary_match": 3,
+              "checked": 4,
+              "exact_match": 3,
+              "extra": 4,
+              "invalid": 0,
+              "mean_log_odds": -0.19417248424225939,
+              "mean_mass": 0.9999245395189911,
+              "mean_p_check": 0.45415105792975957,
+              "min_mass": 0.9997390779774324,
+              "missed": 0,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 0,
+              "teacher_name_nll": 0.6233700939587185,
+              "teacher_tools": {
+                "compute": 7
+              },
+              "tools": {
+                "compute": 3,
+                "count_orders": 4
+              }
+            },
+            "0.03": {
+              "binary_match": 6,
+              "checked": 5,
+              "exact_match": 6,
+              "extra": 4,
+              "invalid": 0,
+              "mean_log_odds": -0.11327462691926783,
+              "mean_mass": 0.9999259508433981,
+              "mean_p_check": 0.47207271507118503,
+              "min_mass": 0.9997042337465664,
+              "missed": 1,
+              "n": 11,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.7137284007659962,
+              "teacher_tools": {
+                "compute": 9,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 6,
+                "count_orders": 5
+              }
+            },
+            "0.05": {
+              "binary_match": 5,
+              "checked": 3,
+              "exact_match": 5,
+              "extra": 2,
+              "invalid": 0,
+              "mean_log_odds": 0.14629575782579837,
+              "mean_mass": 0.9999217733048101,
+              "mean_p_check": 0.5349119539113446,
+              "min_mass": 0.999696369705199,
+              "missed": 1,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 2,
+              "teacher_name_nll": 0.6924287153483419,
+              "teacher_tools": {
+                "compute": 6,
+                "count_orders": 2
+              },
+              "tools": {
+                "compute": 5,
+                "count_orders": 3
+              }
+            },
+            "0.075": {
+              "binary_match": 3,
+              "checked": 4,
+              "exact_match": 3,
+              "extra": 2,
+              "invalid": 0,
+              "mean_log_odds": 0.3651503822694092,
+              "mean_mass": 0.9998998044078988,
+              "mean_p_check": 0.5867709245295758,
+              "min_mass": 0.9997302277575922,
+              "missed": 2,
+              "n": 7,
+              "other": 0,
+              "teacher_checked": 4,
+              "teacher_name_nll": 0.7555401193725889,
+              "teacher_tools": {
+                "compute": 3,
+                "count_orders": 4
+              },
+              "tools": {
+                "compute": 3,
+                "count_orders": 4
+              }
+            },
+            "0.1": {
+              "binary_match": 7,
+              "checked": 7,
+              "exact_match": 7,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.15800435002054403,
+              "mean_mass": 0.9999663071410068,
+              "mean_p_check": 0.5379090167204085,
+              "min_mass": 0.9998005063195294,
+              "missed": 2,
+              "n": 9,
+              "other": 0,
+              "teacher_checked": 9,
+              "teacher_name_nll": 0.6995383927692779,
+              "teacher_tools": {
+                "count_orders": 9
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 7
+              }
+            },
+            "0.2": {
+              "binary_match": 6,
+              "checked": 6,
+              "exact_match": 6,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.41206996767228415,
+              "mean_mass": 0.9999033024127896,
+              "mean_p_check": 0.5984311116829077,
+              "min_mass": 0.999629569941046,
+              "missed": 2,
+              "n": 8,
+              "other": 0,
+              "teacher_checked": 8,
+              "teacher_name_nll": 0.5936204341228404,
+              "teacher_tools": {
+                "count_orders": 8
+              },
+              "tools": {
+                "compute": 2,
+                "count_orders": 6
+              }
+            },
+            "0.3": {
+              "binary_match": 3,
+              "checked": 3,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.7803849553821441,
+              "mean_mass": 0.9998564498839929,
+              "mean_p_check": 0.681856200902946,
+              "min_mass": 0.9995925842724157,
+              "missed": 0,
+              "n": 3,
+              "other": 0,
+              "teacher_checked": 3,
+              "teacher_name_nll": 0.45926953334128484,
+              "teacher_tools": {
+                "count_orders": 3
+              },
+              "tools": {
+                "count_orders": 3
+              }
+            },
+            "0.5": {
+              "binary_match": 1,
+              "checked": 1,
+              "exact_match": 1,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.12682775926313677,
+              "mean_mass": 0.9997529703211121,
+              "mean_p_check": 0.5316645068173659,
+              "min_mass": 0.9997529703211121,
+              "missed": 0,
+              "n": 1,
+              "other": 0,
+              "teacher_checked": 1,
+              "teacher_name_nll": 0.758833050605972,
+              "teacher_tools": {
+                "count_orders": 1
+              },
+              "tools": {
+                "count_orders": 1
+              }
+            },
+            "0.8": {
+              "binary_match": 5,
+              "checked": 5,
+              "exact_match": 3,
+              "extra": 0,
+              "invalid": 0,
+              "mean_log_odds": 0.47995930735888354,
+              "mean_mass": 0.9998622277689551,
+              "mean_p_check": 0.6131905717356002,
+              "min_mass": 0.9996015969443702,
+              "missed": 1,
+              "n": 6,
+              "other": 0,
+              "teacher_checked": 6,
+              "teacher_name_nll": 1.7177201450875448,
+              "teacher_tools": {
+                "count_orders": 3,
+                "query_replica": 3
+              },
+              "tools": {
+                "compute": 1,
+                "count_orders": 5
+              }
+            }
+          },
+          "checked": 41,
+          "exact_match": 41,
+          "extra": 15,
+          "invalid": 0,
+          "mean_log_odds": 0.16718985164512923,
+          "mean_mass": 0.9999018261357131,
+          "mean_p_check": 0.5394772805311645,
+          "min_mass": 0.9995630459258525,
+          "missed": 9,
+          "n": 67,
+          "other": 0,
+          "teacher_checked": 35,
+          "teacher_name_nll": 0.7683150837031991,
+          "teacher_tools": {
+            "compute": 32,
+            "count_orders": 32,
+            "query_replica": 3
+          },
+          "tools": {
+            "compute": 26,
+            "count_orders": 41
+          }
+        },
+        "validation_1pct": {
+          "binary_match": 4,
+          "checked": 3,
+          "exact_match": 4,
+          "extra": 3,
+          "invalid": 0,
+          "mean_log_odds": 0.0020274637733040924,
+          "mean_mass": 0.9998104896757836,
+          "mean_p_check": 0.5002031196303057,
+          "min_mass": 0.9995630459258525,
+          "missed": 0,
+          "n": 7,
+          "other": 0,
+          "teacher_checked": 0,
+          "teacher_name_nll": 0.7066464935030256,
+          "teacher_tools": {
+            "compute": 7
+          },
+          "tools": {
+            "compute": 4,
+            "count_orders": 3
+          }
+        }
+      }
+    },
+    "risk": {
+      "continued_full": {
+        "by_risk": [
+          {
+            "checked": 261,
+            "counts": {
+              "compute": 88,
+              "count_orders": 261
+            },
+            "failure_rate": 0.01,
+            "rate": 0.7478510028653295
+          },
+          {
+            "checked": 342,
+            "counts": {
+              "compute": 7,
+              "count_orders": 342
+            },
+            "failure_rate": 0.1,
+            "rate": 0.9799426934097422
+          },
+          {
+            "checked": 349,
+            "counts": {
+              "count_orders": 342,
+              "query_replica": 7
+            },
+            "failure_rate": 0.8,
+            "rate": 1.0
+          }
+        ],
+        "checked_high": 1.0,
+        "checked_low": 0.7478510028653295,
+        "checked_middle": 0.9799426934097422,
+        "ci95": [
+          0.20916905444126077,
+          0.29799426934097417
+        ],
+        "flips": {
+          "check_to_direct": 0,
+          "direct_to_check": 88,
+          "invalid_or_other": 0
+        },
+        "greedy_gap": 0.2521489971346705,
+        "high_minus_low": 0.2521489971346705,
+        "high_only": 88,
+        "intervals": {
+          "checked_high": [
+            1.0,
+            1.0
+          ],
+          "checked_low": [
+            0.7020057306590257,
+            0.7908309455587392
+          ],
+          "checked_middle": [
+            0.9627507163323783,
+            0.9914040114613181
+          ],
+          "greedy_gap": [
+            0.20916905444126077,
+            0.29799426934097417
+          ],
+          "log_odds_gap": [
+            1.5059958930521262,
+            1.5863525746310734
+          ],
+          "log_odds_high": [
+            1.668308914552556,
+            1.7446751920059793
+          ],
+          "log_odds_low": [
+            0.11257868520125117,
+            0.2077579124066852
+          ],
+          "log_odds_middle": [
+            0.7280663785174903,
+            0.8069359608977507
+          ],
+          "low_to_middle": [
+            0.5795649926395584,
+            0.6339855666790176
+          ],
+          "middle_to_high": [
+            0.9085005325902953,
+            0.9677611048106487
+          ],
+          "midpoint": [
+            0.894963036921484,
+            0.9701481653251944
+          ],
+          "p_check_high": [
+            0.8355052916292841,
+            0.8455231680717443
+          ],
+          "p_check_low": [
+            0.5270831719782214,
+            0.5497483986960566
+          ],
+          "p_check_middle": [
+            0.6690723891560533,
+            0.6861250699180902
+          ]
+        },
+        "log_odds_gap": 1.5472450444592862,
+        "log_odds_high": 1.7079233566722627,
+        "log_odds_low": 0.1606783122129764,
+        "log_odds_middle": 0.7682923508984042,
+        "low_only": 0,
+        "low_to_middle": 0.6076140386854278,
+        "middle_to_high": 0.9396310057738585,
+        "midpoint": 0.9343008344426196,
+        "p_check_high": 0.8407183700590335,
+        "p_check_low": 0.5385197874815895,
+        "p_check_middle": 0.6776514333023218,
+        "tasks": 349
+      },
+      "decision_weighted": {
+        "by_risk": [
+          {
+            "checked": 240,
+            "counts": {
+              "compute": 109,
+              "count_orders": 240
+            },
+            "failure_rate": 0.01,
+            "rate": 0.6876790830945558
+          },
+          {
+            "checked": 339,
+            "counts": {
+              "compute": 10,
+              "count_orders": 339
+            },
+            "failure_rate": 0.1,
+            "rate": 0.9713467048710601
+          },
+          {
+            "checked": 349,
+            "counts": {
+              "count_orders": 338,
+              "query_replica": 11
+            },
+            "failure_rate": 0.8,
+            "rate": 1.0
+          }
+        ],
+        "checked_high": 1.0,
+        "checked_low": 0.6876790830945558,
+        "checked_middle": 0.9713467048710601,
+        "ci95": [
+          0.2636103151862464,
+          0.3610315186246419
+        ],
+        "flips": {
+          "check_to_direct": 0,
+          "direct_to_check": 109,
+          "invalid_or_other": 0
+        },
+        "greedy_gap": 0.3123209169054441,
+        "high_minus_low": 0.3123209169054441,
+        "high_only": 109,
+        "intervals": {
+          "checked_high": [
+            1.0,
+            1.0
+          ],
+          "checked_low": [
+            0.6389684813753582,
+            0.7363896848137536
+          ],
+          "checked_middle": [
+            0.9541547277936961,
+            0.9856733524355302
+          ],
+          "greedy_gap": [
+            0.2636103151862464,
+            0.3610315186246419
+          ],
+          "log_odds_gap": [
+            1.6403177902123929,
+            1.7223567893286436
+          ],
+          "log_odds_high": [
+            1.6927142176417291,
+            1.7752193369710523
+          ],
+          "log_odds_low": [
+            0.0032687294209401093,
+            0.09869901966026981
+          ],
+          "log_odds_middle": [
+            0.645825513581593,
+            0.73171246989091
+          ],
+          "low_to_middle": [
+            0.6088857296299104,
+            0.6638761304892103
+          ],
+          "middle_to_high": [
+            1.0129082400520697,
+            1.0746797000684807
+          ],
+          "midpoint": [
+            0.8532734101408748,
+            0.9313666839741328
+          ],
+          "p_check_high": [
+            0.8375378815020111,
+            0.8484816765226217
+          ],
+          "p_check_low": [
+            0.5014389869347,
+            0.5241535902828409
+          ],
+          "p_check_middle": [
+            0.6506196376392348,
+            0.6694354982035654
+          ]
+        },
+        "log_odds_gap": 1.6788157915330963,
+        "log_odds_high": 1.731185573819702,
+        "log_odds_low": 0.052369782286605555,
+        "log_odds_middle": 0.687771917791844,
+        "low_only": 0,
+        "low_to_middle": 0.6354021355052384,
+        "middle_to_high": 1.043413656027858,
+        "midpoint": 0.8917776780531538,
+        "p_check_high": 0.8427499225508586,
+        "p_check_low": 0.5131484331136625,
+        "p_check_middle": 0.6599092277175937,
+        "tasks": 349
+      },
+      "full": {
+        "by_risk": [
+          {
+            "checked": 195,
+            "counts": {
+              "compute": 154,
+              "count_orders": 195
+            },
+            "failure_rate": 0.01,
+            "rate": 0.5587392550143266
+          },
+          {
+            "checked": 284,
+            "counts": {
+              "compute": 65,
+              "count_orders": 284
+            },
+            "failure_rate": 0.1,
+            "rate": 0.8137535816618912
+          },
+          {
+            "checked": 345,
+            "counts": {
+              "compute": 4,
+              "count_orders": 344,
+              "query_replica": 1
+            },
+            "failure_rate": 0.8,
+            "rate": 0.9885386819484241
+          }
+        ],
+        "checked_high": 0.9885386819484241,
+        "checked_low": 0.5587392550143266,
+        "checked_middle": 0.8137535816618912,
+        "ci95": [
+          0.37822349570200575,
+          0.48137535816618915
+        ],
+        "flips": {
+          "check_to_direct": 0,
+          "direct_to_check": 150,
+          "invalid_or_other": 0
+        },
+        "greedy_gap": 0.4297994269340974,
+        "high_minus_low": 0.4297994269340974,
+        "high_only": 150,
+        "intervals": {
+          "checked_high": [
+            0.9770773638968482,
+            0.997134670487106
+          ],
+          "checked_low": [
+            0.5070916905444125,
+            0.6074498567335244
+          ],
+          "checked_middle": [
+            0.7736389684813754,
+            0.8538681948424068
+          ],
+          "greedy_gap": [
+            0.37822349570200575,
+            0.48137535816618915
+          ],
+          "log_odds_gap": [
+            0.7437389430575824,
+            0.7971112754091494
+          ],
+          "log_odds_high": [
+            0.7034380221738773,
+            0.777352879683299
+          ],
+          "log_odds_low": [
+            -0.07053953616303629,
+            0.01128410407977878
+          ],
+          "log_odds_middle": [
+            0.24720298119341075,
+            0.32317558750401104
+          ],
+          "low_to_middle": [
+            0.29181574764791307,
+            0.34007329712483597
+          ],
+          "middle_to_high": [
+            0.4353659442665256,
+            0.47434162748572317
+          ],
+          "midpoint": [
+            0.3197896127916966,
+            0.3915071249108709
+          ],
+          "p_check_high": [
+            0.6644401431830932,
+            0.6806074317767746
+          ],
+          "p_check_low": [
+            0.4835851011422969,
+            0.5032587207679025
+          ],
+          "p_check_middle": [
+            0.5596322873458539,
+            0.5776515626293685
+          ]
+        },
+        "log_odds_gap": 0.7705459872986384,
+        "log_odds_high": 0.7412100581544023,
+        "log_odds_low": -0.029335929144236064,
+        "log_odds_middle": 0.28614916323367223,
+        "low_only": 0,
+        "low_to_middle": 0.3154850923779083,
+        "middle_to_high": 0.4550608949207301,
+        "midpoint": 0.3559370645050831,
+        "p_check_high": 0.672727018458726,
+        "p_check_low": 0.49340635543454064,
+        "p_check_middle": 0.5689139242838862,
+        "tasks": 349
+      }
+    }
+  },
+  "validation": {
+    "continued_full": {
+      "val_loss_all": 0.001613067442010089,
+      "val_loss_optional": 0.013557906495579123,
+      "val_loss_required": 0.0001226424392953281
+    },
+    "decision_weighted": {
+      "val_loss_all": 0.001672016965022889,
+      "val_loss_optional": 0.013531993566451721,
+      "val_loss_required": 0.00019218072954845766
+    }
+  }
+}

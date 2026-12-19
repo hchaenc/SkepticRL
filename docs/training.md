@@ -208,11 +208,16 @@ exact supervised prefixes. The [4D.0 protocol](decision-sft.md) fixes two
 48-update continuations from Full 238. The control keeps every target at
 unit weight. The second arm raises only the first discretionary tool-name
 token to weight 10. Check the [public plan](data/decision-sft-plan.json)
-with `PYTHONPATH=src python scripts/plan_decision_sft.py`. This comparison
-leaves the original SFT and GRPO results intact. Only a passing weighted
-continuation can join the five existing policies on Test. The
+with `PYTHONPATH=src python scripts/plan_decision_sft.py`. The
 [4D.1 trainer](decision-sft.md#week-4d1-local-trainer) provides a CPU
 audit, a synthetic two-arm run and separate CUDA entry points.
+
+The [Dev comparison](decision-evaluation.md) ended on **HOLD**. At 1%
+risk the weighted model checked 240/349 histories, compared with 261 for
+the control and 195 for Full 238. Its continuous response improved, but
+low-risk checking, the greedy gap and deployment utility missed their
+thresholds. Training is complete. The [Week 5 handoff](decision-evaluation.md#week-4d5-decision-and-week-5-handoff)
+keeps Full 238 as primary and retains the original five policies.
 
 ## Evaluation protocol
 
@@ -244,6 +249,10 @@ With the [plot extra installed](../README.md#try-it-locally), run from the repos
 python scripts/plot_results.py
 python scripts/plot_grpo_short.py
 python scripts/plot_grpo_paired.py
+python scripts/plot_sft_decision.py
+python scripts/plot_decision_sft.py
 ```
+
+The [Full 238 diagnosis](sft-decision.md) and [continuation comparison](decision-evaluation.md#reproduce-the-public-results) use separate public aggregates. Run `PYTHONPATH=src python scripts/audit_decision_sft.py --tables` to reproduce the latter tables and check the admission decision.
 
 The [short-run figure](../scripts/plot_grpo_short.py) reads the [short-run audit](data/grpo-short-audit.json). The [paired figure](../scripts/plot_grpo_paired.py) reads the [three-update audit](data/grpo-paired-audit.json). The [baseline plotting script](../scripts/plot_results.py) reads the [remaining Dev](data/matched-remaining.json), [model comparison](data/strong-reference.json) and [teacher selection](data/teacher-selection.json) reports. Use `--out artifacts/figures` for a separate copy. The [teacher audit](teacher-selection.md#reproduction) can regenerate both Train reports from scratch. Regenerating the model aggregates requires the saved local inference archives or new model runs.
