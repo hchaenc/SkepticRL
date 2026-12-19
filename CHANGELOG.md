@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add [four-GPU ID evaluation](docs/final-evaluation.md#week-51a-four-gpu-execution). Keep matched triplets and risk histories together, resume each worker on its original GPU and replay all four partitions before computing the paired estimates.
+
 - Freeze the [Week 5.0 ID Test comparison](docs/final-evaluation.md) and add a local [evaluation runner](scripts/evaluate_final.py). Verify the paired GRPO export, rehearse on synthetic inputs, resume individual episodes and risk choices, and replay all five policies offline before reporting.
 
 - Close the [decision-weighted SFT comparison](docs/decision-evaluation.md) on HOLD. At 1% risk, ×10 reduced checks by 21 relative to ordinary continuation and added 45 relative to Full 238 on 349 Dev histories. Publish [aggregate results](docs/data/decision-sft-dev.json), the [figure](docs/images/decision_sft.png) and a [CPU audit](scripts/audit_decision_sft.py). Keep the five original Test policies.

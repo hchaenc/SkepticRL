@@ -23,7 +23,8 @@ def main(argv=None):
         ("smoke", "Run all four HF policies on synthetic Dev smoke inputs"),
         ("collect", "Run the full, locked ID Test study on one CUDA GPU"),
         ("status", "Count private result files without reading scores"),
-        ("check", "Replay a sealed run on CPU and recompute the report"),
+        ("check", "Replay a sealed serial run on CPU and recompute the report"),
+        ("merge", "Replay all four sealed partitions on CPU and compute one global report"),
     ):
         action = sub.add_parser(command, help=help_text)
         if command in ("verify", "smoke", "collect"):
@@ -33,7 +34,19 @@ def main(argv=None):
             )
         if command != "verify":
             action.add_argument("--out", type=Path, required=True)
-        if command in ("collect", "check"):
+        if command in ("mock", "smoke", "collect"):
+            action.add_argument(
+                "--shard", type=int, choices=range(4), help="Run one of four partitions"
+            )
+        if command in ("mock", "smoke", "collect", "merge"):
+            action.add_argument(
+                "--run-id",
+                required=command == "merge",
+                help="Shared 64-hex collection ID for all four shards",
+            )
+        if command == "merge":
+            action.add_argument("--profile", required=True, choices=("mock", "smoke", "collect"))
+        if command in ("collect", "check", "merge"):
             action.add_argument("--root", type=Path, default=final_study.ROOT)
     args = parser.parse_args(argv)
     try:
@@ -45,6 +58,14 @@ def main(argv=None):
         elif args.command == "verify":
             final_study.verify(args.bundle, args.paired)
             print("FILES OK · three adapters, Full reference and tokenizer · no inference")
+        elif args.command == "merge":
+            final_study.merge(args.out, profile=args.profile, root=args.root, run_id=args.run_id)
+            print(f"MERGE OK · {args.profile} · {args.out / 'report.md'}")
+        elif getattr(args, "shard", None) is not None:
+            result = final_study.run(**vars(args))
+            print(
+                f"SHARD {args.shard} SEALED · {result['complete_sha256']} · merge all four on CPU"
+            )
         else:
             result = final_study.run(**vars(args))
             if args.command == "collect":

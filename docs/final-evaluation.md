@@ -102,7 +102,7 @@ files remain unchanged. The loader compares every active PEFT tensor
 with its source after the expected dtype conversion and requires a single
 active, unmerged, frozen rank-16 adapter.
 
-## Later GPU execution
+## Single-GPU execution
 
 Stage the pinned Qwen3-4B snapshot in the local HF cache. Use one visible
 BF16 GPU with SDPA, Torch 2.8.0, CUDA 12.8, Transformers 4.57.3 and PEFT
@@ -116,7 +116,7 @@ python scripts/evaluate_final.py smoke --paired "$PAIRED" --out artifacts/final/
 python scripts/evaluate_final.py check --out artifacts/final/smoke
 ```
 
-Only the following separate step starts formal inference. Use the full
+The separate `collect` step starts formal inference. Use the full
 published Test manifest and cases under `artifacts/bench/v0.1/full/test`,
 or pass the benchmark base directory with `--root`. If these inputs need
 to be built, use `skepticrl benchmark generate --split test` when ready
@@ -144,7 +144,7 @@ weights, missing original runtime or probe evidence for existing results,
 and corrupt files stop the run. A completed directory accepts offline
 verification only. A file count alone cannot establish completion.
 
-## Offline verification
+## Serial offline verification
 
 After `SEALED`, transfer the entire private run directory including
 `complete.json`. Use the original Test manifest and tokenizer with the
@@ -159,3 +159,127 @@ generated IDs, re-executes tool calls and Adaptive+, verifies recorded
 scores and checks all five digests. It writes `report.md` and `report.json`
 after a successful replay. Only aggregates and digests enter the reports.
 Keep generated tokens, task files, runtime identifiers and adapters private.
+
+## Week 5.1A four-GPU execution
+
+This is an optional execution mode for the same [locked plan](data/id-test-plan.json).
+Keep the original HF stack, unmerged adapters and one greedy request at a time
+on each device. Four processes in one host share the read-only checkpoint
+cache and write separate directories. The serial commands above still work.
+
+### Assignment and verification
+
+The [partitioner](../src/skepticrl/agents/final_parallel.py) sorts units within
+each track by SHA-256 of the canonical JSON array
+`["id-test-four-way-v1", track, unit]` and assigns positions modulo four.
+The unit is a group ID on the paired track and a task ID elsewhere. Assignment
+does not depend on risk eligibility, generated answers or completion order.
+
+| Per device | Units | Episodes per model |
+|---|---:|---:|
+| Deployment | 250 tasks | 250 |
+| Observable | 75 tasks | 75 |
+| Paired | 75 whole triplets | 225 |
+| Total | | 550 |
+
+Each eligible deployment history adds three decisions on its original GPU.
+Each worker reconstructs the full cohort fingerprint, then runs Base, Full,
+Selective and paired GRPO on its own subset. It also replays Adaptive+.
+The original Full gate runs on every card. A shard can have zero eligible
+histories. The global panel must be nonempty.
+
+The shared run ID and protocol bind all four partitions. Local experiment
+metadata contains the shard number and **global** slot indices. The first
+2,200 indices follow manifest order. Later indices follow eligible history
+order, then 1%, 10% and 80%. Each slot is bound to its own runtime, model,
+task and level. Keep the whole directory private, including `parallel.json`,
+the four runtime and probe records and each `complete.json`.
+
+### CPU rehearsal
+
+These Bash commands use only the synthetic Dev fixture. Use a fresh directory
+and keep the same 64-character lowercase hex ID for every worker and replay.
+
+```bash
+out=artifacts/final/mock-four
+run_id=$(python -c 'import secrets; print(secrets.token_hex(32))')
+for i in 0 1 2 3; do
+  python scripts/evaluate_final.py mock --out "$out" --shard "$i" --run-id "$run_id" &
+done
+wait
+python scripts/evaluate_final.py status --out "$out"
+python scripts/evaluate_final.py merge --profile mock --out "$out" --run-id "$run_id"
+```
+
+The [regression test](../tests/test_final_parallel.py) compares all report
+statistics to serial replay. The receipt digest differs because the parallel
+receipt binds four independently sealed archives.
+
+### GPU collection and recovery
+
+Stage the same private inputs as for serial collection. On one host with
+four identical BF16 GPUs, assign full UUIDs in a fixed order. Save this map
+and the run ID with the job. First run a complete synthetic smoke on each
+device in its own directory. Check the Full probes and offline replays.
+Review any differences in generated outputs before opening Test.
+
+The example below uses Bash on the GPU host. Use a new job directory.
+The first block stops after the synthetic smoke checks. Inspect the four
+reports before running the separate collection block.
+
+```bash
+job=artifacts/final/four
+mkdir -p artifacts/final
+mkdir "$job" || exit 1
+nvidia-smi --query-gpu=uuid --format=csv,noheader | LC_ALL=C sort > "$job/gpus"
+test "$(sort -u "$job/gpus" | wc -l)" -eq 4 || exit 1
+python -c 'import secrets; print(secrets.token_hex(32))' > "$job/run-id"
+for i in 0 1 2 3; do
+  card=$(sed -n "$((i+1))p" "$job/gpus")
+  CUDA_VISIBLE_DEVICES="$card" python scripts/evaluate_final.py smoke \
+    --paired "$PAIRED" --out "$job/smoke-$i" > "$job/smoke-$i.log" 2>&1 &
+done
+wait
+for i in 0 1 2 3; do
+  python scripts/evaluate_final.py check --out "$job/smoke-$i" || exit 1
+done
+```
+
+After review, use the same block below to resume interrupted workers.
+The UUID map must still match. A sealed shard is skipped. Each incomplete
+shard replays existing slots and generates only missing ones.
+
+```bash
+job=artifacts/final/four
+nvidia-smi --query-gpu=uuid --format=csv,noheader | LC_ALL=C sort | cmp - "$job/gpus" || exit 1
+run_id=$(cat "$job/run-id")
+pids=()
+for i in 0 1 2 3; do
+  if test -f "$job/results/shard-$i/complete.json"; then continue; fi
+  card=$(sed -n "$((i+1))p" "$job/gpus")
+  CUDA_VISIBLE_DEVICES="$card" python scripts/evaluate_final.py collect \
+    --paired "$PAIRED" --out "$job/results" --shard "$i" --run-id "$run_id" \
+    >> "$job/collect-$i.log" 2>&1 &
+  pids+=("$!")
+done
+failed=0
+for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
+test "$failed" -eq 0 || exit 1
+python scripts/evaluate_final.py status --out "$job/results"
+```
+
+Transfer the complete job directory to the CPU host with the original tokenizer
+and benchmark release. Only the CPU merge writes the global report.
+
+```bash
+job=artifacts/final/four
+python scripts/evaluate_final.py merge --profile collect \
+  --out "$job/results" --run-id "$(cat "$job/run-id")"
+```
+
+Merge checks all four seals, distinct GPU identities, matching device models,
+the frozen stack and the exact reconstructed partition of the global slots.
+It replays every episode, intervention and control, restores the original
+order, then calls the serial analysis once for the complete population.
+No partial scores are published. Repeating merge rechecks the underlying
+files even when a global receipt exists.

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 from copy import deepcopy
@@ -135,6 +136,35 @@ def _verify_shards(snapshot):
     return hashes
 
 
+def _gpu_uuid(cuda):
+    # nvidia-smi can list all four physical GPUs even when CUDA exposes only one.
+    devices = subprocess.check_output(
+        ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
+        text=True,
+        timeout=15,
+    ).split()
+    if len(devices) == 1:
+        if not devices[0].startswith("GPU-"):
+            raise ValueError("Missing GPU UUID")
+        return devices[0]
+
+    pattern = r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+    if (
+        len(devices) != 4
+        or len({device.lower() for device in devices}) != 4
+        or not all(re.fullmatch(pattern, device) for device in devices)
+    ):
+        raise ValueError("Expected four distinct full GPU UUIDs from nvidia-smi")
+    selected = os.environ.get("CUDA_VISIBLE_DEVICES")
+    if selected not in devices:
+        raise ValueError("CUDA_VISIBLE_DEVICES must match one full GPU UUID from nvidia-smi")
+
+    reported = getattr(cuda.get_device_properties(0), "uuid", None)
+    if reported is not None and str(reported).lower().removeprefix("gpu-") != selected[4:].lower():
+        raise ValueError("Torch cuda:0 UUID disagrees with CUDA_VISIBLE_DEVICES")
+    return selected
+
+
 def _runtime():
     import torch
 
@@ -143,13 +173,7 @@ def _runtime():
     packages = {name: version(name).split("+")[0] for name in STACK if name != "cuda"}
     if {**packages, "cuda": torch.version.cuda} != STACK:
         raise ValueError("HF control requires the frozen reference software stack")
-    (uuid,) = subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=uuid", "--format=csv,noheader"],
-        text=True,
-        timeout=15,
-    ).split()
-    if not uuid.startswith("GPU-"):
-        raise ValueError("Missing GPU UUID")
+    uuid = _gpu_uuid(torch.cuda)
     return {**STACK, "gpu": torch.cuda.get_device_name(0), "uuid": uuid}
 
 

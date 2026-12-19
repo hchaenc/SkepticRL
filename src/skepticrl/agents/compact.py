@@ -129,14 +129,17 @@ def _slot(path, binding, collect, evaluate):
     return data, sha
 
 
-def _run_slots(folder, cases, risk, backend, tokenizer, hf, key, *, split):
+def _run_slots(folder, cases, risk, backend, tokenizer, hf, key, *, split, slot_indices=None):
     """Share the same tape, request binding and regrading path across Dev and Test."""
     collect = backend is not None
     if collect:
         folder.mkdir(mode=0o700, exist_ok=True)
     jobs = [(case, None) for case in cases]
     jobs.extend((case, level) for case in risk for level in compact_plan.RISK_LEVELS)
-    expected = {f"{i:04d}.json.gz" for i in range(len(jobs))}
+    indices = range(len(jobs)) if slot_indices is None else slot_indices
+    if len(indices) != len(jobs) or list(indices) != sorted(set(indices)):
+        raise ValueError("Unexpected global slot order")
+    expected = {f"{i:04d}.json.gz" for i in indices}
     if {p.name for p in folder.glob("*.json.gz")} - expected:
         raise ValueError(f"Unexpected compact results in {folder}")
     hashes, episodes, decisions = [], [], []
@@ -150,7 +153,7 @@ def _run_slots(folder, cases, risk, backend, tokenizer, hf, key, *, split):
             return compact_risk.replay_risk(case, level, previous, tokenizer=tokenizer, hf=hf)
 
         binding = [key, folder.name, case["task_id"], level]
-        data, sha = _slot(folder / f"{i:04d}.json.gz", binding, collect, evaluate)
+        data, sha = _slot(folder / f"{indices[i]:04d}.json.gz", binding, collect, evaluate)
         hashes.append(sha)
         if level is None:
             episodes.append(data["row"])
