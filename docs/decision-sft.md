@@ -9,9 +9,8 @@ response beyond the effect of continuing ordinary SFT?
 
 This is one development comparison, designed after seeing Full and GRPO
 on Train and Dev. The prior Full versus Selective comparison and the
-[paired GRPO stop](grpo-paired.md#week-4c3-offline-audit) stand. No new
-model has been trained at this stage. The [plan](data/decision-sft-plan.json)
-and [checks](../src/skepticrl/training/decision_plan.py) fix the only
+[paired GRPO stop](grpo-paired.md#week-4c3-offline-audit) stand.
+The [plan](data/decision-sft-plan.json) and [checks](../src/skepticrl/training/decision_plan.py) fix the only
 two arms and the rule for adding a sixth row to Week 5.
 
 ## Two independent continuations
@@ -205,7 +204,7 @@ Both training commands require the original private SFT inputs used for
 the rebuild above, the Full 238 handoff under `artifacts/3d3`, and the
 pinned Qwen snapshot in the offline HF cache. Run the arms sequentially
 on one GPU in the same environment. These commands are for the separate
-GPU phase. No GPU continuation has run in 4D.1.
+GPU phase. See the [Week 4D.2 results and 4D.3 evaluator](decision-evaluation.md).
 
 ```bash
 export PYTHONPATH=src

@@ -52,7 +52,7 @@ def _receipt(tokens, prompt, tokenizer, env):
     return risk_calls.greedy_outcome(decision, env)
 
 
-def review(archive, *, export=None, records=None):
+def review(archive, *, export=None, records=None, visit=None):
     """Rebuild each environment locally, including when verifying a GPU result."""
     tokenizer = load_tokenizer(TOKENIZER_DIR)
     overlap = Counter()
@@ -75,6 +75,8 @@ def review(archive, *, export=None, records=None):
             elif record["tokens"] is not None:
                 raise ValueError("Cannot overwrite a Dev outcome")
             scores = record["scores"]
+        if visit is not None:
+            visit(meta, prompt, tokenizer, env)
         rows.append({**meta, "outcome": outcome, "scores": scores})
     if records is not None and len(records) != len(rows):
         raise ValueError("Unexpected decision count")
