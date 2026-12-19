@@ -219,6 +219,13 @@ low-risk checking, the greedy gap and deployment utility missed their
 thresholds. Training is complete. The [Week 5 handoff](decision-evaluation.md#week-4d5-decision-and-week-5-handoff)
 keeps Full 238 as primary and retains the original five policies.
 
+## Week 5.0 · Final ID evaluation
+
+The [five-policy runner](final-evaluation.md) verifies the [public plan](data/id-test-plan.json)
+and uses the same Standard AB configuration across the four HF models.
+It separates synthetic rehearsals, full Test collection and offline replay.
+The primary comparison always includes paired GRPO step 3 minus Full 238.
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.

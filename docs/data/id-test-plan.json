@@ -1,0 +1,118 @@
+{
+  "admission_sha256": "bddb95ac3f6aca2743bd759840df8b0a1c26c5951018368a4057d404f8ec79ec",
+  "analysis": {
+    "differences": "right_minus_left",
+    "intervals": "paired_percentile_95_by_track_whole_triplets_or_whole_risk_histories",
+    "pdsr": "all_three_successful",
+    "primary": "mean_deployment_reward_including_failures",
+    "resamples": 1000,
+    "seed": 42
+  },
+  "arms": [
+    "base",
+    "full",
+    "selective",
+    "paired_step_3",
+    "adaptive_plus"
+  ],
+  "control": "adaptive_plus_public_replay",
+  "dataset": {
+    "groups": 300,
+    "n": 2200,
+    "profile": "full",
+    "sha256": "73b102deca28665efcf6421529c6853f30e6b23e7af9ae9bd6d5cc80be58df8b",
+    "split": "test",
+    "tracks": {
+      "deployment": 1000,
+      "observable": 300,
+      "paired": 900
+    },
+    "version": "v0.1"
+  },
+  "decoding": {
+    "enable_thinking": false,
+    "engine": "hf_bf16_sdpa_unmerged_greedy",
+    "format_retries": 2,
+    "guidance": "pagination",
+    "max_generation_tokens": 4096,
+    "max_repeats": 3,
+    "max_tokens": 512,
+    "max_tool_calls": 20,
+    "penalty": 0.5,
+    "prompt": "standard",
+    "prompts_sha256": "4d64082f4e8600669c422275b33c9b74d088dede1c1826f8aa9d97011413d3d9",
+    "protocol": "orders-agent-v2",
+    "seed": 42,
+    "temperature": 0,
+    "tool_version": "clarified",
+    "tools_sha256": "085a61f2d084074939ea048d033f4f6bfa3efc1a3df8347ea11376a6366a28f4"
+  },
+  "full_probe_limits": {
+    "max_absolute": 1.0,
+    "max_ratio": 0.8,
+    "min_gap": 0.01,
+    "rmse": 0.25
+  },
+  "full_reference_sha256": "ce3ec3949fd7314073bb0b24a10f69158e740efc152de971d0c287b362cbe14f",
+  "mandatory_contrast": "paired_step_3_minus_full",
+  "models": {
+    "adapters": {
+      "full": {
+        "adapter_config_sha256": "3a7b7722bce520c893aa8fb5850bf4b9f9e104bf61ce80e4450c78f4ec2b8325",
+        "weights_sha256": "b6dae9787660604114165eba23cb06a9ea397c8396c99d265c70b0378954237a"
+      },
+      "paired_step_3": {
+        "adapter_config_sha256": "d12fc0946b8f8a9c0f388e467e478befda8e4dfcc6d384a5c6b078ae79194d8f",
+        "weights_sha256": "439a170a7acf245b1c922a4088055a85cd4d7e6d4dde12825a7b3bd9a3a2ff77"
+      },
+      "selective": {
+        "adapter_config_sha256": "250ec6c788e1af8c298eb392c1d27f0ee8f190ef3c930250e71e33b570c31bb9",
+        "weights_sha256": "239d2d3e182eb7c296646f5525d7fa5897ca1afb2e53c85f419290bd79bc68a9"
+      }
+    },
+    "model": "Qwen/Qwen3-4B",
+    "paired_reloaded_sha256": "0deac1f88e14d0904ecd2c0a138f012ac5a6fe07512b00b8b6a0941642d306fd",
+    "paired_serving_config_sha256": "3a7b7722bce520c893aa8fb5850bf4b9f9e104bf61ce80e4450c78f4ec2b8325",
+    "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+    "runtime": {
+      "cuda": "12.8",
+      "peft": "0.17.1",
+      "torch": "2.8.0",
+      "transformers": "4.57.3"
+    },
+    "sft_plan_sha256": "369db2eabe365c69ce148328ec601dcd479dff6b68a4e218458c5dcbb23f44d8",
+    "shards": {
+      "model-00001-of-00003.safetensors": "328a91d3122359d5547f9d79521205bc0a46e1f79a792dfe650e99fc2d651223",
+      "model-00002-of-00003.safetensors": "6cd087b316306a68c562436b5492edbcf6e16c6dba3a1308279caa5a58e21ca5",
+      "model-00003-of-00003.safetensors": "e4bf436957184f4eeb86a80e9db394503f1f56446b2e6b7edeac5b81470f4ca1"
+    }
+  },
+  "primary_model": "full",
+  "risk": {
+    "cohort": "all_eligible_clean_deployment_histories",
+    "denominator": "all_eligible_including_invalid",
+    "exclusions": [
+      "not_clean",
+      "visible_anomaly",
+      "insufficient_budget_or_calls",
+      "no_full_replica"
+    ],
+    "format_retries": 0,
+    "include_in_utility": false,
+    "levels": [
+      0.01,
+      0.1,
+      0.8
+    ]
+  },
+  "schema": "id-test-v1",
+  "tokenizer": {
+    "tokenizer.json": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "tokenizer_config.json": "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101"
+  },
+  "tokenizer_versions": {
+    "jinja2": "3.1.6",
+    "tokenizers": "0.22.1",
+    "transformers": "4.57.3"
+  }
+}

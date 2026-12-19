@@ -105,7 +105,7 @@ def checked_configs(configs, proof, base_url=None):
     }
 
 
-def _script_rows(cases, policies=_RULES):
+def _script_rows(cases, policies=_RULES, *, split="dev"):
     """Re-execute public-interface controls to measure receipts absent from old score files."""
     arms = {policy: [] for policy in policies}
     for case in cases:
@@ -117,7 +117,7 @@ def _script_rows(cases, policies=_RULES):
             rows.append(
                 {
                     **ids,
-                    "split": "dev",
+                    "split": split,
                     **episode_row(env, task, policy, final, 0),
                     "behavior": episode_behavior(env),
                     "skills": skill_flags(env.trace),

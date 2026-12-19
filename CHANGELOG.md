@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Freeze the [Week 5.0 ID Test comparison](docs/final-evaluation.md) and add a local [evaluation runner](scripts/evaluate_final.py). Verify the paired GRPO export, rehearse on synthetic inputs, resume individual episodes and risk choices, and replay all five policies offline before reporting.
+
 - Close the [decision-weighted SFT comparison](docs/decision-evaluation.md) on HOLD. At 1% risk, ×10 reduced checks by 21 relative to ordinary continuation and added 45 relative to Full 238 on 349 Dev histories. Publish [aggregate results](docs/data/decision-sft-dev.json), the [figure](docs/images/decision_sft.png) and a [CPU audit](scripts/audit_decision_sft.py). Keep the five original Test policies.
 
 - Verify both Week 4D.2 step-48 adapters and add the [Week 4D.3 evaluation](docs/decision-evaluation.md). Compare original SFT decisions, 349 paired Dev histories and 200 episodes per arm. Replay the archived Full reference on CPU.

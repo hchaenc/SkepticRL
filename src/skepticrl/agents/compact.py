@@ -95,14 +95,14 @@ def _inputs(root, profile):
     return {**spec, "sha256": digest(encode(spec))}, dev, risk
 
 
-def _dev_row(case, backend, tokenizer, previous):
+def _dev_row(case, backend, tokenizer, previous, *, split="dev"):
     """Collect or grade from generated IDs. Wall time never enters replay hashes."""
     turns = [] if previous is None else previous["turns"]
     tape = _Tape(backend if previous is None else None, turns, tokenizer)
     env = open_case(case)
-    row = _episode(case, AB.prompt, AB, tape, env=env, sampling_seed=AB.seed)["row"]
+    row = _episode(case, AB.prompt, AB, tape, env=env, split=split, sampling_seed=AB.seed)["row"]
     if tape.cursor != len(turns):
-        raise ValueError("Unexpected trailing Dev turns")
+        raise ValueError("Unexpected trailing episode turns")
     row.pop("latency_ms")
     row["skills"] = skill_flags(env.trace)
     return {"turns": turns, "row": row}
@@ -112,7 +112,9 @@ def _slot(path, binding, collect, evaluate):
     saved = None
     if path.exists():
         saved = json.loads(gzip.decompress(path.read_bytes()))
-        if saved["binding"] != binding:
+        # Episodes store objects, while the 4D decision collector stores lists.
+        # Never pass a saved null through as a request to generate a new result.
+        if saved["binding"] != binding or not isinstance(saved["data"], (dict, list)):
             raise ValueError(f"Incorrect compact slot binding in {path}")
     elif not collect:
         raise ValueError(f"Missing compact result {path}")
@@ -127,11 +129,12 @@ def _slot(path, binding, collect, evaluate):
     return data, sha
 
 
-def _run_arm(folder, dev, risk, backend, tokenizer, hf, key):
+def _run_slots(folder, cases, risk, backend, tokenizer, hf, key, *, split):
+    """Share the same tape, request binding and regrading path across Dev and Test."""
     collect = backend is not None
     if collect:
         folder.mkdir(mode=0o700, exist_ok=True)
-    jobs = [(case, None) for case in dev]
+    jobs = [(case, None) for case in cases]
     jobs.extend((case, level) for case in risk for level in compact_plan.RISK_LEVELS)
     expected = {f"{i:04d}.json.gz" for i in range(len(jobs))}
     if {p.name for p in folder.glob("*.json.gz")} - expected:
@@ -141,7 +144,7 @@ def _run_arm(folder, dev, risk, backend, tokenizer, hf, key):
 
         def evaluate(previous, case=case, level=level):
             if level is None:
-                return _dev_row(case, backend, tokenizer if hf else None, previous)
+                return _dev_row(case, backend, tokenizer if hf else None, previous, split=split)
             if previous is None:
                 return compact_risk.risk_row(case, level, backend, tokenizer=tokenizer, hf=hf)
             return compact_risk.replay_risk(case, level, previous, tokenizer=tokenizer, hf=hf)
@@ -152,10 +155,12 @@ def _run_arm(folder, dev, risk, backend, tokenizer, hf, key):
         if level is None:
             episodes.append(data["row"])
         else:
-            decisions.append(data)
-        if collect and ((i + 1) % 25 == 0 or i + 1 in (len(dev), len(jobs))):
+            decisions.append(
+                {k: data[k] for k in ("task_id", "failure_rate", "outcome", "checked")}
+            )
+        if collect and ((i + 1) % 25 == 0 or i + 1 in (len(cases), len(jobs))):
             print(f"{folder.name} {i + 1}/{len(jobs)} slots", flush=True)
-    return episodes, compact_risk.risk_summary(decisions), digest(encode(hashes))
+    return episodes, decisions, digest(encode(hashes))
 
 
 def _study(args):
@@ -223,9 +228,10 @@ def _study(args):
                 if hf
                 else MockBackend("verify" if arm == "full" else "standard")
             )
-        runs[arm], risks[arm], hashes[arm] = _run_arm(
-            out / arm, dev, risk, backend, tokenizer, hf, key
+        runs[arm], decisions, hashes[arm] = _run_slots(
+            out / arm, dev, risk, backend, tokenizer, hf, key, split="dev"
         )
+        risks[arm] = compact_risk.risk_summary(decisions)
     controls = _script_rows(dev, policies=("adaptive_plus",))
     hashes["adaptive_plus"] = digest(encode(controls))
     completed = _bind(seal, {"runtime_sha256": key, "digests": hashes}, create=collect)

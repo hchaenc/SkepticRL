@@ -112,7 +112,8 @@ def test_interruption_resumes_only_missing_slots_then_regrades(offline, monkeypa
     monkeypatch.setattr(study.compact_risk, "risk_row", real)
     original = study._dev_row
 
-    def count(case, backend, tokenizer, previous):
+    def count(case, backend, tokenizer, previous, *, split):
+        assert split == "dev"
         if previous is not None:
             count.reused += 1
         return original(case, backend, tokenizer, previous)
