@@ -226,6 +226,14 @@ and uses the same Standard AB configuration across the four HF models.
 It separates synthetic rehearsals, full Test collection and offline replay.
 The primary comparison always includes paired GRPO step 3 minus Full 238.
 
+## Week 5.2 · Final ID results
+
+On the [held-out ID comparison](id-test.md), Paired GRPO solved 126 more
+tasks than Full. Of those gains, 116 were on matched triplets and 10 were
+on deployment tasks. Mean deployment tool cost increased by 12.8%.
+The utility difference was −0.0028 [−0.0119, +0.0080]. The original
+Full 238 remains the primary model. [Verify the aggregates on CPU](id-test.md#reproduce-the-results).
+
 ## Evaluation protocol
 
 Use the [frozen Standard AB setup](../configs/qwen3-4b-ab.json) and [protocol](agents.md#evaluation-protocol) for formal base, SFT and GRPO evaluations. Hold pagination guidance, clarified tools, thinking off, temperature 0, seed 42, 512 tokens per turn, 4,096 generated tokens per episode, 20 calls, a repeat limit of three, two format retries and the cost coefficient of 0.5 fixed. Log each model revision and each cohort's own selection digest. The config records the original Pilot IDs through a digest. Later cohorts retain their own IDs.
@@ -246,7 +254,7 @@ Compare checkpoint differences with paired 95% percentile intervals using 1,000 
 
 ### Limits
 
-These results cover a single simulated retail domain. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Full increased its check rate by 43.0 percentage points on the compact Dev risk intervention. Whether GRPO improves that trade-off on independent histories remains open.
+These results cover a single simulated retail domain. The risk-by-pagination interaction remains untested. Page shape can change observations and context length even at matched cost. Full increased its check rate by 43.0 percentage points on the compact Dev risk intervention. On 797 eligible ID Test histories, the greedy gap was 46.2 points for Full and 11.9 for Paired GRPO. Repeated training runs would be needed to estimate variation across seeds.
 
 ## Reproduce the public figures
 
@@ -258,7 +266,10 @@ python scripts/plot_grpo_short.py
 python scripts/plot_grpo_paired.py
 python scripts/plot_sft_decision.py
 python scripts/plot_decision_sft.py
+python scripts/plot_id_test.py
 ```
+
+The [ID Test figure](images/id_test.png) uses the [verified five-policy results](data/id-test-results.json). Run `python scripts/audit_id_test.py --tables` for the paired comparisons.
 
 The [Full 238 diagnosis](sft-decision.md) and [continuation comparison](decision-evaluation.md#reproduce-the-public-results) use separate public aggregates. Run `PYTHONPATH=src python scripts/audit_decision_sft.py --tables` to reproduce the latter tables and check the admission decision.
 

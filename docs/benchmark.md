@@ -1,6 +1,6 @@
 # Skeptic-Bench v0.1
 
-A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. The v0.1 results cover [five rules on full Dev](bench-dev.md) and [Qwen3-4B on Smoke and Pilot](qwen3-dev.md). Subsequent experiments cover [the remaining 800 Dev tasks](dev-extension.md) and [Qwen3-32B on the same Pilot and pagination controls](strong-reference.md). Compare policies only on matching cohorts. See the [tool contract](environment.md) and the [separate training plans](training.md).
+A simulator can know the entire ledger even when an agent sees only a plausible subset. Skeptic-Bench uses that distinction to score both the decision and the supporting evidence. The v0.1 results cover [five rules on full Dev](bench-dev.md) and [Qwen3-4B on Smoke and Pilot](qwen3-dev.md). Subsequent experiments cover [the remaining 800 Dev tasks](dev-extension.md) and [Qwen3-32B on the same Pilot and pagination controls](strong-reference.md). The [final ID Test](id-test.md) compares four model policies with Adaptive+ on the same 2,200 tasks. Compare policies only on matching cohorts. See the [tool contract](environment.md) and the [separate training plans](training.md).
 
 ## Reproduce the comparison
 
@@ -35,7 +35,7 @@ The four full splits use separate seed ranges starting at 100000, 200000, 300000
 
 **B · Observable faults.** Clean controls accompany within-page duplicates and cross-page amount conflicts. Deduplication suffices for repeated identical IDs. Resolving a version conflict requires authoritative evidence. Detection and recovery exclude clean controls.
 
-**Sampled risk.** Dev and Test allocate equal counts to 1%, 2%, 3%, 5%, 7.5%, 10%, 20%, 30%, 50% and 80% published risk. The hidden failure is drawn independently at that probability. A fault has a 70% chance of recovery. Each sampled task retains its original label, including unlikely outcomes. Train uses the separate [training risk mix](environment.md#training-risk-mix). The starter set contains configurations only. SFT demonstrations and GRPO rollouts are future work.
+**Sampled risk.** Dev and Test allocate equal counts to 1%, 2%, 3%, 5%, 7.5%, 10%, 20%, 30%, 50% and 80% published risk. The hidden failure is drawn independently at that probability. A fault has a 70% chance of recovery. Each sampled task retains its original label, including unlikely outcomes. Train uses the separate [training risk mix](environment.md#training-risk-mix). The starter set contains configurations only. The [SFT demonstrations](sft-corpus.md) and [paired GRPO rollouts](grpo-paired.md) use separate training procedures.
 
 Use Dev to adjust heuristics and prompts. Test and OOD are frozen before model comparisons. Generation checks reference feasibility on every split without using evaluation results to select or tune cases.
 

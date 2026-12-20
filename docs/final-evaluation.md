@@ -1,5 +1,9 @@
 # Week 5.0 · Five policies on ID Test
 
+The four workers finished the [final ID Test](id-test.md). The
+[aggregate](data/id-test-results.json) keeps the original [paired tables](id-test-tables.md)
+separate from the later [deployment reward breakdown](id-test.md#deployment-reward-accounting).
+
 The [Week 4D.5 decision](decision-evaluation.md#week-4d5-decision-and-week-5-handoff)
 closed training. The [public plan](data/id-test-plan.json) specifies the models,
 dataset fingerprint, generation settings and analysis before inference.

@@ -3,17 +3,19 @@
 
 An orders API returns 100 rows and no next page. All 100 rows are real. What if 20 orders are missing? SkepticRL tests whether a tool-using agent can decide when to trust that result, pay for another source, recover the missing rows or abstain with evidence.
 
-[Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
+[Quick start](#try-it-locally) · [Benchmark](docs/benchmark.md) · [Final ID Test](docs/id-test.md) · [Model comparison](docs/strong-reference.md) · [Training plan](docs/training.md) · [中文实验摘要](docs/analysis.zh-CN.md) · [Release notes](CHANGELOG.md)
 
-**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. The original baselines use unmodified Qwen3 weights with thinking off. Regenerate [2,000 audited training dialogues](docs/sft-corpus.md) locally on CPU. Full and Selective LoRA both [completed 238 updates](docs/sft-audit.md). Both closely fit required tool calls under teacher forcing. In the [compact HF Dev comparison](docs/sft-compact.md), Full solved 193/200 tasks. Its check rate rose from 55.9% to 98.9% when stated risk rose from 1% to 80% on the same 349 histories. After the [paired GRPO pilot](docs/grpo-paired.md#week-4c2-results), Full 238 remains the primary model for independent evaluation.
+**Skeptic-Bench v0.1** includes a local DuckDB simulator, 5,000 reproducible tasks across four splits, five scripted policies and a tool-calling evaluation harness. The original baselines use unmodified Qwen3 weights with thinking off. Regenerate [2,000 audited training dialogues](docs/sft-corpus.md) locally on CPU. Full and Selective LoRA both [completed 238 updates](docs/sft-audit.md). Both closely fit required tool calls under teacher forcing. In the [compact HF Dev comparison](docs/sft-compact.md), Full solved 193/200 tasks. Its check rate rose from 55.9% to 98.9% when stated risk rose from 1% to 80% on the same 349 histories. Full 238 was fixed as the primary model before the independent Test run.
 
 ## Key findings
+
+**[Final ID Test](docs/id-test.md) · Paired GRPO solved 126 more tasks than Full 238.** Success rose from 93.5% to 99.2% across 2,200 tasks. Of the 126 gains, 116 came from matched triplets. On the 1,000 deployment tasks, GRPO solved 10 more and spent 12.8% more on tools. The paired utility change was **−0.0028** (95% interval [−0.0119, +0.0080]). [Five-policy tables](docs/id-test-tables.md) · [Figure](docs/images/id_test.png)
 
 **Excess checking starts on supervised examples.** At 1% risk, Full checked 48/111 original Train inputs and Adaptive+ (the SFT teacher) checked 4/111. After matching the Dev page mix, Full checked 57.1% of clean original inputs and 55.9% of clean Dev histories. Its conditional check probability was higher at 80% than at 1% on all 349 Dev histories. [First-decision audit](docs/sft-decision.md)
 
 **Weighting the first choice reduced some of the extra checks from continued training.** On the same 349 Dev histories at 1% risk, Full 238 checked **195** times. After 48 more updates, the ordinary model checked **261** times and the ×10 model checked **240** times. The weighted model checked 6.0 percentage points less often than the ordinary continuation (paired 95% interval [−10.0, −1.7]) and 12.9 points more often than Full. Both continuations checked all 349 histories at 80% risk. [Dev results and Test decision](docs/decision-evaluation.md)
 
-**Paired GRPO increased checking most at low risk.** Each of 48 training tasks had four clean and four faulty attempts. After three updates, greedy checks on 64 held-aside Train histories rose from **30 to 51 at 1% risk** and from **62 to 64 at 80% risk**. Recovery and justified refusal each stayed at 16/16. The run failed the [predeclared criteria](docs/grpo-paired.md#decision-after-the-pilot), ending GRPO. We retain the final adapter as a negative comparison.
+**Paired GRPO increased checking most at low risk.** Each of 48 training tasks had four clean and four faulty attempts. After three updates, greedy checks on 64 held-aside Train histories rose from **30 to 51 at 1% risk** and from **62 to 64 at 80% risk**. Recovery and justified refusal each stayed at 16/16. The run failed the [predeclared criteria](docs/grpo-paired.md#decision-after-the-pilot), ending GRPO. The [Test comparison](docs/id-test.md) used that final adapter regardless of the pilot outcome.
 
 ![Check log odds rose more at low risk, narrowing the gap from 0.839 to 0.671 on 32 paired Train histories.](docs/images/grpo_paired.png)
 
@@ -130,7 +132,7 @@ The [evaluation protocol](docs/agents.md#evaluation-protocol) holds thinking off
 7. **Compact HF comparison** · After the synthetic backend check, use [`skepticrl sft-compact`](docs/sft-compact.md) for a common HF comparison on 200 Dev episodes and 349 paired risk histories. The original vLLM thresholds and failure records remain in place.
 8. **Group Relative Policy Optimization (GRPO)** · The [local checks](docs/grpo-local.md) cover batched HF rollouts, centered rewards, fixed token normalization, a frozen LoRA reference and TRL gradient accumulation. The [single-GPU pilot](docs/grpo-pilot.md#week-4b4a--audit-the-first-pilot) and [two short runs](docs/grpo-short.md#week-4b4d-results) shifted checking at both risk levels. The [paired pilot](docs/grpo-paired.md) weighted clean and faulty branches by their probability. Compare the [CPU simulation](docs/grpo-paired.md#week-4c1-cpu-comparison) with the [observed results](docs/grpo-paired.md#week-4c2-results) and [reproduce the audit](docs/grpo-paired.md#week-4c3-offline-audit). The [evaluation plan](docs/training.md#evaluation-protocol) measures utility relative to Full and Adaptive+ on identical tasks.
 9. **Decision-weighted SFT** · The [frozen comparison](docs/decision-sft.md) increased the weight on 546 discretionary tool choices. [Reproduce the tables and figure](docs/decision-evaluation.md#reproduce-the-public-results) from public aggregates. Training is complete. The [five-policy Test panel](docs/decision-evaluation.md#week-4d5-decision-and-week-5-handoff) retains Full 238 as the primary model.
-10. **Final ID evaluation** · [Verify the five-policy plan](docs/final-evaluation.md) with `python scripts/evaluate_final.py plan`. Use the same 2,200 tasks for all policies and report paired GRPO minus Full 238 on the 1,000 risk-sampled tasks. The separate risk intervention uses all eligible clean Test histories. [Four-GPU execution](docs/final-evaluation.md#week-51a-four-gpu-execution) keeps every triplet and risk history intact and computes a single paired report.
+10. **Final ID evaluation** · [Reproduce the five-policy results](docs/id-test.md#reproduce-the-results) with `python scripts/audit_id_test.py --tables`. The [frozen plan](docs/final-evaluation.md) and [four-GPU execution](docs/final-evaluation.md#week-51a-four-gpu-execution) preserve matched triplets and risk histories for paired comparisons.
 
 ## Skeptic-Bench v0.1
 
@@ -152,7 +154,7 @@ At 80% fault risk, `adaptive_plus` opened the replica first in 30 of 50 cases. A
 
 [Benchmark protocol and reproduction](docs/benchmark.md) · [Full Dev report with 95% intervals and errors](docs/bench-dev.md)
 
-The commands above write the Dev report to `artifacts/bench/v0.1/full/runs/dev/all/report.md`. Add `--small` to both benchmark commands for a 22-task smoke run. The full Test and OOD comparisons are reserved for later evaluations.
+The commands above write the Dev report to `artifacts/bench/v0.1/full/runs/dev/all/report.md`. Add `--small` to both benchmark commands for a 22-task smoke run. The separate [ID Test results](docs/id-test.md) cover the original distribution. The OOD split remains unevaluated here.
 
 ### One question, three possible worlds
 

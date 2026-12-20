@@ -92,4 +92,4 @@ All five policies see only public task fields and tool responses. They read the 
 
 The adaptive rules check visible conflicts even when the published risk is low. A blocked verification with no observed discrepancy allows a fallback to the complete primary result. An observed discrepancy or unfinished stream can instead lead to an unsupported refusal.
 
-The reference policy is a feasible scripted path under the default budget tiers. It need not minimize cost. The simulator assumes a reliable count and a fixed snapshot, and its filters and aggregate recipes are deliberately constrained. The [agent driver](agents.md) can call a model server. Order data stays simulated. SFT and GRPO are future work.
+The reference policy is a feasible scripted path under the default budget tiers. It need not minimize cost. The simulator assumes a reliable count and a fixed snapshot, and its filters and aggregate recipes are deliberately constrained. The [agent driver](agents.md) can call a model server. Order data stays simulated. For results after SFT and paired GRPO, see [the five-policy ID Test](id-test.md).

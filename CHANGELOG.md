@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Publish the [five-policy ID Test results](docs/id-test.md), [paired intervals](docs/id-test-tables.md), [aggregate data](docs/data/id-test-results.json) and [reproducible figure](docs/images/id_test.png). Paired GRPO gained 126 successes over Full 238, including 10 in deployment. The [CPU audit](scripts/audit_id_test.py) reconciles the extra tool costs and the −0.0028 deployment utility change.
+
 - Add [four-GPU ID evaluation](docs/final-evaluation.md#week-51a-four-gpu-execution). Keep matched triplets and risk histories together, resume each worker on its original GPU and replay all four partitions before computing the paired estimates.
 
 - Freeze the [Week 5.0 ID Test comparison](docs/final-evaluation.md) and add a local [evaluation runner](scripts/evaluate_final.py). Verify the paired GRPO export, rehearse on synthetic inputs, resume individual episodes and risk choices, and replay all five policies offline before reporting.
