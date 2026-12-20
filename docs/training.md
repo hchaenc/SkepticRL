@@ -24,7 +24,7 @@ skepticrl training-plan --mode rl --episodes 1000 --out artifacts/training/v1/rl
 | SFT candidates | 667 | 666 | 667 | 2,000 |
 | RL candidates | 832 | 115 | 53 | 1,000 |
 
-The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. The [skill pilot](skill-pilot.md) exports 120 verified demonstrations. The [mixed corpus](sft-corpus.md) uses fresh Train cases for 2,000 dialogues. Both [Qwen3-4B LoRA runs](sft-audit.md) reached update 238. Model behavior on Dev remains to be measured.
+The two new plans passed 3,000 reference checks. These counts measure scenario availability. The [teacher audit](teacher-selection.md) separately checks which scripted candidates survive filtering. The [skill pilot](skill-pilot.md) exports 120 verified demonstrations. The [mixed corpus](sft-corpus.md) uses fresh Train cases for 2,000 dialogues. Both [Qwen3-4B LoRA runs](sft-audit.md) reached update 238. The [Dev comparison](sft-compact.md) covers both adapters and the original base model.
 
 ### Balanced SFT cases
 

@@ -1,6 +1,6 @@
 # Mixed SFT corpus · Week 3B.2
 
-**2,000 private Train dialogues passed independent replay from disk.** The validator executed 13,311 serialized assistant calls, including the final submission or refusal in each dialogue. The [aggregate audit](data/sft-corpus.json) matches the [Week 3B.1 rehearsal](data/sft-mix.json) for every selection metric. These are scripted demonstrations. The [training audit](sft-audit.md) separates the 1,900 training dialogues from the 100 held out for validation. Student behavior on Dev is pending.
+**2,000 private Train dialogues passed independent replay from disk.** The validator executed 13,311 serialized assistant calls, including the final submission or refusal in each dialogue. The [aggregate audit](data/sft-corpus.json) matches the [Week 3B.1 rehearsal](data/sft-mix.json) for every selection metric. These are scripted demonstrations. The [training audit](sft-audit.md) separates the 1,900 training dialogues from the 100 held out for validation. The [Dev comparison](sft-compact.md) reports behavior after training.
 
 ## Reproduce locally
 

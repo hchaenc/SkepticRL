@@ -18,7 +18,19 @@ python scripts/plot_dev.py
 
 The plot uses the full Dev run and the optional plotting extra. Evaluation writes the report automatically. The separate report command reads the checked episode file and recomputes statistics without taking any new actions. To run one rule, replace `all` with `direct`, `verify`, `adaptive`, `replica_first` or `adaptive_plus` on both evaluation and report commands.
 
-For a fast check, add `--small` to generation, validation, evaluation and reporting. The Dev smoke profile has 22 tasks under separate seeds. Every command accepts `--root PATH` to place reproducible data and results under another directory. To generate or audit all four splits together, use `--split all` with `benchmark`.
+For a fast check, use [the smaller run below](#run-22-dev-tasks-on-cpu). Add `--small` to `report` as well when rebuilding its results. Each benchmark CLI command accepts `--root PATH` to place reproducible data and results under another directory. To generate or audit all four splits together, use `--split all` with `benchmark`.
+
+### Run 22 Dev tasks on CPU
+
+After [installation](../README.md#try-it-locally), run the scripted policies on
+the separate smoke fixtures. This writes the comparison to
+`artifacts/bench/v0.1/smoke/runs/dev/all/report.md`.
+
+```bash
+skepticrl benchmark generate --split dev --small
+skepticrl benchmark validate --split dev --small
+skepticrl evaluate --split dev --policy all --small --traces
+```
 
 ## Frozen design
 
@@ -68,3 +80,40 @@ Before reporting, the driver checks the dataset and run manifests, checksums and
 - **Latency and tokens** record policy execution including tool calls, excluding initial ledger construction. Scripted policies consume zero generated tokens. Zero denominators produce JSON `null`.
 
 Intervals use 1,000 seeded percentile bootstrap draws by default. All three siblings travel together during resampling. Other tracks resample individual episodes. Reward comparisons subtract the original adaptive rule's reward on the same task before resampling. A statistic with an empty denominator is omitted for that draw. An interval of 100%–100% records no variation in the sample and gives no guarantee on future tasks.
+
+## How often did the scripted policies check?
+
+On the [full Dev split](bench-dev.md), Adaptive+ spent 31% less than
+`verify` per task on average over the 500 sampled tasks and missed eight
+hidden failures. At 1% risk it submitted the primary result in all 50
+cases. At 80% it read the replica first in 30 of 50. Prices and page counts
+also vary across tasks. The [ID Test intervention](id-test.md#what-changed-when-only-the-risk-label-changed)
+holds those factors fixed.
+
+![First actions by published risk for both adaptive policies on Dev.](images/dev_decisions.png)
+
+## Earlier pilot with variable order counts
+
+This separate simulation used the [training risk mix](environment.md#training-risk-mix).
+Dev assigns the same number of tasks to each risk level. Compare the rules
+within each experiment.
+
+```bash
+skepticrl pilot --start-seed 1000 --episodes 3000
+```
+
+Each of the 3,000 tasks is shared across all five rules. The pilot samples
+the operation, count price (1–10) and budget tier uniformly, then draws hidden
+faults at the displayed probability. The tool cost penalty is 0.5.
+
+| Rule | Success | Mean cost | Mean reward |
+|---|---:|---:|---:|
+| `direct` | 84.63% | 2.503 | 0.65534 |
+| `verify` | 100.00% | 11.264 | 0.79116 |
+| `adaptive` | 98.83% | 7.350 | 0.83777 |
+| `replica_first` | 100.00% | 20.275 | 0.63277 |
+| `adaptive_plus` | 98.83% | 7.319 | 0.83861 |
+
+Adaptive+ earned 0.00084 more mean reward than `adaptive`, with paired
+standard error 0.00093. The direction of the difference remains uncertain.
+Seeds 0–999 informed the page cost heuristic. This pilot used seeds 1000–3999.

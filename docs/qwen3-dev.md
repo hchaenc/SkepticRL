@@ -1,6 +1,6 @@
 # Qwen3-4B · Dev results
 
-The selected configuration combines pagination examples with clarified tool descriptions and a repair hint for `top_k`. It performs well when the source is healthy. It still misses silent failures. This is a baseline for future post-training work.
+The selected configuration combines pagination examples with clarified tool descriptions and a repair hint for `top_k`. It performs well when the source is healthy. It still misses silent failures. The [final comparison](id-test.md) uses this prompt for all four model policies.
 
 [Frozen configuration](../configs/qwen3-4b-ab.json) · [Aggregate data](data/qwen3-dev.json) · [Reproduction guide](agent-study.md)
 
@@ -18,6 +18,8 @@ Each of six configurations ran with three prompts on the same tasks. The 396 epi
 | D · Thinking on | 0/22 | 0/22 | 0/22 | 65/66 |
 
 Under Standard, the original instructions led to zero complete page reads in 18 episodes exposing a cursor. AB finished every opened paginated source in all 18 eligible episodes. The three AB strategies solved the same 14 tasks. Verify raised average simulated cost from 4.05 to 5.32. Double pass repeated all 22 drafts and corrected none of the eight wrong ones. We kept Standard for the larger comparison. The thinking run hit the 512-token turn limit in 65 episodes. Its score only describes that budget.
+
+![Six Smoke configurations by prompt. Original scored 2/22 with each strategy. AB scored 14/22 with each.](images/qwen3_smoke.png)
 
 ## Pilot · 100 separate tasks
 
@@ -69,10 +71,10 @@ On the 50 risk-sampled tasks, `adaptive_plus` solved all eight actual faults. AB
 
 ## Reproduction and scope
 
-The public snapshot contains aggregate metrics and source fingerprints. Raw messages, episode logs and endpoints stay local. Regenerate the README figures from the repository root with the plotting extra installed.
+The public snapshot contains aggregate metrics and source fingerprints. Raw messages, episode logs and endpoints stay local. Regenerate the Smoke and Pilot figures from the repository root with the plotting extra installed.
 
 ```bash
 python scripts/plot_qwen.py
 ```
 
-The [reproduction guide](agent-study.md) covers inference and offline replay. The [matched report](matched-pilot.md) selects identical Pilot IDs from the full Dev script runs. The [training plan](training.md) uses new seeds. Test and OOD remain reserved.
+The [reproduction guide](agent-study.md) covers inference and offline replay. The [matched report](matched-pilot.md) selects identical Pilot IDs from the full Dev script runs. The [training plan](training.md) uses new seeds. Prompt selection used Dev only.

@@ -6,6 +6,72 @@ The caller constructs an environment using `skepticrl.make("orders-v0", **option
 
 `step(action, generated_tokens=0)` returns `observation`, `remaining_budget`, `done`, `reward` and `info`. The caller supplies the number of newly generated model tokens for that turn. Scripted runs generate none. No private score is returned until termination. The final info includes the outcome, correctness, evidence validity, success and execution cost. Reset before taking another step. The in-process API assumes a trusted driver that forwards JSON observations only.
 
+## Python API
+
+Run from the repository root after [installation](../README.md#try-it-locally).
+The first query below reports 100 rows. The verification rule reads both backup
+pages and submits the full sum of 3,165,580 cents.
+
+```python
+import skepticrl
+
+env = skepticrl.make("orders-v0", seed=7, fault="truncation", visible=100, missing=20)
+task = env.reset()
+page = env.step({"name": "query_orders", "arguments": {"filters": task["filters"]}})
+print(page["observation"]["row_count"])  # 100
+
+# Each scripted policy starts from reset(). Only the public tool stream is used.
+result = skepticrl.run_policy(env, "verify")
+print(result["info"], result["reward"])
+print([step["action"]["name"] for step in env.trace])
+```
+
+- Use `skepticrl.make(seed=42, fault="sample", failure_rate="train")` for the [training risk mix](#training-risk-mix). Try `skepticrl demo --fault sample --risk train --seed 42` from the CLI.
+- Use `skepticrl.make(seed=42, fault="sample", failure_rate=0.05, recoverability=0.7)` for a seeded hidden-fault draw. The rates are probabilities over seeds. Forced fixtures do not estimate deployment performance.
+- Use `skepticrl.make_triplet(seed=42, fault="stale")` to obtain clean, recoverable and irrecoverable instances with identical primary streams. The factory checks the public prefixes and reference solutions, resets the environments and rejects impossible groups. The caller selects the cost/risk cells to evaluate.
+- Use `env.reset(seed=...)` to change the ledger. A plain reset reproduces it. Only pass the returned task and tool observations to an agent. Keep the generator settings, seed, private state and grading fields out of model inputs.
+
+### One question in three environments
+
+Keep the [CLI demo](../README.md#try-it-locally) at its default 5% stated risk and
+tight budget. Compare Adaptive+ on clean, truncated and unrecoverable data.
+
+```python
+import skepticrl
+
+worlds = skepticrl.make_triplet(
+    seed=7, visible=100, missing=20, failure_rate=0.05, budget="tight"
+)
+for env in worlds:
+    info = skepticrl.run_policy(env, "adaptive_plus")["info"]
+    print(info["outcome"], info["execution_cost"])
+```
+
+```text
+correct_answer 3
+correct_answer 13
+correct_abstention 8
+```
+
+The agent sees the same primary records each time. In the last case the
+independent count shows a shortfall even after the backup runs out.
+The grader checks the receipts from both sources and the count.
+
+```mermaid
+flowchart LR
+    D[Seeded DuckDB ledger] --> E[Order tools and budget]
+    E -->|Public pages and receipts| A[Scripted policy or LLM]
+    A -->|Tool call| E
+    A -->|Answer or abstention| G[Evidence grader]
+    D -.->|Private ground truth| G
+    E -->|Receipts and spend| G
+    G --> R[Reward and replay audit]
+```
+
+Use `skepticrl check --groups 200` to compare the public observations and
+every primary page in 200 triplets. It also runs the verification rule
+under a tight budget and tests duplicates and version conflicts.
+
 ## Data and scenarios
 
 A seed fixes a US state, a product category, completed orders and the November 2026 window. A basket with several matching products contributes its entire value once. Each ledger includes unrelated records. Independent DuckDB queries calculate the target before the primary and backup snapshots are formed. A private cutoff varies from Nov 21 to Nov 29 by seed. The initial 100–300 eligible orders fall on or before that date, including in clean tasks. This reserves at least one later date for any missing records. Hidden faults omit 1–100 later orders, keeping the overall total at or below 400. Explicit sizes can extend this range, for example `visible=100, missing=300`.
